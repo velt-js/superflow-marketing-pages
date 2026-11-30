@@ -66,6 +66,21 @@ import {
   STEPS as MONITORING_STEPS,
   buildMonitoringFaq,
 } from "@/components/monitoring-2026/content";
+import {
+  ALTERNATIVES as MONITORING_HOME_ALTERNATIVES,
+  CADENCE,
+  HERO_SUBHEAD as MONITORING_HOME_SUBHEAD,
+  LOOP_STEPS,
+  MONITORING_HOME_PATH,
+  PAGE_DESCRIPTION as MONITORING_HOME_DESCRIPTION,
+  PAGE_TITLE as MONITORING_HOME_TITLE,
+  REPORT_POINTS as MONITORING_HOME_REPORT_POINTS,
+  RULES,
+  RULES_SUB,
+  UP_SUB,
+  WATCH_AREAS,
+  buildMonitoringHomeFaq,
+} from "@/components/monitoring-home-2026/content";
 import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
@@ -185,6 +200,48 @@ function monitoringDoc(): AgentDoc {
       },
     ],
     faq: buildMonitoringFaq(SITE_AGENTS_PRICE_LABEL),
+  };
+}
+
+/**
+ * /monitoring-home-page, a draft homepage that leads with monitoring. Read
+ * from the same copy module as the page. Noindex and out of the sitemap, like
+ * the page, until it replaces the homepage.
+ */
+function monitoringHomeDoc(): AgentDoc {
+  return {
+    title: `Superflow: ${MONITORING_HOME_TITLE}`,
+    summary: MONITORING_HOME_DESCRIPTION,
+    path: MONITORING_HOME_PATH,
+    kind: "Homepage (draft)",
+    facts: [
+      { label: "Watches for", value: WATCH_AREAS.map((area) => area.title).join(", ") },
+      { label: "Checks", value: CADENCE.map((item) => `${item.when}: ${item.line}`).join(" ") },
+      { label: "Code on the site", value: "None. Add a site by its URL." },
+      { label: "Price", value: `Basic monitoring free on every site. ${SITE_AGENTS_NAME}: ${SITE_AGENTS_AVAILABILITY}` },
+    ],
+    sections: [
+      { heading: "What it does", body: [MONITORING_HOME_SUBHEAD, UP_SUB] },
+      {
+        heading: "What Superflow watches for",
+        bullets: WATCH_AREAS.map((area) => `**${area.title}**: ${area.line} For example: ${area.examples.join("; ")}.`),
+      },
+      {
+        heading: "When something breaks",
+        steps: LOOP_STEPS.map((step) => `**${step.title}.** ${step.line}`),
+      },
+      {
+        heading: "Your own rules",
+        body: [RULES_SUB],
+        bullets: RULES.map((item) => item.rule),
+      },
+      { heading: "The monthly client report", bullets: [...MONITORING_HOME_REPORT_POINTS] },
+      {
+        heading: "How it compares",
+        bullets: MONITORING_HOME_ALTERNATIVES.map((alt) => `**${alt.name}**: ${alt.gap} Superflow: ${alt.answer}`),
+      },
+    ],
+    faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 
@@ -515,6 +572,7 @@ export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [NEW_HOME_PATH]: homeDoc,
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
+  [MONITORING_HOME_PATH]: monitoringHomeDoc,
   "/security": securityDoc,
   "/book-demo": bookDemoDoc,
   "/demo": demoDoc,

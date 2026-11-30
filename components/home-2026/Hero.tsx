@@ -22,6 +22,7 @@ import {
 } from "./hero-artifacts/IntegrationsInstallArtifact";
 import HeroAgentsArtifact from "@/components/home-new-2026/HeroAgentsArtifact";
 import HeroMonitoringArtifact from "@/components/monitoring-2026/HeroMonitoringArtifact";
+import HeroWatchArtifact from "@/components/monitoring-home-2026/HeroWatchArtifact";
 
 /**
  * Chrome-less hero artifacts that render inside a plain white card (no tab
@@ -40,6 +41,7 @@ const STATIC_HERO_ARTIFACTS: Readonly<Record<string, ComponentType>> = {
   "integrations-google-tag-manager": IntegrationsGtmArtifact,
   "new-home-agents": HeroAgentsArtifact,
   monitoring: HeroMonitoringArtifact,
+  "monitoring-home": HeroWatchArtifact,
   "white-label": WhiteLabelArtifact,
 };
 
