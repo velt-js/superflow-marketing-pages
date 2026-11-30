@@ -8,7 +8,9 @@
 // prevent. See lib/tools/content/review-like-yc-partner.ts.
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ToolPage } from "@/components/tools/ToolPage";
+import { isToolHidden } from "@/lib/tools/registry";
 import { ReviewTool } from "@/components/tools/review/ReviewTool";
 import { buildPageMetadata } from "@/app/_seo/page-metadata";
 import { toolOgImage } from "@/app/_seo/og-images";
@@ -30,14 +32,23 @@ const TITLE = REVIEW_LIKE_YC_PARTNER_CONTENT.title;
 const SUBHEAD = REVIEW_LIKE_YC_PARTNER_CONTENT.subhead;
 const DESCRIPTION = REVIEW_LIKE_YC_PARTNER_CONTENT.description;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: `${TITLE}: Free Landing Page Review`,
-  description: DESCRIPTION,
-  path: PATH,
-  ogImage: toolOgImage(SLUG),
-});
+// Hidden with the four partner lenses until their agents ship to the
+// production backend: see
+// HIDDEN_TOOL_SLUGS in lib/tools/registry.ts. Both the metadata and the page
+// answer 404 so nothing about the tool is served while it is hidden.
+export function generateMetadata(): Metadata {
+  if (isToolHidden(SLUG)) notFound();
+  return buildPageMetadata({
+    title: `${TITLE}: Free Landing Page Review`,
+    description: DESCRIPTION,
+    path: PATH,
+    ogImage: toolOgImage(SLUG),
+  });
+}
 
 export default function YcPartnerReviewPage() {
+  if (isToolHidden(SLUG)) notFound();
+
   return (
     <>
       <PageJsonLd
