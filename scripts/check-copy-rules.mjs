@@ -6,9 +6,10 @@
  * the files that carry new copy. Runs before `next build` (see package.json
  * "prebuild") so a build with a rule violation fails.
  *
- * Scope is the new and edited copy files plus the solutionPage CMS schema and
- * query file, not the whole repo: older code comments elsewhere still use em
- * dashes and that is not copy. Regex literals in the scanned files spell the
+ * Scope is the new and edited copy files plus the solutionPage CMS schema,
+ * not the whole repo: older code comments elsewhere still use em dashes and
+ * that is not copy. sanity/lib/queries.ts was scanned once too, but it is
+ * GROQ and code comments only, shared with the agency directory, so it is not. Regex literals in the scanned files spell the
  * dashes as \u2014 and \u2013 escapes so they pass.
  *
  *   node scripts/check-copy-rules.mjs
@@ -29,7 +30,6 @@ const DEFAULT_TARGETS = [
   "lib/solutions",
   "app/solutions",
   "sanity/schemas/solutionPage.ts",
-  "sanity/lib/queries.ts",
   "HANDOFF-app.md",
 ];
 
