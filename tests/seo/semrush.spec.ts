@@ -2,17 +2,22 @@ import { test, expect } from "@playwright/test";
 import { JSDOM } from "jsdom";
 import audit from "./semrush-20260907.json";
 import { HIDDEN_TOOL_SLUGS, toolPath } from "../../lib/tools/registry";
+import { RETIRED_PAGE_REDIRECTS } from "../../lib/solutions/retired-pages";
 
 // Validate the original crawl's URLs against a production build. These checks
 // inspect HTML delivered to crawlers, not just a hydrated browser DOM.
 // Hidden tools (HIDDEN_TOOL_SLUGS) answer 404 on purpose, so the crawl's copies
 // of their URLs are skipped; tests/tools/smoke.spec.ts asserts the 404.
+// Retired use-case and persona pages 301 to /solutions now, so they are
+// skipped too; tests/solutions/solutions.spec.ts asserts the redirects.
 const hiddenToolPaths = new Set([...HIDDEN_TOOL_SLUGS].map(toolPath));
+const retiredPaths = new Set(RETIRED_PAGE_REDIRECTS.map(([source]) => source));
 const paths = [...new Set(Object.values(audit.issues).flat())].filter(
   (path) =>
     path !== "/integrations/api" &&
     path !== "/sitemap.xml" &&
-    !hiddenToolPaths.has(path),
+    !hiddenToolPaths.has(path) &&
+    !retiredPaths.has(path),
 );
 function nodes(value: unknown): Record<string, unknown>[] {
   if (Array.isArray(value)) return value.flatMap(nodes);

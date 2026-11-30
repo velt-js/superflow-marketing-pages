@@ -26,6 +26,7 @@ import {
   agencyToAgentDoc,
   directoryHubToAgentDoc,
 } from "./pages/directory-pages";
+import { resolveSolutionDoc } from "./pages/solution-pages";
 import { type Doc, arr, rec, str } from "./pages/read";
 import {
   getAgencyBySlug,
@@ -425,6 +426,11 @@ export async function resolveAgentDoc(rawPath: string): Promise<AgentDoc | null>
 
     const directory = await resolveDirectory(path);
     if (directory) return directory;
+
+    // /solutions and its children. Before the generic segment routing, which
+    // would otherwise send /solutions to the root-slug resolver.
+    const solution = await resolveSolutionDoc(path);
+    if (solution) return solution;
 
     const segments = path.split("/").filter(Boolean);
     if (segments.length === 1) return await resolveRootSlug(segments[0]);
