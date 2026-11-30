@@ -14,6 +14,9 @@
 // deployed, so those stay "planned" until it is. Listing a tool that 500s is
 // worse than not listing it: the whole suite is a first impression, and the
 // visitor has no account and no reason to come back.
+//
+// A tool that is built but must not be reachable at all (not even as "Coming
+// soon") goes in `HIDDEN_TOOL_SLUGS` below instead of being deleted.
 
 export type ToolStatus = "live" | "planned";
 
@@ -59,7 +62,44 @@ export type ToolIconKey =
   | "pulse"
   | "play";
 
-export const TOOLS: readonly ToolEntry[] = [
+/**
+ * Tools that are built but held back from the site.
+ *
+ * A slug in this set is removed from `TOOLS`, so it drops out of every surface
+ * that reads the registry: the /tools index and its JSON-LD, the related-tools
+ * grid, the footer, the sitemap, /tools.md, /llms.txt, the Markdown copies and
+ * the MCP catalogue. Its page and its API route answer 404. Its code (page,
+ * route, copy, persona entry, agent id) is kept so it can come back.
+ *
+ * The YC partner lenses are here because their backend agents are not on the
+ * production backend yet, and the site only talks to production. The hub,
+ * `review-like-yc-partner`, has no agent of its own and only runs the four
+ * lenses, so it is hidden with them.
+ *
+ * To bring a tool back: ship its agent to the production backend, verify one
+ * real run against it, then delete its slug from this set. Nothing else needs
+ * to change.
+ */
+export const HIDDEN_TOOL_SLUGS: ReadonlySet<string> = new Set<string>([
+  "review-like-yc-partner",
+  "review-like-aaron-epstein",
+  "review-like-pete-koomen",
+  "review-like-gustaf-alstromer",
+  "review-like-jared-friedman",
+]);
+
+/**
+ * True when a tool is built but held back from the site. See
+ * `HIDDEN_TOOL_SLUGS`.
+ *
+ * @param slug - The tool's URL slug.
+ */
+export function isToolHidden(slug: string): boolean {
+  return HIDDEN_TOOL_SLUGS.has(slug);
+}
+
+/** Every tool entry, hidden ones included. Read `TOOLS` instead. */
+const ALL_TOOLS: readonly ToolEntry[] = [
   {
     slug: "meeting-planner",
     name: "Time Zone Converter & Meeting Planner",
@@ -365,8 +405,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "check",
@@ -383,8 +423,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "eye",
@@ -401,8 +441,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "check",
@@ -420,8 +460,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "stack",
@@ -438,8 +478,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "link",
@@ -456,15 +496,12 @@ export const TOOLS: readonly ToolEntry[] = [
       "Four YC partner lenses on your landing page: message, conversion, distribution, idea",
     category: "quality",
     // The HUB, and the only review entry with no agent and no API route of its
-    // own — it renders the partner picker and posts to whichever partner is
-    // selected. It is live because all four lenses below are: a picker whose
-    // options 500 would be worse than no page at all.
+    // own: it renders the partner picker and posts to whichever partner is
+    // selected. HIDDEN with the four lenses below (see HIDDEN_TOOL_SLUGS): a
+    // picker whose options 404 would be worse than no page at all.
     // Backend-dependent: runs through the FreeToolsService start/poll
-    // contract against its own agent, which is pinned to the STAGING
-    // backend (see TOOLS_ON_STAGING in lib/toolkit/superflow-api.ts) until
-    // it is released to prod. Live as of 2026-09-03, verified end to end
-    // against deployed staging through this repo's own route: a run on
-    // stripe.com returned a terminal review with a summary and findings.
+    // contract against its own agent, which is not on the production backend
+    // yet. HIDDEN (see HIDDEN_TOOL_SLUGS above) until it is.
     status: "live",
     icon: "check",
     related: [
@@ -480,11 +517,8 @@ export const TOOLS: readonly ToolEntry[] = [
       "One call to action, clear before clever, and how fast you see the product work",
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
-    // contract against its own agent, which is pinned to the STAGING
-    // backend (see TOOLS_ON_STAGING in lib/toolkit/superflow-api.ts) until
-    // it is released to prod. Live as of 2026-09-03, verified end to end
-    // against deployed staging through this repo's own route: a run on
-    // stripe.com returned a terminal review with a summary and findings.
+    // contract against its own agent, which is not on the production backend
+    // yet. HIDDEN (see HIDDEN_TOOL_SLUGS above) until it is.
     status: "live",
     icon: "eye",
     related: [
@@ -500,11 +534,8 @@ export const TOOLS: readonly ToolEntry[] = [
       "Count the steps to your Aha moment, the signup friction, and what to test first",
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
-    // contract against its own agent, which is pinned to the STAGING
-    // backend (see TOOLS_ON_STAGING in lib/toolkit/superflow-api.ts) until
-    // it is released to prod. Live as of 2026-09-03, verified end to end
-    // against deployed staging through this repo's own route: a run on
-    // stripe.com returned a terminal review with a summary and findings.
+    // contract against its own agent, which is not on the production backend
+    // yet. HIDDEN (see HIDDEN_TOOL_SLUGS above) until it is.
     status: "live",
     icon: "check",
     related: [
@@ -520,11 +551,8 @@ export const TOOLS: readonly ToolEntry[] = [
       "Who your first customer is, and whether this copy came from talking to them",
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
-    // contract against its own agent, which is pinned to the STAGING
-    // backend (see TOOLS_ON_STAGING in lib/toolkit/superflow-api.ts) until
-    // it is released to prod. Live as of 2026-09-03, verified end to end
-    // against deployed staging through this repo's own route: a run on
-    // stripe.com returned a terminal review with a summary and findings.
+    // contract against its own agent, which is not on the production backend
+    // yet. HIDDEN (see HIDDEN_TOOL_SLUGS above) until it is.
     status: "live",
     icon: "link",
     related: [
@@ -540,11 +568,8 @@ export const TOOLS: readonly ToolEntry[] = [
       "Is a real problem stated, who has it, and what they do about it today",
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
-    // contract against its own agent, which is pinned to the STAGING
-    // backend (see TOOLS_ON_STAGING in lib/toolkit/superflow-api.ts) until
-    // it is released to prod. Live as of 2026-09-03, verified end to end
-    // against deployed staging through this repo's own route: a run on
-    // stripe.com returned a terminal review with a summary and findings.
+    // contract against its own agent, which is not on the production backend
+    // yet. HIDDEN (see HIDDEN_TOOL_SLUGS above) until it is.
     status: "live",
     icon: "stack",
     related: [
@@ -561,8 +586,8 @@ export const TOOLS: readonly ToolEntry[] = [
     category: "quality",
     // Backend-dependent: runs through the FreeToolsService start/poll
     // contract against its own agent. Live as of 2026-08-19 on staging;
-    // released to prod and unpinned from TOOLS_ON_STAGING on 2026-09-02,
-    // verified against the production callable that day — a run on
+    // released to prod on 2026-09-02, verified against the production
+    // callable that day — a run on
     // example.com returned a terminal review with a summary and findings.
     status: "live",
     icon: "stack",
@@ -573,6 +598,11 @@ export const TOOLS: readonly ToolEntry[] = [
     ],
   },
 ];
+
+/** The published catalogue: every entry not in `HIDDEN_TOOL_SLUGS`. */
+export const TOOLS: readonly ToolEntry[] = ALL_TOOLS.filter(
+  (tool) => !HIDDEN_TOOL_SLUGS.has(tool.slug),
+);
 
 /** Human labels for the index page's grouping. */
 export const CATEGORY_LABELS: Record<ToolCategory, string> = {
@@ -620,7 +650,7 @@ export function findTool(slug: string): ToolEntry | undefined {
   }
 }
 
-/** Every tool that is actually built, for the sitemap and the index. */
+/** Every published tool that works, for the sitemap and the index. */
 export function liveTools(): ToolEntry[] {
   return TOOLS.filter((tool) => tool.status === "live");
 }

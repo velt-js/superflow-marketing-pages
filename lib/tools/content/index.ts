@@ -4,6 +4,7 @@
 // is still "Coming soon" would hand an agent a document describing something
 // it cannot use, which is worse than a 404.
 
+import { isToolHidden } from "@/lib/tools/registry";
 import type { ToolContent } from "./types";
 import { MEETING_PLANNER_CONTENT } from "./meeting-planner";
 import { UTM_BUILDER_CONTENT } from "./utm-builder";
@@ -36,7 +37,8 @@ import { OG_VIDEO_CHECKER_CONTENT } from "./og-video-checker";
 
 export type { ToolContent, ToolFaqEntry, ToolHowItWorksStep, ToolFact } from "./types";
 
-export const TOOL_CONTENT: readonly ToolContent[] = [
+/** Every copy, hidden tools included. Read `TOOL_CONTENT` instead. */
+const ALL_TOOL_CONTENT: readonly ToolContent[] = [
   MEETING_PLANNER_CONTENT,
   UTM_BUILDER_CONTENT,
   MD5_GENERATOR_CONTENT,
@@ -66,6 +68,14 @@ export const TOOL_CONTENT: readonly ToolContent[] = [
   WEBSITE_STATUS_CHECKER_CONTENT,
   OG_VIDEO_CHECKER_CONTENT,
 ];
+
+/**
+ * The published copies. A tool in the registry's `HIDDEN_TOOL_SLUGS` keeps its
+ * module (its page imports it) but gets no `.md` copy and no listing.
+ */
+export const TOOL_CONTENT: readonly ToolContent[] = ALL_TOOL_CONTENT.filter(
+  (content) => !isToolHidden(content.slug),
+);
 
 /**
  * Looks up a tool's content by slug.

@@ -45,6 +45,7 @@ import {
 import { applyRateLimit, clientIpFrom } from "@/lib/toolkit/ratelimit";
 import { normalizeUrl } from "@/lib/toolkit/url";
 import { isBackendConfigured } from "@/lib/toolkit/superflow-api";
+import { isToolHidden } from "@/lib/tools/registry";
 import {
   beginRun,
   pendingBody,
@@ -252,6 +253,13 @@ export async function runPersonaReview({
   extraFields?: ReviewExtraFieldSpec[];
 }): Promise<Response> {
   try {
+    // A hidden tool (see HIDDEN_TOOL_SLUGS in lib/tools/registry.ts) is not
+    // published, so its endpoint is not either. Refused before anything is
+    // dispatched or budgeted.
+    if (isToolHidden(slug)) {
+      return json({ ok: false, code: "not-found", message: "This tool is not available." }, 404);
+    }
+
     // There is no in-repo fallback engine for a persona review — the lens lives
     // in the backend agent — so saying so plainly beats a generic failure that
     // suggests the site is broken.

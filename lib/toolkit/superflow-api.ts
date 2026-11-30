@@ -24,18 +24,20 @@
 // production callable is the built-in default and nothing has to be configured
 // for the site to talk to it.
 //
+// The production callable is the ONLY backend address in this code. There is
+// no per-tool exception: a tool whose agent is not on production is hidden in
+// the registry (`HIDDEN_TOOL_SLUGS` in lib/tools/registry.ts), never pointed at
+// another backend.
+//
 // Override it with:
-//   SUPERFLOW_ANONYMOUS_API_URL   the callable endpoint, e.g.
-//     https://staging.velt.dev/v2/sf/public
+//   SUPERFLOW_ANONYMOUS_API_URL   the callable endpoint to use instead. It is
+//     read from the build environment, so a non-production address lives in
+//     that environment (a CI variable, a local .env) and never in this repo.
 //
-//   The callable is reached through the load balancer route, not its
-//   cloudfunctions.net URL, which stops accepting direct calls. The
-//   route serves the same callable, so the request and response shapes are
-//   unchanged.
+//   The request and response shapes are the same whichever callable it names.
 //
-//   Point it at staging to try a backend change before it is released.
 //   Set it to `local` to unconfigure the backend entirely, which sends the
-//   callers back to the in-repo engine — the only way left to exercise that
+//   callers back to the in-repo engine, the only way left to exercise that
 //   path now that the default is a live endpoint.
 
 import type {
@@ -54,39 +56,6 @@ import type {
  */
 const PROD_ENDPOINT = "https://api.velt.dev/v2/sf/public";
 
-/**
- * The staging callable. Where an agent lands first, before it is released.
- */
-const STAGING_ENDPOINT = "https://staging.velt.dev/v2/sf/public";
-
-/**
- * Tools whose backend agent is live on STAGING but not yet released to prod.
- *
- * A tool in this set talks to staging from every environment, including the
- * production site, because staging is the only place its agent exists — the
- * alternative is a tool that 500s for every visitor.
- *
- * REMOVE A TOOL FROM THIS SET THE MOMENT ITS AGENT SHIPS TO PROD. Left behind,
- * it silently keeps production traffic pointed at a staging backend that is
- * redeployed constantly, has no uptime expectation, and shares its budget with
- * whatever else is being tested that afternoon.
- *
- * Empty as of 2026-09-02: the five persona reviews and the Lookalike Test
- * shipped to prod, and each was verified against the production callable
- * before being taken out — a real start/poll round trip per tool that came
- * back terminal with a summary and findings.
- *
- * Ids are the free-tool ids, which are also the backend agent ids.
- */
-const TOOLS_ON_STAGING: ReadonlySet<string> = new Set<string>([
-  // The YC partner lenses. Their agents land on staging first; remove each one
-  // the moment it is released to prod, per the note above.
-  "review-like-aaron-epstein",
-  "review-like-pete-koomen",
-  "review-like-gustaf-alstromer",
-  "review-like-jared-friedman",
-]);
-
 /** The sentinel that turns the backend off and restores the in-repo engine. */
 const LOCAL_ENGINE_SENTINEL = "local";
 
@@ -96,26 +65,6 @@ const ENDPOINT =
   CONFIGURED_ENDPOINT === LOCAL_ENGINE_SENTINEL
     ? ""
     : CONFIGURED_ENDPOINT || PROD_ENDPOINT;
-
-/**
- * The callable one tool should talk to.
- *
- * An explicit `SUPERFLOW_ANONYMOUS_API_URL` wins for EVERY tool: it exists so a
- * developer or a CI run can pin the whole site at one backend, and a per-tool
- * exception that quietly ignored it would defeat that.
- *
- * @param toolId - The free-tool id about to be dispatched.
- */
-function endpointForTool(toolId: string): string {
-  if (CONFIGURED_ENDPOINT.length > 0) return ENDPOINT;
-  if (TOOLS_ON_STAGING.has(toolId)) return STAGING_ENDPOINT;
-  return ENDPOINT;
-}
-
-/** True when the named tool is pinned to staging. Exported for the UI notice. */
-export function isToolOnStagingBackend(toolId: string): boolean {
-  return CONFIGURED_ENDPOINT.length === 0 && TOOLS_ON_STAGING.has(toolId);
-}
 
 /** Per-request ceiling on the start call. Generous, to survive a cold start. */
 const START_TIMEOUT_MS = 25_000;
@@ -479,7 +428,7 @@ async function callAnonymousHandler({
   data: Record<string, unknown>;
   timeoutMs: number;
   clientIp?: string;
-  /** Which callable to talk to. Resolved once per run by the caller. */
+  /** Which callable to talk to: the module's `ENDPOINT`. */
   endpoint: string;
 }): Promise<CallOutcome> {
   try {
@@ -691,7 +640,7 @@ export async function startToolRun({
       data: { subEventType: "startFreeToolRun", toolId, url, ...(extra ?? {}) },
       timeoutMs: START_TIMEOUT_MS,
       clientIp,
-      endpoint: endpointForTool(toolId),
+      endpoint: ENDPOINT,
     });
 
     if (!started.ok) {
@@ -744,8 +693,8 @@ export async function startToolRun({
  * run is executing on the backend regardless of whether this particular read
  * reached it, and the caller's own ceiling is what bounds the wait.
  *
- * @param toolId - The tool the run belongs to; selects both the endpoint and
- *   the report mapping, so it must match the one `startToolRun` was given.
+ * @param toolId - The tool the run belongs to; selects the report mapping, so
+ *   it must match the one `startToolRun` was given.
  * @param runId - The handle from `startToolRun`.
  * @param clientIp - Forwarded for the backend's per-IP poll budget.
  */
@@ -774,7 +723,7 @@ export async function pollToolRun({
       data: { subEventType: "getFreeToolRun", executionId: runId },
       timeoutMs: POLL_TIMEOUT_MS,
       clientIp,
-      endpoint: endpointForTool(toolId),
+      endpoint: ENDPOINT,
     });
 
     // A dropped poll is not a dropped run.

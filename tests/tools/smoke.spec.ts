@@ -23,7 +23,12 @@ import {
   type Page,
 } from "@playwright/test";
 import { createServer } from "node:http";
-import { TOOLS, liveTools, toolPath } from "../../lib/tools/registry";
+import {
+  HIDDEN_TOOL_SLUGS,
+  TOOLS,
+  liveTools,
+  toolPath,
+} from "../../lib/tools/registry";
 import { checkSiteStatus } from "../../lib/toolkit/site-status";
 import {
   MCP_PATH,
@@ -229,6 +234,66 @@ test.describe("planned tools are not reachable from the index", () => {
         page.locator(`a[href="${toolPath(tool.slug)}"]`),
         `${tool.slug} must not be linked while planned`,
       ).toHaveCount(0);
+    }
+  });
+});
+
+test.describe("hidden tools are not published anywhere", () => {
+  // A tool in HIDDEN_TOOL_SLUGS keeps its code but must not be reachable: its
+  // backend agent is not on production, and the site talks to nothing else.
+  // Each surface is checked separately because each reads the registry its own
+  // way, and one that forgot the filter would publish a broken tool.
+  const hidden = [...HIDDEN_TOOL_SLUGS];
+
+  /** Matches the tool's path and nothing longer (no slug is a prefix). */
+  const mentions = (body: string, slug: string) =>
+    new RegExp(`/tools/${slug}(?![\\w-])`).test(body);
+
+  test("the registry no longer lists them", () => {
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const slug of hidden) {
+      expect(TOOLS.some((tool) => tool.slug === slug), slug).toBe(false);
+    }
+  });
+
+  for (const slug of hidden) {
+    test(`${slug} page and Markdown copy answer 404`, async ({ request }) => {
+      const page = await request.get(toolPath(slug), { maxRedirects: 0 });
+      expect(page.status(), `${slug} page`).toBe(404);
+
+      const markdown = await request.get(`${toolPath(slug)}.md`, { maxRedirects: 0 });
+      expect(markdown.status(), `${slug}.md`).toBe(404);
+    });
+  }
+
+  test("the four partner endpoints refuse to run", async ({ request }) => {
+    // The hub has no route of its own; the four lenses do.
+    for (const slug of hidden.filter((entry) => entry !== "review-like-yc-partner")) {
+      const response = await request.post(`/api/tools/${slug}`, {
+        data: { url: "example.com" },
+      });
+      expect(response.status(), `/api/tools/${slug}`).toBe(404);
+    }
+  });
+
+  test("the index, sitemap, tools.md and llms.txt do not mention them", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/tools", { waitUntil: "domcontentloaded" });
+    const indexHtml = await page.content();
+
+    const surfaces: Array<[string, string]> = [["/tools", indexHtml]];
+    for (const path of ["/sitemap.xml", "/tools.md", "/llms.txt"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      surfaces.push([path, await response.text()]);
+    }
+
+    for (const [path, body] of surfaces) {
+      for (const slug of hidden) {
+        expect(mentions(body, slug), `${slug} must not appear on ${path}`).toBe(false);
+      }
     }
   });
 });
