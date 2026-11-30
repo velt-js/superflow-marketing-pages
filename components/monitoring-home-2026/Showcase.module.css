@@ -30,50 +30,11 @@
 
 /* Shared bits */
 
-.visual {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.vHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 17px;
-}
-
 .vLabel {
   margin: 0;
   font-size: 14px;
   color: var(--muted);
 }
-
-.liveDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  animation: pulseGreen 1.8s ease-out infinite;
-}
-
-.spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid #c9dcf5;
-  border-top-color: var(--blue);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.pagePath {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 13.5px;
-}
-
-.pagePass { color: var(--green); }
-.pageFail { color: var(--red); }
 
 .panelInner {
   height: 100%;
@@ -145,442 +106,32 @@
   display: block;
 }
 
-.tabProgress {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 0;
-  height: 2px;
-  background: #eef0f3;
+.tabTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.tabProgress span {
-  display: block;
-  height: 100%;
-  background: var(--blue);
-  transform-origin: left;
+/* A small ring that fills while the tab is on its timer. */
+.tabTimer {
+  flex-shrink: 0;
 }
 
-.tabProgressPlaying {
-  animation: grow var(--interval) linear both;
-}
-
-.tabProgressFull {
-  transform: scaleX(1);
+.tabTimerArc {
+  stroke: var(--ink);
+  stroke-dasharray: 44;
+  stroke-dashoffset: 44;
+  animation: timerFill var(--interval) linear both;
 }
 
 .panel {
-  min-height: 440px;
+  min-height: 470px;
   padding: 32px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 12px 32px rgba(17, 17, 17, 0.05);
-}
-
-/* Uptime */
-
-.upPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--green-soft);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--green);
-}
-
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 120px;
-  margin-top: 18px;
-}
-
-.bar {
-  flex: 1;
-  height: 100%;
-  border-radius: 4px;
-  background: #4ade80;
-  transform-origin: bottom;
-  animation: barIn 0.5s ease both;
-  animation-delay: calc(var(--i) * 18ms);
-}
-
-.barDown {
-  background: var(--red);
-}
-
-.barNow {
-  position: relative;
-  animation: barIn 0.5s ease both, barBlink 1.6s ease-in-out 1.4s infinite;
-  animation-delay: calc(var(--i) * 18ms), 1.4s;
-}
-
-.barScale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--soft);
-  font-size: 14px;
-  animation: fadeUp 0.5s ease 1.1s both;
-}
-
-.noteDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--red);
-}
-
-/* Schedule */
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: #eef0f3;
-}
-
-.segmented button {
-  padding: 7px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.segmented button:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
-.segmented .segOn {
-  background: #ffffff;
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.12);
-}
-
-.pageRows,
-.changeRows {
-  display: flex;
-  flex-direction: column;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pageRows li,
-.changeRows li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  border-bottom: 1px solid #f0f0f2;
-}
-
-.pageRows li {
-  justify-content: space-between;
-}
-
-.pageState {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 64px;
-  height: 22px;
-}
-
-/* Each row spins, then shows its result, one after another. */
-.pageState .spinner {
-  position: absolute;
-  right: 0;
-  animation: spin 0.8s linear infinite, hideAt 0.01s linear both;
-  animation-delay: 0s, calc(0.5s + var(--i) * 0.45s);
-}
-
-.pageResult {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  animation: popIn 0.3s ease both;
-  animation-delay: calc(0.5s + var(--i) * 0.45s);
-}
-
-.pageResult.pagePass {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--green-soft);
-}
-
-.runBar {
-  height: 4px;
-  margin-top: 8px;
-  border-radius: 999px;
-  background: #eef0f3;
-  overflow: hidden;
-}
-
-.runBar span {
-  display: block;
-  height: 100%;
-  background: var(--blue);
-  transform-origin: left;
-  animation: grow 3.2s ease-out 0.3s both;
-}
-
-/* Changes */
-
-.deploy {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  animation: fadeUp 0.4s ease both;
-}
-
-.deployIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #111111;
-  color: #ffffff;
-}
-
-.deployText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.deployText b {
-  font-size: 15.5px;
-  color: var(--ink);
-}
-
-.changeRows li {
-  padding-left: 18px;
-  border-left: 2px solid #dfe9f8;
-  border-bottom: 0;
-  animation: fadeUp 0.4s ease both;
-  animation-delay: calc(0.5s + var(--i) * 0.35s);
-}
-
-.changedTag {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #fff4e5;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #b45309;
-}
-
-.changeResult {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  font-size: 13.5px;
-  font-weight: 700;
-  animation: popIn 0.3s ease both;
-  animation-delay: calc(1.6s + var(--i) * 0.45s);
-}
-
-/* Diff slider */
-
-.changeCount {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #fff4e5;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #b45309;
-}
-
-.diff {
-  --split: 50%;
-
-  position: relative;
-  height: 320px;
-  margin-top: 4px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  user-select: none;
-}
-
-.diffPage {
-  position: absolute;
-  inset: 0;
-  background: var(--soft);
-}
-
-.diffAfter {
-  background: #ffffff;
-}
-
-.diffAfterLayer {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 0 var(--split));
-}
-
-.diffDate {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #ffffff;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--muted);
-  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.08);
-}
-
-.diffAfter .diffDate {
-  left: auto;
-  right: 14px;
-}
-
-.diffNav {
-  position: absolute;
-  top: 48px;
-  left: 28px;
-  width: 90px;
-  height: 10px;
-  border-radius: 4px;
-  background: #cfd3da;
-}
-
-.diffHeadline {
-  position: absolute;
-  top: 86px;
-  left: 28px;
-  padding: 2px 4px;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-size: 24px;
-  letter-spacing: -0.4px;
-}
-
-.diffLine,
-.diffLineShort {
-  position: absolute;
-  left: 32px;
-  height: 8px;
-  border-radius: 4px;
-  background: #e3e5ea;
-}
-
-.diffLine { top: 136px; width: 46%; }
-.diffLineShort { top: 152px; width: 32%; }
-
-.diffButton {
-  position: absolute;
-  top: 184px;
-  left: 30px;
-  padding: 9px 16px;
-  border-radius: 8px;
-  background: #1a3a6b;
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.diffAfter .diffButton {
-  background: #c2410c;
-}
-
-.diffImage {
-  position: absolute;
-  top: 80px;
-  right: 28px;
-  width: 34%;
-  height: 150px;
-  border-radius: 12px;
-  background: #e3e5ea;
-}
-
-/* A change in the "after" version gets an amber outline. */
-.diffChanged {
-  outline: 2px solid #f59e0b;
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-
-.diffHandle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--split);
-  width: 2px;
-  margin-left: -1px;
-  background: #111111;
-  pointer-events: none;
-}
-
-.diffKnob {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
-  border-radius: 50%;
-  background: #111111;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.25);
-  animation: nudge 1.6s ease-in-out 0.6s 2;
-}
-
-/* The real control: a full-size range input, invisible, over the picture. */
-.diffRange {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-}
-
-.diff:has(.diffRange:focus-visible) .diffKnob {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
 }
 
 /* --------------------------------------------------------------- loop */
@@ -1371,23 +922,8 @@
   to { opacity: 1; transform: none; }
 }
 
-@keyframes hideAt {
-  to { opacity: 0; visibility: hidden; }
-}
-
-@keyframes grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes barIn {
-  from { transform: scaleY(0); }
-  to { transform: none; }
-}
-
-@keyframes barBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+@keyframes timerFill {
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes outlineIn {
@@ -1400,12 +936,6 @@
   10% { opacity: 1; }
   90% { opacity: 1; }
   100% { transform: translateY(248px); opacity: 0; }
-}
-
-@keyframes nudge {
-  0%, 100% { transform: translateX(0); }
-  30% { transform: translateX(-14px); }
-  70% { transform: translateX(14px); }
 }
 
 @keyframes press {
@@ -1422,15 +952,6 @@
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes pulseGreen {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-  100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
 }
 
 /* --------------------------------------------------------- responsive */
@@ -1507,21 +1028,8 @@
     height: 16px;
   }
 
-  .bars {
-    gap: 2px;
-  }
-
   .reportStats b {
     font-size: 19px;
-  }
-
-  .diff {
-    height: 260px;
-  }
-
-  .diffHeadline {
-    max-width: 52%;
-    font-size: 16px;
   }
 
   .stage {
@@ -1536,9 +1044,5 @@
   .report * {
     animation: none !important;
     transition: none !important;
-  }
-
-  .pageState .spinner {
-    display: none;
   }
 }
