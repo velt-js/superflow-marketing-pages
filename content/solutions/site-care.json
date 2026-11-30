@@ -92,7 +92,7 @@
     "lines": [
       "You set the retail price for the care plan.",
       "The report and the review toolbar carry your logo, not ours.",
-      "Superflow bills you per scan. Your client never sees an invoice from us."
+      "Superflow bills you, not your client. Your client never sees an invoice from us."
     ],
     "ctaLabel": "Book demo",
     "ctaHref": "/book-demo"
@@ -105,8 +105,8 @@
       "a": "Weekly or monthly, per site. You can also run one by hand before a client call."
     },
     {
-      "q": "What does a rescan cost?",
-      "a": "A rescan checks only the pages that changed, so it costs a fraction of a full scan at any site size. The pricing page has the numbers."
+      "q": "Do rescans cost extra?",
+      "a": "No. A rescan checks only the pages that changed, and paid plans have no usage limits at any site size. The pricing page has the details."
     },
     {
       "q": "Can the report carry our branding?",

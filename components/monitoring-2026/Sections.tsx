@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import styles from "@/components/home-new-2026/Sections.module.css";
 import { ClientReportVisual } from "@/components/home-new-2026/Visuals";
-import { BULK_SITE_PLAN, BULK_SITE_PRICE_LABEL } from "@/components/pricing-2026/ai-credits-data";
+import { PAID_SITE_TIER, SITE_AGENTS_CAPABILITIES } from "@/components/pricing-2026/site-agents-data";
 import own from "./Sections.module.css";
 import { AgentSwitchesVisual, ReportScoreVisual, ScheduleVisual, ScoreLineVisual } from "./Visuals";
 import {
@@ -107,20 +107,22 @@ export function MaintenanceReportSection() {
   );
 }
 
-/** One flat rate per site, read from the pricing data. */
+/** The per-site full monitoring price, read from the /pricing data. */
 export function MonitoringPriceSection() {
   return (
     <section className={`${styles.section} ${styles.tinted}`} id="price">
       <div className={`${styles.inner} ${own.price}`}>
         <div className={own.priceCard}>
-          <span className={own.priceAmount}>{BULK_SITE_PRICE_LABEL}</span>
+          <span className={own.priceAmount}>
+            {PAID_SITE_TIER.price} {PAID_SITE_TIER.unit}
+          </span>
           <h2 className={own.priceTitle}>{PRICE_HEADING}</h2>
           <p className={styles.cardText}>{PRICE_SUB}</p>
           <ul className={styles.checkList}>
-            {BULK_SITE_PLAN.includes.map((line) => (
-              <li key={line}>
+            {SITE_AGENTS_CAPABILITIES.map((capability) => (
+              <li key={capability.id}>
                 <Tick />
-                {line}
+                {capability.label}
               </li>
             ))}
           </ul>

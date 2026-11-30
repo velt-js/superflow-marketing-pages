@@ -415,7 +415,7 @@ export const solutionPage = defineType({
       name: "cost",
       title: "Cost lines (optional override)",
       description:
-        "Leave empty to use the default three lines. Tokens {smallScanPages} {smallScanCredits} {rescanCredits} {packPrice} {packCredits} are filled from the pricing source of truth. Never type a price.",
+        "Leave empty to use the default three lines. Tokens {fullMonitoringPrice} {growthSitesIncluded} {scaleSitesIncluded} {growthSeatPrice} are filled from the pricing source of truth. Never type a price.",
       type: "array",
       of: [{ type: "string" }],
       group: "proof",

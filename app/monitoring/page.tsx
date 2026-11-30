@@ -12,7 +12,7 @@ import FaqSection from "@/components/home-2026/FaqSection";
 import SiteFooter from "@/components/home-2026/SiteFooter";
 import IntercomButton from "@/components/home/IntercomButton";
 import { FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
-import { BULK_SITE_PRICE_LABEL } from "@/components/pricing-2026/ai-credits-data";
+import { SITE_AGENTS_PRICE_LABEL } from "@/components/pricing-2026/site-agents-data";
 import {
   MaintenanceReportSection,
   MonitoringBenefitsSection,
@@ -41,7 +41,7 @@ export const metadata = buildPageMetadata({
   path: MONITORING_PATH,
 });
 
-const FAQ_ITEMS = buildMonitoringFaq(BULK_SITE_PRICE_LABEL);
+const FAQ_ITEMS = buildMonitoringFaq(SITE_AGENTS_PRICE_LABEL);
 const FAQ_SCHEMA = buildFaqPageSchema(FAQ_ITEMS);
 
 export default function MonitoringPage() {

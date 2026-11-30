@@ -95,7 +95,7 @@ export const RESELL: SolutionResellSection = {
   lines: [
     "You set the retail price for reviews and care plans.",
     "The report, the toolbar and the portal carry your logo, not ours.",
-    "Superflow bills you per site. Your client never sees an invoice from us.",
+    "Superflow bills you, not your client. Your client never sees an invoice from us.",
   ],
   ctaLabel: "Book demo",
   ctaHref: "/book-demo",
@@ -106,7 +106,7 @@ export const CLIENT_LINE =
 
 export const COST_LINES: readonly string[] = [
   "White label is included on the Scale plan.",
-  "Sites are priced per site. Every agent on every run.",
+  "Seats are priced per plan, and full monitoring is priced per site.",
   "Your client never sees an invoice from us.",
 ];
 

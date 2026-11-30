@@ -101,8 +101,9 @@ export interface SolutionPage {
   proof: SolutionProof;
   /**
    * Optional override of the three cost lines. Tokens in braces are filled
-   * from the pricing source of truth (components/pricing-2026/ai-credits-data.ts):
-   * {smallScanPages} {smallScanCredits} {rescanCredits} {packPrice} {packCredits}.
+   * from the pricing source of truth (components/pricing-2026/site-agents-data.ts
+   * and components/pricing/pricing-data.ts): {fullMonitoringPrice}
+   * {growthSitesIncluded} {scaleSitesIncluded} {growthSeatPrice}.
    * Omit to render the default three lines.
    */
   cost?: string[];

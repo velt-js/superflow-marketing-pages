@@ -96,7 +96,7 @@
     },
     {
       "q": "Should we run it again after launch?",
-      "a": "Yes. Run a rescan on the live domain. Only the pages that changed get checked, so a rescan costs a fraction of the first scan. The pricing page has the numbers."
+      "a": "Yes. Run a rescan on the live domain. Only the pages that changed get checked, and paid plans have no usage limits. The pricing page has the details."
     },
     {
       "q": "Can a deploy trigger the check?",

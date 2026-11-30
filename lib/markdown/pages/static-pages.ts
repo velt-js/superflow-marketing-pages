@@ -144,7 +144,7 @@ function newHomeDoc(): AgentDoc {
     facts: [
       { label: "Agents", value: `${AGENTS.length}` },
       { label: "Client accounts required", value: "No. Clients review over a link." },
-      { label: "AI pricing", value: BULK_SITE_PRICE_LABEL },
+      { label: "Full monitoring", value: SITE_AGENTS_PRICE_LABEL },
     ],
     sections: [
       {
@@ -185,7 +185,7 @@ function newHomeDoc(): AgentDoc {
         ],
       },
     ],
-    faq: buildNewHomeFaq(BULK_SITE_PRICE_LABEL),
+    faq: buildNewHomeFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 
@@ -200,7 +200,7 @@ function monitoringDoc(): AgentDoc {
       { label: "Schedules", value: SCHEDULES.map((schedule) => schedule.label).join(", ") },
       { label: "Also runs", value: "When a page changes" },
       { label: "Code on the site", value: "None. Agents check from the outside." },
-      { label: "Price", value: `${BULK_SITE_PRICE_LABEL}, every agent on every run` },
+      { label: "Price", value: `Basic monitoring free on every site. ${SITE_AGENTS_NAME}: ${SITE_AGENTS_AVAILABILITY}` },
     ],
     sections: [
       {
@@ -224,7 +224,7 @@ function monitoringDoc(): AgentDoc {
         ],
       },
     ],
-    faq: buildMonitoringFaq(BULK_SITE_PRICE_LABEL),
+    faq: buildMonitoringFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 

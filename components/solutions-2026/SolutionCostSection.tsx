@@ -4,7 +4,7 @@ import { buildCostLines } from "@/lib/solutions/cost-lines";
 import styles from "./SolutionCostSection.module.css";
 
 const HEADING_ID = "solution-cost-heading";
-const HEADING = "Priced per site scan, not per seat.";
+const HEADING = "What it costs";
 const PRICING_LABEL = "See pricing";
 const PRICING_HREF = "/pricing";
 

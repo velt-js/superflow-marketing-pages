@@ -10,7 +10,7 @@ import TrustSection from "@/components/home-2026/TrustSection";
 import IntegrationsSection from "@/components/home-2026/IntegrationsSection";
 import FaqSection from "@/components/home-2026/FaqSection";
 import SiteFooter from "@/components/home-2026/SiteFooter";
-import { BULK_SITE_PRICE_LABEL } from "@/components/pricing-2026/ai-credits-data";
+import { SITE_AGENTS_PRICE_LABEL } from "@/components/pricing-2026/site-agents-data";
 import IntercomButton from "@/components/home/IntercomButton";
 import {
   AgentsSection,
@@ -39,7 +39,7 @@ export const metadata = buildPageMetadata({
   noindex: true,
 });
 
-const FAQ_ITEMS = buildNewHomeFaq(BULK_SITE_PRICE_LABEL);
+const FAQ_ITEMS = buildNewHomeFaq(SITE_AGENTS_PRICE_LABEL);
 
 export default function NewHomePage() {
   return (

@@ -92,7 +92,7 @@
   "faq": [
     {
       "q": "We manage 80 sites. How does that get billed?",
-      "a": "Each site is its own scan, priced by page count. A rescan after fixes costs the same small amount at any size, and seats are free. See the pricing page for the current numbers."
+      "a": "Seats are priced per plan and guest reviewers are free. Every site gets basic monitoring for free, and full monitoring is priced per site, with some sites included on Growth and Scale. See the pricing page for the current numbers."
     },
     {
       "q": "Can the scan run every month on its own?",

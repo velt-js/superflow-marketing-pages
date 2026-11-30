@@ -266,7 +266,7 @@ export function buildNewHomeFaq(priceLabel: string): NewHomeFaq[] {
     },
     {
       question: "What does it cost?",
-      answer: `Free to start, no credit card. AI agents are ${priceLabel}. Seats are priced per plan on the pricing page.`,
+      answer: `Free to start, no credit card. Every site gets basic monitoring for free, and full monitoring is ${priceLabel}. Seats are priced per plan on the pricing page.`,
     },
   ];
 }

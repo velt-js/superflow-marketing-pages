@@ -3,6 +3,10 @@
 // as the homepage: one idea per sentence, short, no idioms.
 
 import { AGENTS, FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
+import {
+  CARE_SITES_INCLUDED,
+  SITE_AGENTS_NAME,
+} from "@/components/pricing-2026/site-agents-data";
 
 export const MONITORING_PATH = "/monitoring";
 
@@ -93,8 +97,10 @@ export const REPORT_POINTS: readonly string[] = [
   "Your logo and your client's name",
 ];
 
-export const PRICE_HEADING = "One flat rate per site";
-export const PRICE_SUB = "Every agent on every run. No credits, no page counting.";
+// The price card quotes /pricing: full monitoring is the paid per-site
+// upgrade, and every site gets the basic tier for free.
+export const PRICE_HEADING = SITE_AGENTS_NAME;
+export const PRICE_SUB = `Basic monitoring and version history are free on every site. Growth includes ${CARE_SITES_INCLUDED.growth} site with full monitoring and Scale includes ${CARE_SITES_INCLUDED.scale}.`;
 
 export type MonitoringFaq = { question: string; answer: string };
 
@@ -124,7 +130,7 @@ export function buildMonitoringFaq(priceLabel: string): MonitoringFaq[] {
     },
     {
       question: "What does it cost?",
-      answer: `${priceLabel}, with every agent on every run. Seats are priced per plan on the pricing page.`,
+      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Growth includes ${CARE_SITES_INCLUDED.growth} site and Scale includes ${CARE_SITES_INCLUDED.scale}. Seats are priced per plan on the pricing page.`,
     },
   ];
 }
