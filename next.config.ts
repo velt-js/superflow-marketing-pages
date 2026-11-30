@@ -373,6 +373,9 @@ const nextConfig: NextConfig = {
           permanent: true,
         }),
       ),
+      // The homepage was drafted at /new-home-2026 and now lives at /.
+      // Permanent: the draft was noindex, so this only catches shared links.
+      { source: "/new-home-2026", destination: "/", permanent: true },
       // Retired use-case and persona URLs (see RETIRED_PAGE_REDIRECTS).
       // Explicit statusCode 301 rather than `permanent` (308), matching the
       // spec and the host rules above. The app/use-case and app/user-persona

@@ -1,11 +1,15 @@
-// Copy for /new-home-2026, kept in one module so the page and its Markdown
-// copy (lib/markdown/pages/static-pages.ts) read the same words.
+// Copy for the homepage (app/page.tsx), kept in one module so the page and
+// its Markdown copy at /index.md (lib/markdown/pages/static-pages.ts) read the
+// same words. Drafted at /new-home-2026, which now redirects to /.
 //
 // House rules for this page: one idea per sentence, five to twelve words,
 // no em dashes, no narrative. Say "checking", not "verification". Never put a
 // precision number or a retainer price on the page.
 
-export const NEW_HOME_PATH = "/new-home-2026";
+export const NEW_HOME_PATH = "/";
+
+/** Where this page was drafted. Redirects to NEW_HOME_PATH. */
+export const NEW_HOME_DRAFT_PATH = "/new-home-2026";
 
 export const HERO_HEADLINE_LINES: readonly string[] = [
   "QA agents for web",
@@ -15,9 +19,12 @@ export const HERO_HEADLINE_LINES: readonly string[] = [
 export const HERO_SUBHEAD =
   "Agents check client sites before handoff, at handoff, and after launch. Your team decides what to fix.";
 
-export const PAGE_TITLE = "QA agents for web and marketing agencies";
-export const PAGE_DESCRIPTION =
-  "Superflow's QA agents check client websites before handoff, at handoff, and after launch. Your team decides what to fix. Your client signs off from one link.";
+// The homepage title and description are the site's positioning, so they
+// live with the site-wide defaults in app/_seo/schema.ts.
+export {
+  SITE_TITLE as PAGE_TITLE,
+  ORG_DESCRIPTION as PAGE_DESCRIPTION,
+} from "../../app/_seo/schema";
 
 /** One of the three moments Superflow checks a site. */
 export type Stage = {
@@ -185,7 +192,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "Enterprise tools",
     gap: "Annual contracts and a long sales cycle.",
-    answer: "Start free. Pay per site.",
+    answer: "Start free. No sales call.",
   },
   {
     name: "Accessibility overlays",

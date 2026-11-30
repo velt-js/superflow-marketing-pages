@@ -11,7 +11,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { SOLUTION_SEED, solutionPath } from "../../lib/solutions/seed";
-import { HOME_HERO_AGENTS } from "../../lib/solutions/agent-library";
+import { FIRST_SCAN_AGENTS } from "../../components/home-new-2026/content";
 
 /** Every batch-1 solutions route plus the index. */
 const SOLUTION_ROUTES = ["/solutions", ...SOLUTION_SEED.map((page) => solutionPath(page.slug))];
@@ -154,12 +154,14 @@ test.describe("solutions pages", () => {
 });
 
 test.describe("home and agents page", () => {
-  test("home: hero lists the agents, the catch section is live, cards link out", async ({ page }) => {
+  // The homepage is the 2026 redesign (components/home-new-2026), which has no
+  // catch section of its own: it reaches the solution pages through the nav
+  // and footer, so that is what is checked here.
+  test("home: hero lists the first-scan agents and the chrome links to the solutions", async ({ page }) => {
     await page.goto("/");
-    for (const agentName of HOME_HERO_AGENTS) {
+    for (const agentName of FIRST_SCAN_AGENTS) {
       await expect(page.getByText(agentName, { exact: true }).first()).toBeAttached();
     }
-    await expect(page.getByRole("heading", { name: "What your agents catch." })).toBeVisible();
     await expect(page.locator('a[href="/solutions/dental-marketing-agencies"]').first()).toBeAttached();
     await expect(page.locator('a[href="/solutions/site-care"]').first()).toBeAttached();
     await expect(page.locator('a[href="/solutions/website-migration-qa"]').first()).toBeAttached();

@@ -10,7 +10,6 @@
 // /llms-full.txt already follows for the pricing section.
 
 import type { AgentDoc } from "../types";
-import { FAQ_ITEMS } from "@/components/home-2026/faq-data";
 import { SECTIONS, TIERS, type CellValue } from "@/components/pricing/pricing-data";
 import {
   SITE_AGENTS_AVAILABILITY,
@@ -47,6 +46,7 @@ import {
   BENEFITS,
   BUILD_OR_BUY,
   BUILD_OR_BUY_SUB,
+  FIRST_SCAN_AGENTS,
   NEW_HOME_PATH,
   PAGE_DESCRIPTION as NEW_HOME_DESCRIPTION,
   PAGE_TITLE as NEW_HOME_TITLE,
@@ -69,24 +69,31 @@ import {
 import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
-/** The homepage, published at /index.md. */
+/**
+ * The homepage, published at /index.md. Its sections are read from the same
+ * copy module as the page; the facts above them are the ones an agent needs
+ * to place Superflow, which the page itself spreads across many sections.
+ */
 function homeDoc(): AgentDoc {
   return {
-    title: "Superflow",
-    summary:
-      "Superflow turns a QA checklist into AI agents that check every change to a website, then routes what they find to the people who approve it.",
-    path: "/",
+    title: `Superflow: ${NEW_HOME_TITLE}`,
+    summary: NEW_HOME_DESCRIPTION,
+    path: NEW_HOME_PATH,
     kind: "Homepage",
     facts: [
-      { label: "Category", value: "Website and creative-asset review, QA automation" },
+      { label: "Category", value: "Website QA agents and client review" },
       {
         label: "What it reviews",
         value: "Live websites, staging environments, PDFs, images, videos, Lottie animations",
       },
       {
+        label: "Agents",
+        value: `${AGENTS.length} built in; ${FIRST_SCAN_AGENTS.length} run on the first scan`,
+      },
+      {
         label: "Integrations",
         value:
-          "Email and Slack on every plan; Asana, ClickUp, Monday, webhooks and the REST API on Growth and above. Also works with Webflow and Google Tag Manager.",
+          "Email and Slack on every plan; Asana, ClickUp, Monday, webhooks and the REST API on Growth and above. MCP for coding agents.",
       },
       { label: "Client accounts required", value: "No. Clients review over a link." },
       { label: "Free tier", value: "Yes. Starter is $0 forever." },
@@ -94,57 +101,6 @@ function homeDoc(): AgentDoc {
         label: "Pricing model",
         value: `Per team seat; guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}`,
       },
-    ],
-    sections: [
-      {
-        heading: "What it does",
-        body: [
-          "Superflow watches the pages of a site and reports what changed. You describe the checks your team already runs as agents; the agents run on every change, on demand, or on a schedule, and file what they find as comments pinned to the exact element on the page.",
-          "A human approves or rejects each finding before a client ever sees it, so the agents add coverage without adding noise to the client's view.",
-        ],
-      },
-      {
-        heading: "Who uses it",
-        bullets: [
-          "**Agencies** running client review rounds on websites and creative, where each round costs days.",
-          "**In-house marketing teams** shipping landing pages faster than QA can keep up with.",
-          "**Freelancers and studios** who need client sign-off recorded without buying the client a seat.",
-        ],
-      },
-      {
-        heading: "How it differs from markup and annotation tools",
-        body: [
-          "Tools like Markup.io, Pastel, and BugHerd give a person a way to leave a comment on a page. Superflow does that too, and then adds agents that do the first pass themselves: they check the page against your checklist before anyone opens it, so the review starts from a list of findings rather than a blank page.",
-        ],
-      },
-      {
-        heading: "Where to go next",
-        bullets: [
-          `Pricing: ${SITE_URL}/pricing.md`,
-          `Security, SOC 2, and data handling: ${SITE_URL}/security.md`,
-          `Free tools with no account: ${SITE_URL}/tools.md`,
-          `Full site index: ${SITE_URL}/llms.txt`,
-        ],
-      },
-    ],
-    faq: FAQ_ITEMS.map((item) => ({
-      question: clean(item.question),
-      answer: clean(item.answer),
-    })),
-  };
-}
-
-/** /new-home-2026, the draft homepage, read from the same copy module. */
-function newHomeDoc(): AgentDoc {
-  return {
-    title: NEW_HOME_TITLE,
-    summary: NEW_HOME_DESCRIPTION,
-    path: NEW_HOME_PATH,
-    kind: "Homepage (draft)",
-    facts: [
-      { label: "Agents", value: `${AGENTS.length}` },
-      { label: "Client accounts required", value: "No. Clients review over a link." },
-      { label: "Full monitoring", value: SITE_AGENTS_PRICE_LABEL },
     ],
     sections: [
       {
@@ -181,7 +137,11 @@ function newHomeDoc(): AgentDoc {
         heading: "Where to go next",
         bullets: [
           `Pricing: ${SITE_URL}/pricing.md`,
-          `Current homepage: ${SITE_URL}/index.md`,
+          `Solutions by client and job: ${SITE_URL}/solutions.md`,
+          `Always-on monitoring: ${SITE_URL}/monitoring.md`,
+          `Security, SOC 2, and data handling: ${SITE_URL}/security.md`,
+          `Free tools with no account: ${SITE_URL}/tools.md`,
+          `Full site index: ${SITE_URL}/llms.txt`,
         ],
       },
     ],
@@ -220,7 +180,7 @@ function monitoringDoc(): AgentDoc {
         heading: "Where to go next",
         bullets: [
           `Pricing: ${SITE_URL}/pricing.md`,
-          `The agents: ${SITE_URL}/new-home-2026.md`,
+          `The agents: ${SITE_URL}/index.md`,
         ],
       },
     ],
@@ -552,9 +512,8 @@ function surveyReportDoc(): AgentDoc {
 
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
-  "/": homeDoc,
+  [NEW_HOME_PATH]: homeDoc,
   "/pricing": pricingDoc,
-  [NEW_HOME_PATH]: newHomeDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,
   "/book-demo": bookDemoDoc,

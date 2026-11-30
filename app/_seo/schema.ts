@@ -18,22 +18,20 @@ export const ORG_LOGO_WIDTH = 512;
 export const ORG_LOGO_HEIGHT = 512;
 export const ORG_OG_IMAGE = `${SITE_URL}/opengraph-image.png`;
 
-// Homepage positioning (v4.1), single-sourced here so the site-wide
-// defaults in app/layout.tsx, the homepage metadata in app/page.tsx, the
-// Organization/SoftwareApplication JSON-LD, and the web app manifest all
-// say the same thing. Previously each held its own copy and they drifted.
-// Wording matches the homepage hero verbatim (HEADLINE_LINES and
-// SUBHEAD_TEXT in components/home-2026/Hero.tsx) so the search result and
-// the page a visitor lands on say the same thing. The headline's trailing
-// period is dropped here because the title is concatenated with the brand
-// suffix ("… for your website. | Superflow" reads as a typo).
-export const SITE_TITLE = "The QA agents for your website";
+// Homepage positioning (2026 homepage), single-sourced here so the
+// site-wide defaults in app/layout.tsx, the homepage metadata in
+// app/page.tsx, the Organization/SoftwareApplication JSON-LD, and the web app
+// manifest all say the same thing. Previously each held its own copy and they
+// drifted. components/home-new-2026/content.ts reads these as the homepage's
+// PAGE_TITLE and PAGE_DESCRIPTION, and the hero headline says the same words,
+// so the search result and the page a visitor lands on match.
+export const SITE_TITLE = "QA agents for web and marketing agencies";
 export const SITE_TITLE_WITH_BRAND = `${SITE_TITLE} | ${ORG_NAME}`;
 export const ORG_DESCRIPTION =
-  "Turn your QA checklist into AI agents that check every site change. Your team approves, then your client. No login required.";
+  "Superflow's QA agents check client websites before handoff, at handoff, and after launch. Your team decides what to fix. Your client signs off from one link.";
 // Alt text for the shared social-share card. Describes the branded image so
 // og:image:alt / twitter:image:alt are populated for accessibility + SEO.
-export const ORG_OG_IMAGE_ALT = `${ORG_NAME}: the QA agents for your website`;
+export const ORG_OG_IMAGE_ALT = `${ORG_NAME}: QA agents for web and marketing agencies`;
 
 // Stable `@id` URIs. Schema.org recommends a hash fragment so the
 // identifier is namespaced under the canonical URL.
