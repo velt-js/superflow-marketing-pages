@@ -83,12 +83,15 @@ export const UPTIME_ROWS: readonly { label: string; value: string }[] = [
   { label: "Response time", value: "212 ms" },
 ];
 
-/** What Superflow found on the same site, the same morning. */
+/**
+ * What Superflow found on the same site, the same morning, top of the page to
+ * the bottom. Short, because each one is pinned on a small sample page.
+ */
 export const SAME_SITE_FINDINGS: readonly { tone: FeedTone; kind: string; issue: string }[] = [
-  { tone: "compliance", kind: "Compliance", issue: "No cookie banner on 14 pages" },
-  { tone: "legal", kind: "Legal", issue: "Terms link in the footer is dead" },
-  { tone: "content", kind: "Content", issue: "Offer that ended in August" },
-  { tone: "ux", kind: "UX", issue: "Contact form fails to send" },
+  { tone: "content", kind: "Content", issue: "Offer ended in August" },
+  { tone: "ux", kind: "UX", issue: "Form fails to send" },
+  { tone: "legal", kind: "Legal", issue: "Terms link is dead" },
+  { tone: "compliance", kind: "Compliance", issue: "No cookie banner" },
 ];
 
 /* ------------------------------------------------------- what it watches */

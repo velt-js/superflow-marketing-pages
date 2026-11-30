@@ -6,135 +6,6 @@
   max-width: 640px;
 }
 
-/* Issue-kind tag. The color comes in as --tone from the shared color map. */
-.tag {
-  flex-shrink: 0;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tone) 10%, #ffffff);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: var(--tone);
-}
-
-/* ------------------------------------------------------------- versus */
-
-.versus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  max-width: 920px;
-  margin: 56px auto 0;
-}
-
-.versusCard {
-  display: flex;
-  flex-direction: column;
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  background: #ffffff;
-}
-
-.versusOurs {
-  border-color: #cfe0f7;
-  box-shadow: 0 12px 32px rgba(26, 120, 224, 0.08);
-}
-
-.versusHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.versusTool {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.allGood,
-.foundCount {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.allGood {
-  background: #e9f9ef;
-  color: #16a34a;
-}
-
-.foundCount {
-  background: #fff1f1;
-  color: #d93036;
-}
-
-.greenDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
-.versusSite {
-  margin: 18px 0 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.uptimeRows {
-  display: flex;
-  flex-direction: column;
-  margin: 16px 0 0;
-}
-
-.uptimeRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-}
-
-.uptimeRow dt {
-  color: var(--muted);
-}
-
-.uptimeRow dd {
-  margin: 0;
-  font-weight: 700;
-  color: #16a34a;
-}
-
-.findings {
-  display: flex;
-  flex-direction: column;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.findings li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  color: var(--ink);
-}
-
 /* ---------------------------------------------------------------- wall */
 
 .areas {
@@ -293,12 +164,6 @@
   }
 }
 
-@media (max-width: 760px) {
-  .versus {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 620px) {
   .wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -316,9 +181,5 @@
 
   .wallCard p {
     font-size: 14px;
-  }
-
-  .versusCard {
-    padding: 22px 20px;
   }
 }

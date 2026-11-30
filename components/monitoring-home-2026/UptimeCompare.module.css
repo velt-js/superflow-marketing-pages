@@ -1,0 +1,504 @@
+/* "Uptime tools miss what is on the page": the same sample page twice, side
+   by side. Each page is a fixed 560x460 stage scaled with container queries.
+
+   The right page runs one 9s loop: a scan line moves down, each issue is
+   pinned as the line reaches it (8%, 18%, 46%, 48.5%), "4 issues" lands at
+   57%, everything holds, fades at 93%, and the loop starts again. The loop is
+   paused until the section is on screen (.live). With reduced motion there is
+   no loop: the base styles are the finished picture. */
+
+.root {
+  --ink: #111111;
+  --muted: #6b6b70;
+  --line: #e7e7eb;
+  --soft: #f5f6f8;
+  --green: #16a34a;
+  --green-soft: #e9f9ef;
+  --red: #e5484d;
+  --loop: 9s;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 56px;
+  color: var(--ink);
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.side {
+  --s: 1;
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.sideLabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: calc(460px * var(--s));
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 560px;
+  height: 460px;
+  margin-left: -280px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 16px 48px rgba(17, 17, 17, 0.07);
+  transform: scale(var(--s));
+  transform-origin: top center;
+}
+
+@container (max-width: 560px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 520px) { .frame, .stage { --s: 0.85; } }
+@container (max-width: 480px) { .frame, .stage { --s: 0.78; } }
+@container (max-width: 440px) { .frame, .stage { --s: 0.72; } }
+@container (max-width: 400px) { .frame, .stage { --s: 0.66; } }
+@container (max-width: 360px) { .frame, .stage { --s: 0.6; } }
+@container (max-width: 320px) { .frame, .stage { --s: 0.54; } }
+
+/* --------------------------------------------------------------- chrome */
+
+.chrome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.url {
+  padding: 4px 11px;
+  border-radius: 7px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.verdictUp,
+.verdictChecking,
+.verdictIssues {
+  position: absolute;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verdictUp {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.verdictChecking {
+  color: #1a78e0;
+  opacity: 0;
+}
+
+.verdictIssues {
+  background: #fff1f1;
+  color: #d93036;
+}
+
+.upDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #c9dcf5;
+  border-top-color: #1a78e0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ----------------------------------------------------------------- page */
+
+.page {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+}
+
+.promo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30px;
+  background: #111111;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.nav {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+
+.navLinks {
+  display: flex;
+  gap: 16px;
+}
+
+.navLinks i {
+  width: 40px;
+  height: 7px;
+  border-radius: 4px;
+  background: #e3e5ea;
+}
+
+.headline,
+.headlineShort,
+.line,
+.lineShort {
+  position: absolute;
+  left: 24px;
+  border-radius: 5px;
+}
+
+.headline { top: 100px; width: 220px; height: 18px; background: #cfd3da; }
+.headlineShort { top: 126px; width: 160px; height: 18px; background: #cfd3da; }
+.line { top: 160px; width: 210px; height: 7px; background: #e3e5ea; }
+.lineShort { top: 174px; width: 150px; height: 7px; background: #e3e5ea; }
+
+.button {
+  position: absolute;
+  top: 204px;
+  left: 24px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #1a3a6b;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 36px;
+  color: #ffffff;
+}
+
+.form {
+  position: absolute;
+  top: 96px;
+  left: 292px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 244px;
+  height: 196px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.form i {
+  display: block;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+
+.formSend {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: #111111;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.footer {
+  position: absolute;
+  top: 332px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 18px;
+  padding: 18px 24px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ------------------------------------------- the uptime monitor's view */
+
+.stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid #c8ecd4;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 18px 48px rgba(22, 163, 74, 0.16);
+  transform: translate(-50%, -50%);
+}
+
+.stampIcon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.stampRing {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(34, 197, 94, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.stampRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.stampRows span {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.stampRows b {
+  color: var(--green);
+}
+
+/* ----------------------------------------------------- Superflow's view */
+
+.issue {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spot {
+  position: absolute;
+  border: 2px solid var(--tone);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.spotPromo { top: 3px; left: 168px; width: 224px; height: 24px; }
+.spotForm { top: 90px; left: 286px; width: 256px; height: 208px; }
+.spotTerms { top: 344px; left: 76px; width: 50px; height: 26px; }
+.spotCookie { top: 366px; left: 292px; width: 244px; height: 40px; border-style: dashed; }
+
+.callout {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.12);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calloutTag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tone) 12%, #ffffff);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tone);
+}
+
+.calloutPromo { top: 38px; left: 172px; }
+.calloutForm { top: 212px; left: 300px; }
+.calloutTerms { top: 294px; left: 40px; }
+.calloutCookie {
+  top: 366px;
+  left: 292px;
+  justify-content: center;
+  width: 244px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.scan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #1a78e0;
+  box-shadow: 0 0 14px 2px rgba(26, 120, 224, 0.45);
+  opacity: 0;
+}
+
+.scan::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 48px;
+  background: linear-gradient(to bottom, rgba(26, 120, 224, 0), rgba(26, 120, 224, 0.1));
+}
+
+/* -------------------------------------------------------------- the loop */
+
+/* Animations are set up paused on frame 0, and run once on screen. */
+.scan,
+.issue,
+.verdictChecking,
+.verdictIssues,
+.stampRing {
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+
+.live .scan,
+.live .issue,
+.live .verdictChecking,
+.live .verdictIssues,
+.live .stampRing {
+  animation-play-state: running;
+}
+
+.scan { animation-name: scan; animation-timing-function: linear; }
+.step1 { animation-name: step1; }
+.step2 { animation-name: step2; }
+.step3 { animation-name: step3; }
+.step4 { animation-name: step4; }
+.verdictChecking { animation-name: checking; }
+.verdictIssues { animation-name: issuesIn; }
+.stampRing { animation-name: ripple; animation-duration: 2.4s; }
+
+@keyframes scan {
+  0%, 4% { transform: translateY(0); opacity: 0; }
+  6% { transform: translateY(0); opacity: 1; }
+  54% { transform: translateY(420px); opacity: 1; }
+  56%, 100% { transform: translateY(420px); opacity: 0; }
+}
+
+@keyframes step1 {
+  0%, 8% { opacity: 0; transform: translateY(4px); }
+  10.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes step2 {
+  0%, 18% { opacity: 0; transform: translateY(4px); }
+  20.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes step3 {
+  0%, 46% { opacity: 0; transform: translateY(4px); }
+  48.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes step4 {
+  0%, 48.5% { opacity: 0; transform: translateY(4px); }
+  51%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+/* One label fades out before the other fades in, so they never overlap. */
+@keyframes checking {
+  0%, 54% { opacity: 1; }
+  56%, 96% { opacity: 0; }
+  99%, 100% { opacity: 1; }
+}
+
+@keyframes issuesIn {
+  0%, 56% { opacity: 0; }
+  58.5%, 92% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+
+@keyframes ripple {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+  }
+}

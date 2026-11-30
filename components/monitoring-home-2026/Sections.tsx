@@ -5,6 +5,7 @@ import CadenceShowcase from "./CadenceShowcase";
 import LoopShowcase from "./LoopShowcase";
 import ReportCard from "./ReportCard";
 import RulesShowcase from "./RulesShowcase";
+import UptimeCompare from "./UptimeCompare";
 import {
   ALTERNATIVES,
   AREA_COLORS,
@@ -18,8 +19,6 @@ import {
   REPORT_SUB,
   RULES_HEADING,
   RULES_SUB,
-  SAME_SITE_FINDINGS,
-  UPTIME_ROWS,
   UP_HEADING,
   UP_SUB,
   WATCH_AREAS,
@@ -89,52 +88,14 @@ function Cross() {
   );
 }
 
-/** 02 / Up is not right: an uptime check next to what Superflow found. */
+/** 02 / Uptime tools miss what is on the page: one page, two views. */
 export function UpVsRightSection() {
   return (
     <section className={styles.section} id="up-vs-right">
       <div className={styles.inner}>
         <h2 className={`${styles.h2} ${styles.center}`}>{UP_HEADING}</h2>
         <p className={`${styles.sub} ${styles.center} ${own.narrow}`}>{UP_SUB}</p>
-
-        <div className={own.versus}>
-          <div className={own.versusCard}>
-            <div className={own.versusHead}>
-              <span className={own.versusTool}>Uptime monitor</span>
-              <span className={own.allGood}>
-                <span className={own.greenDot} aria-hidden="true" />
-                All good
-              </span>
-            </div>
-            <p className={own.versusSite}>brightsmile.com</p>
-            <dl className={own.uptimeRows}>
-              {UPTIME_ROWS.map((row) => (
-                <div key={row.label} className={own.uptimeRow}>
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className={`${own.versusCard} ${own.versusOurs}`}>
-            <div className={own.versusHead}>
-              <span className={own.versusTool}>Superflow</span>
-              <span className={own.foundCount}>{SAME_SITE_FINDINGS.length} issues</span>
-            </div>
-            <p className={own.versusSite}>brightsmile.com, the same morning</p>
-            <ul className={own.findings}>
-              {SAME_SITE_FINDINGS.map((finding) => (
-                <li key={finding.issue}>
-                  <span className={own.tag} style={toneStyle(finding.tone)}>
-                    {finding.kind}
-                  </span>
-                  {finding.issue}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <UptimeCompare />
       </div>
     </section>
   );
