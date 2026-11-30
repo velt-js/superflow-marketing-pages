@@ -33,7 +33,10 @@ env:
 jobs:
   checks:
     name: Build and browser checks
-    runs-on: ubuntu-latest
+    # Pinned, not `ubuntu-latest`: that label moved to Ubuntu 26.04 on
+    # 2026-10-22, where `playwright install --with-deps` refuses Chromium.
+    # Same pin, same reason, as tools-smoke.yml. Bump the two together.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
