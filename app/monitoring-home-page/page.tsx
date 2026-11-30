@@ -12,7 +12,6 @@ import FaqSection from "@/components/home-2026/FaqSection";
 import SiteFooter from "@/components/home-2026/SiteFooter";
 import IntercomButton from "@/components/home/IntercomButton";
 import { FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
-import { MonitoringPriceSection } from "@/components/monitoring-2026/Sections";
 import { SITE_AGENTS_PRICE_LABEL } from "@/components/pricing-2026/site-agents-data";
 import {
   CadenceSection,
@@ -61,7 +60,6 @@ export default function MonitoringHomePage() {
       <RulesSection />
       <MonitoringReportSection />
       <MonitoringCompareSection />
-      <MonitoringPriceSection />
       <TestimonialsSection />
       <TrustSection />
       <IntegrationsSection />

@@ -277,12 +277,14 @@ export const RULES_HEADING = "Your checklist, checked on every run";
 export const RULES_SUB =
   "Write a rule in plain words, or import your checklist from a PDF or CSV. Superflow checks every page for it.";
 
-/** Sample rules an agency might add, with how many pages pass. */
-export const RULES: readonly { rule: string; passed: number; total: number }[] = [
-  { rule: "Every page shows our license number in the footer.", passed: 48, total: 48 },
-  { rule: "No page says “guaranteed” or “best in town”.", passed: 46, total: 48 },
-  { rule: "Every “Book now” button opens the scheduler.", passed: 12, total: 12 },
-  { rule: "Each location page lists the same phone and hours.", passed: 5, total: 6 },
+/** A sample custom check: the rule, how many pages it runs on, which fail. */
+export type Rule = { rule: string; total: number; failing: readonly string[] };
+
+export const RULES: readonly Rule[] = [
+  { rule: "No page says \u201cguaranteed\u201d or \u201cbest in town\u201d.", total: 48, failing: ["/services", "/about"] },
+  { rule: "Every page shows our license number in the footer.", total: 48, failing: [] },
+  { rule: "Each location page lists the same phone and hours.", total: 6, failing: ["/locations/uptown"] },
+  { rule: "Every \u201cBook now\u201d button opens the scheduler.", total: 12, failing: [] },
 ];
 
 /* ---------------------------------------------------------------- report */

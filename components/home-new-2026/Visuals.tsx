@@ -435,20 +435,7 @@ export function WorkspaceMemoryVisual() {
 
 /* ------------------------------------------------------------------ report */
 
-/** The words that change between a weekly and a monthly report. */
-export type ReportPeriod = {
-  /** e.g. "Weekly QA report · Bright Smile Dental · Oct 12 to 18". */
-  meta: string;
-  /** "week" or "month", read in "since last week" and "Work done this week". */
-  unit: string;
-};
-
-const WEEKLY_REPORT: ReportPeriod = {
-  meta: `Weekly QA report · ${CLIENT} · Oct 12 to 18`,
-  unit: "week",
-};
-
-export function ClientReportVisual({ period = WEEKLY_REPORT }: { period?: ReportPeriod } = {}) {
+export function ClientReportVisual() {
   const counts = [
     { label: "Found", value: 5 },
     { label: "Fixed", value: 3 },
@@ -465,7 +452,7 @@ export function ClientReportVisual({ period = WEEKLY_REPORT }: { period?: Report
     <div className={styles.report} aria-hidden="true">
       <div className={styles.reportTop}>
         <span className={styles.agencyLarge}>{AGENCY}</span>
-        <span className={styles.reportMeta}>{period.meta}</span>
+        <span className={styles.reportMeta}>Weekly QA report · {CLIENT} · Oct 12 to 18</span>
       </div>
 
       <div className={styles.reportNumbers}>
@@ -474,10 +461,10 @@ export function ClientReportVisual({ period = WEEKLY_REPORT }: { period?: Report
           <span className={styles.reportScoreValue}>
             98<small>/100</small>
           </span>
-          <span className={styles.greenText}>▲ 4 since last {period.unit}</span>
+          <span className={styles.greenText}>▲ 4 since last week</span>
         </div>
         <div className={styles.reportBox}>
-          <span className={styles.reportLabel}>Work done this {period.unit}</span>
+          <span className={styles.reportLabel}>Work done this week</span>
           <span className={styles.workRow}>
             <span>
               <b>12</b>pages changed

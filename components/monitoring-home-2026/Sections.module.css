@@ -267,150 +267,13 @@
   }
 }
 
-/* ------------------------------------------------------------ cadence */
-
-.cadence {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin: 56px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cadenceCard {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 28px 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  background: #ffffff;
-}
-
-.cadenceWhen {
-  font-family: var(--font-adamina), Georgia, serif;
-  font-size: 24px;
-  line-height: 1.25;
-  letter-spacing: -0.5px;
-  color: var(--ink);
-}
-
-/* --------------------------------------------------------------- loop */
-
-.loop {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 20px;
-  margin: 64px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The line that joins the numbers, behind them. */
-.loop::before {
-  content: "";
-  position: absolute;
-  top: 19px;
-  left: 10%;
-  right: 10%;
-  height: 2px;
-  background: #dcdde3;
-}
-
-.loopStep {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.loopNumber {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 16px;
-  border: 2px solid #dcdde3;
-  border-radius: 50%;
-  background: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.loopDone {
-  border-color: #22c55e;
-  background: #22c55e;
-  color: #ffffff;
-}
-
 /* -------------------------------------------------------------- rules */
 
-.rulesCard {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.05);
-}
-
-.rulesHead {
-  display: flex;
-  justify-content: space-between;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.rules {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rule {
-  display: flex;
+.rulesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 24px;
-  border-top: 1px solid var(--line);
-}
-
-.rule:first-child {
-  border-top: 0;
-}
-
-.ruleText {
-  font-size: 16px;
-  color: var(--ink);
-}
-
-.ruleCount {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.rulePass {
-  background: #e9f9ef;
-  color: #16a34a;
-}
-
-.ruleFail {
-  background: #fff1f1;
-  color: #d93036;
+  gap: 64px;
 }
 
 /* --------------------------------------------------------- responsive */
@@ -424,17 +287,9 @@
     display: none;
   }
 
-  .cadence {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .loop {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 40px;
-  }
-
-  .loop::before {
-    display: none;
+  .rulesGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
   }
 }
 
@@ -463,20 +318,7 @@
     font-size: 14px;
   }
 
-  .cadence {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .loop {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 32px;
-  }
-
   .versusCard {
     padding: 22px 20px;
-  }
-
-  .rule {
-    padding: 16px 20px;
   }
 }

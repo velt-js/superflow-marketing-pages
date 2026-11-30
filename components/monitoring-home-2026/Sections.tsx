@@ -1,21 +1,21 @@
 import type { CSSProperties } from "react";
 import styles from "@/components/home-new-2026/Sections.module.css";
-import { ClientReportVisual } from "@/components/home-new-2026/Visuals";
 import own from "./Sections.module.css";
+import CadenceShowcase from "./CadenceShowcase";
+import LoopShowcase from "./LoopShowcase";
+import ReportCard from "./ReportCard";
+import RulesShowcase from "./RulesShowcase";
 import {
   ALTERNATIVES,
   AREA_COLORS,
   CUSTOM_CHECK_TAG,
-  CADENCE,
   CADENCE_HEADING,
   CADENCE_SUB,
   LOOP_HEADING,
-  LOOP_STEPS,
   LOOP_SUB,
   REPORT_HEADING,
   REPORT_POINTS,
   REPORT_SUB,
-  RULES,
   RULES_HEADING,
   RULES_SUB,
   SAME_SITE_FINDINGS,
@@ -68,12 +68,6 @@ const WALL_COLUMNS: readonly (readonly WatchCard[])[] = (() => {
   cards.forEach((card, index) => columns[index % columns.length].push(card));
   return columns;
 })();
-
-/** Client reports go out monthly, so the sample report reads that way. */
-const MONTHLY_REPORT = {
-  meta: "Monthly report · Bright Smile Dental · October",
-  unit: "month",
-} as const;
 
 function Tick() {
   return (
@@ -200,83 +194,42 @@ export function WatchSection() {
   );
 }
 
-/** 04 / When it checks: uptime, scheduled runs, changes, side by side. */
+/** 04 / When it checks: tabs that step on their own, with a live mock each. */
 export function CadenceSection() {
   return (
     <section className={styles.section} id="when-it-checks">
       <div className={styles.inner}>
         <h2 className={`${styles.h2} ${styles.center}`}>{CADENCE_HEADING}</h2>
         <p className={`${styles.sub} ${styles.center}`}>{CADENCE_SUB}</p>
-        <ul className={own.cadence}>
-          {CADENCE.map((item) => (
-            <li key={item.id} className={own.cadenceCard}>
-              <span className={own.cadenceWhen}>{item.when}</span>
-              <p className={styles.cardText}>{item.line}</p>
-            </li>
-          ))}
-        </ul>
+        <CadenceShowcase />
       </div>
     </section>
   );
 }
 
-/** 05 / When something breaks: found, pinned, sent, fixed, checked again. */
+/** 05 / When something breaks: one issue, found to closed, step by step. */
 export function LoopSection() {
   return (
     <section className={`${styles.section} ${styles.tinted}`} id="when-something-breaks">
       <div className={styles.inner}>
         <h2 className={`${styles.h2} ${styles.center}`}>{LOOP_HEADING}</h2>
         <p className={`${styles.sub} ${styles.center}`}>{LOOP_SUB}</p>
-        <ol className={own.loop}>
-          {LOOP_STEPS.map((step, index) => (
-            <li key={step.title} className={own.loopStep}>
-              <span className={`${own.loopNumber} ${index === LOOP_STEPS.length - 1 ? own.loopDone : ""}`}>
-                {index === LOOP_STEPS.length - 1 ? (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                ) : (
-                  index + 1
-                )}
-              </span>
-              <h3 className={styles.cardTitle}>{step.title}</h3>
-              <p className={styles.cardText}>{step.line}</p>
-            </li>
-          ))}
-        </ol>
+        <LoopShowcase />
       </div>
     </section>
   );
 }
 
-/** 06 / Your own rules, in plain words, checked on every run. */
+/** 06 / Your own rules: a rule types itself in and runs on every page. */
 export function RulesSection() {
   return (
     <section className={styles.section} id="your-rules">
-      <div className={`${styles.inner} ${styles.reportGrid}`}>
+      <div className={`${styles.inner} ${own.rulesGrid}`}>
         <div>
           <h2 className={styles.h2}>{RULES_HEADING}</h2>
           <p className={styles.sub}>{RULES_SUB}</p>
         </div>
-        <div className={own.rulesCard} role="group" aria-label="Sample rules and how many pages pass each one">
-          <div className={own.rulesHead}>
-            <span>Your rules</span>
-            <span>Pages passing</span>
-          </div>
-          <ul className={own.rules}>
-            {RULES.map((item) => {
-              const allPass = item.passed === item.total;
-              return (
-                <li key={item.rule} className={own.rule}>
-                  <span className={own.ruleText}>{item.rule}</span>
-                  <span className={`${own.ruleCount} ${allPass ? own.rulePass : own.ruleFail}`}>
-                    {item.passed} of {item.total}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <RulesShowcase />
       </div>
     </section>
   );
@@ -299,7 +252,7 @@ export function MonitoringReportSection() {
             ))}
           </ul>
         </div>
-        <ClientReportVisual period={MONTHLY_REPORT} />
+        <ReportCard />
       </div>
     </section>
   );
