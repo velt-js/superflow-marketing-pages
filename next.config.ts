@@ -8,6 +8,10 @@ import {
   DIRECTORY_CATEGORIES,
   DIRECTORY_CATEGORY_PARAM,
 } from "./lib/directory/constants";
+// Use-case and persona URLs retired in favour of /solutions. Shared with the
+// Markdown redirects (lib/markdown/redirects.ts) so both halves of a retired
+// page move together.
+import { RETIRED_PAGE_REDIRECTS } from "./lib/solutions/retired-pages";
 
 // Superflow subdomains served by reverse-proxying a velt.dev provider page,
 // so the Superflow hostname stays in the address bar. See `rewrites` below.
@@ -367,6 +371,17 @@ const nextConfig: NextConfig = {
           source: `${DIRECTORY_BASE_PATH}/${category.slug}`,
           destination: `${DIRECTORY_BASE_PATH}?${DIRECTORY_CATEGORY_PARAM}=${category.slug}`,
           permanent: true,
+        }),
+      ),
+      // Retired use-case and persona URLs (see RETIRED_PAGE_REDIRECTS).
+      // Explicit statusCode 301 rather than `permanent` (308), matching the
+      // spec and the host rules above. The app/use-case and app/user-persona
+      // route code stays in place; redirects run before routes.
+      ...RETIRED_PAGE_REDIRECTS.map(
+        ([source, destination]): Redirect => ({
+          source,
+          destination,
+          statusCode: 301,
         }),
       ),
     ];

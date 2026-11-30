@@ -1,18 +1,25 @@
 import type { StructureResolver } from "sanity/structure";
 
 // Custom desk structure. Pins the entries an editor reaches for most — the
-// 2026 /preview/features/<slug> template and the agency directory — at the
-// top, then falls back to the default document-type list for every other
-// schema type, so nothing that used to appear in the flat list disappears.
+// 2026 /preview/features/<slug> template, the /solutions/<slug> pages and the
+// agency directory — at the top, then falls back to the default document-type
+// list for every other schema type, so nothing that used to appear in the
+// flat list disappears.
 
 const FEATURE_PAGE_TYPE = "featurePage";
+const SOLUTION_PAGE_TYPE = "solutionPage";
 const AGENCY_TYPE = "agency";
 const AGENCY_LISTING_TYPE = "agencyListing";
 
 /** Types with their own pinned entry above the divider. Listed once so the
  *  filter below cannot drift from the items above it and print a type
  *  twice. */
-const PINNED_TYPES = [FEATURE_PAGE_TYPE, AGENCY_TYPE, AGENCY_LISTING_TYPE];
+const PINNED_TYPES = [
+  FEATURE_PAGE_TYPE,
+  SOLUTION_PAGE_TYPE,
+  AGENCY_TYPE,
+  AGENCY_LISTING_TYPE,
+];
 
 export const structure: StructureResolver = (S) =>
   S.list()
@@ -21,6 +28,9 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Feature Pages")
         .child(S.documentTypeList(FEATURE_PAGE_TYPE).title("Feature Pages")),
+      S.listItem()
+        .title("Solution Pages")
+        .child(S.documentTypeList(SOLUTION_PAGE_TYPE).title("Solution Pages")),
       // The directory's records. Sorted by name rather than by creation
       // date: an editor arrives here holding one agency's name, not a
       // sense of when its record was made.

@@ -4,10 +4,13 @@ import styles from "./Hero.module.css";
 import HeroChecksDropdown from "./HeroChecksDropdown";
 import HeroUrlForm from "./HeroUrlForm";
 import HeroWorkflowShowcase, {
+  type HeroAgentFinding,
   type HeroCmsTab,
   type HeroWorkflowVariant,
 } from "./HeroWorkflowShowcase";
+import SolutionHeroCtas from "@/components/solutions-2026/SolutionHeroCtas";
 import IntegrationsHubHeroArtifact from "./hero-artifacts/IntegrationsHubHeroArtifact";
+import WhiteLabelArtifact from "./hero-artifacts/WhiteLabelArtifact";
 import IntegrationsMondayArtifact from "./hero-artifacts/IntegrationsMondayArtifact";
 import IntegrationsAsanaArtifact from "./hero-artifacts/IntegrationsAsanaArtifact";
 import IntegrationsClickUpArtifact from "./hero-artifacts/IntegrationsClickUpArtifact";
@@ -17,6 +20,8 @@ import {
   IntegrationsWordPressArtifact,
   IntegrationsGtmArtifact,
 } from "./hero-artifacts/IntegrationsInstallArtifact";
+import HeroAgentsArtifact from "@/components/home-new-2026/HeroAgentsArtifact";
+import HeroMonitoringArtifact from "@/components/monitoring-2026/HeroMonitoringArtifact";
 
 /**
  * Chrome-less hero artifacts that render inside a plain white card (no tab
@@ -33,6 +38,9 @@ const STATIC_HERO_ARTIFACTS: Readonly<Record<string, ComponentType>> = {
   "integrations-webflow": IntegrationsWebflowArtifact,
   "integrations-wordpress": IntegrationsWordPressArtifact,
   "integrations-google-tag-manager": IntegrationsGtmArtifact,
+  "new-home-agents": HeroAgentsArtifact,
+  monitoring: HeroMonitoringArtifact,
+  "white-label": WhiteLabelArtifact,
 };
 
 const CTA_MICROCOPY =
@@ -55,6 +63,9 @@ const SUBHEAD_TEXT =
  *    field + checks dropdown in the right column.
  *  - "feature": no URL capture — the subhead moves into the right column
  *    (matching the Figma feature-page frame, node 678:3023).
+ *  - "solution": subhead under the headline like "home", with the two CTA
+ *    buttons ("Start free", "Book demo") and the microcopy in the right
+ *    column in place of the URL field and checks dropdown.
  *
  * `showcase` picks the tab preset on the interactive QA workflow window:
  *  - "workflow" (default): the homepage tab preset.
@@ -73,9 +84,16 @@ export interface HeroProps {
   kicker?: string;
   headlineLines?: readonly string[];
   subhead?: string;
-  variant?: "home" | "feature";
+  variant?: "home" | "feature" | "solution";
   showcase?: "workflow" | "comments" | "review-agents";
   tabs?: readonly HeroCmsTab[] | null;
+  /**
+   * Optional page-specific agent findings shown in the "Agents at work"
+   * (`qa-workflow`) tab of the interactive showcase, forwarded to
+   * {@link HeroWorkflowShowcase}. Plain data, safe across the server/client
+   * boundary. Omit to keep the artifact's default findings.
+   */
+  agentFindings?: readonly HeroAgentFinding[];
   /**
    * Optional page scope selecting per-page hero-artifact overrides (forwarded to
    * {@link HeroWorkflowShowcase}). A plain string, safe across the server/client
@@ -102,6 +120,15 @@ export interface HeroProps {
    * on a shadow-less card.
    */
   staticArtifactFlat?: boolean;
+  /**
+   * When true (and a `staticArtifact` is set), the static card takes a light
+   * grey hairline instead of the near-black one (/new-home-2026).
+   */
+  staticArtifactLight?: boolean;
+  /** Smaller headline for longer two-line headlines (/new-home-2026). */
+  compactHeadline?: boolean;
+  /** Agent names for the checks dropdown. Defaults to the homepage set. */
+  agentLabels?: readonly string[];
   /** Hide the "Trusted by" logo strip (pages that carry their own logo strip). */
   hideTrusted?: boolean;
 }
@@ -157,16 +184,21 @@ export default function Hero({
   variant = "home",
   showcase = "workflow",
   tabs,
+  agentFindings,
   heroArtifactScope,
   background = "default",
   staticArtifact,
   staticArtifactFlat = false,
+  staticArtifactLight = false,
+  compactHeadline = false,
+  agentLabels,
   hideTrusted = false,
 }: HeroProps = {}) {
   const resolvedHeadlineLines =
     headlineLines && headlineLines.length > 0 ? headlineLines : HEADLINE_LINES;
   const resolvedSubhead = subhead ?? SUBHEAD_TEXT;
   const isFeature = variant === "feature";
+  const isSolution = variant === "solution";
   const showcaseVariant: HeroWorkflowVariant =
     showcase === "comments" || showcase === "review-agents"
       ? showcase
@@ -185,7 +217,13 @@ export default function Hero({
         <div className={styles.body}>
           <div className={styles.copy}>
             {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
-            <h1 className={styles.headline}>
+            <h1
+              className={
+                compactHeadline
+                  ? `${styles.headline} ${styles.headlineCompact}`
+                  : styles.headline
+              }
+            >
               {resolvedHeadlineLines.map((line, index) => (
                 <span key={line} className={styles.headlineLine}>
                   {line}
@@ -203,13 +241,19 @@ export default function Hero({
             <p className={`${styles.subhead} ${styles.subheadRight}`}>
               {resolvedSubhead}
             </p>
+          ) : isSolution ? (
+            <div className={styles.panel}>
+              <SolutionHeroCtas />
+
+              <p className={styles.microcopy}>{CTA_MICROCOPY}</p>
+            </div>
           ) : (
             <div className={styles.panel}>
               <HeroUrlForm />
 
               <p className={styles.microcopy}>{CTA_MICROCOPY}</p>
 
-              <HeroChecksDropdown />
+              <HeroChecksDropdown labels={agentLabels} />
             </div>
           )}
         </div>
@@ -217,11 +261,13 @@ export default function Hero({
         {StaticArtifact ? (
           <div className={styles.showcase}>
             <div
-              className={
-                staticArtifactFlat
-                  ? `${styles.staticCard} ${styles.staticCardFlat}`
-                  : styles.staticCard
-              }
+              className={[
+                styles.staticCard,
+                staticArtifactFlat ? styles.staticCardFlat : "",
+                staticArtifactLight ? styles.staticCardLight : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             >
               <StaticArtifact />
             </div>
@@ -230,6 +276,7 @@ export default function Hero({
           <HeroWorkflowShowcase
             variant={showcaseVariant}
             tabs={tabs}
+            agentFindings={agentFindings}
             heroArtifactScope={heroArtifactScope}
           />
         )}

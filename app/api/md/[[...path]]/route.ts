@@ -63,7 +63,9 @@ export async function GET(
     // rewrote it before they ran. See lib/markdown/redirects.ts.
     const redirectTo = resolveMarkdownRedirect(canonicalPath);
     if (redirectTo) {
-      return NextResponse.redirect(new URL(`${redirectTo}.md`, request.url), 308);
+      // The homepage's copy is /index.md, not "/.md".
+      const target = redirectTo === "/" ? "/index" : redirectTo;
+      return NextResponse.redirect(new URL(`${target}.md`, request.url), 308);
     }
 
     const doc = await resolveAgentDoc(canonicalPath);
