@@ -77,6 +77,7 @@ import {
   REPORT_POINTS as MONITORING_HOME_REPORT_POINTS,
   RULES,
   RULES_SUB,
+  UP_HEADING,
   UP_SUB,
   WATCH_AREAS,
   buildMonitoringHomeFaq,
@@ -221,7 +222,7 @@ function monitoringHomeDoc(): AgentDoc {
       { label: "Price", value: `Basic monitoring free on every site. ${SITE_AGENTS_NAME}: ${SITE_AGENTS_AVAILABILITY}` },
     ],
     sections: [
-      { heading: "What it does", body: [MONITORING_HOME_SUBHEAD, UP_SUB] },
+      { heading: "What it does", body: [MONITORING_HOME_SUBHEAD, `${UP_HEADING}. ${UP_SUB}`] },
       {
         heading: "What Superflow watches for",
         bullets: WATCH_AREAS.map((area) => `**${area.title}**: ${area.line} For example: ${area.examples.join("; ")}.`),

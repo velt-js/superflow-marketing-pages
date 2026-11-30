@@ -2,9 +2,9 @@
 // Kept in one module so the page and its Markdown copy
 // (lib/markdown/pages/static-pages.ts) read the same words.
 //
-// The idea the page sells: a site can be up and still wrong. Uptime tools
-// check that the server answers. Superflow reads the page, the way the
-// client's customers and lawyers would, and tells the agency first.
+// The idea the page sells: uptime tools only check that the server answers.
+// Superflow reads every page, flags what is wrong on it, and tells the agency
+// before the client finds it.
 //
 // House rules, same as the homepage: one idea per sentence, short words, no em
 // dashes, no narrative. Say "checking", not a longer word for it. Never put a
@@ -40,74 +40,41 @@ export const HERO_HEADLINE_LINES: readonly string[] = [
 export const HERO_SUBHEAD =
   "Superflow monitors your client sites for compliance, legal, content, and UX issues. You hear about each one first.";
 
-/* ------------------------------------------------------------- hero feed */
+/* ------------------------------------------------------------------ hero */
 
-/** The kind of issue, which picks the tag color in the hero feed. */
-export type FeedTone = "compliance" | "legal" | "content" | "ux" | "accessibility";
+/** The sample client site the hero checks. */
+export const HERO_SITE = "harborlaw.com";
 
-export type FeedItem = {
+/** How many pages the hero check covers. */
+export const HERO_PAGES_CHECKED = 48;
+
+/** Where the hero's issues are sent. */
+export const HERO_ALERT_CHANNEL = "#harbor-law";
+
+export type HeroIssue = {
   tone: FeedTone;
   kind: string;
   issue: string;
-  site: string;
-  when: string;
-  status: string;
+  /** The one issue that comes back fixed at the end of the loop. */
   fixed?: boolean;
 };
 
-/** How many client sites the hero agency watches. All of them are up. */
-export const HERO_FEED_SITES_UP = 12;
-
-/** One agency's week. Every site was up; these are what Superflow caught. */
-export const HERO_FEED: readonly FeedItem[] = [
-  {
-    tone: "compliance",
-    kind: "Compliance",
-    issue: "Cookie banner gone from 14 pages",
-    site: "harborlaw.com",
-    when: "Tue, after a deploy",
-    status: "Sent to Slack",
-  },
-  {
-    tone: "legal",
-    kind: "Legal",
-    issue: "Privacy policy link returns 404",
-    site: "brightsmile.com/contact",
-    when: "Wed 6:02",
-    status: "In ClickUp",
-  },
-  {
-    tone: "content",
-    kind: "Content",
-    issue: "“Summer sale ends Aug 31” is still live",
-    site: "peakfitstudio.com/offers",
-    when: "Thu 6:00",
-    status: "In Asana",
-  },
-  {
-    tone: "ux",
-    kind: "UX",
-    issue: "Book button cut off on phone",
-    site: "brightsmile.com",
-    when: "Mon 9:14",
-    status: "Fixed and checked",
-    fixed: true,
-  },
-  {
-    tone: "accessibility",
-    kind: "Accessibility",
-    issue: "Checkout fields have no labels",
-    site: "oakandiron.co/checkout",
-    when: "Fri 6:00",
-    status: "New",
-  },
+/**
+ * What the hero check finds, top of the page to the bottom. The visual pins
+ * each one to a spot on the sample page in this order.
+ */
+export const HERO_ISSUES: readonly HeroIssue[] = [
+  { tone: "content", kind: "Content", issue: "Sale that ended Aug 31 is still live" },
+  { tone: "ux", kind: "UX", issue: "Book button opens a 404", fixed: true },
+  { tone: "legal", kind: "Legal", issue: "Privacy policy link is dead" },
+  { tone: "compliance", kind: "Compliance", issue: "Cookie banner gone after a deploy" },
 ];
 
-/* ------------------------------------------------------ up is not right */
+/* ------------------------------------------------- uptime tools miss it */
 
-export const UP_HEADING = "Up is not the same as right";
+export const UP_HEADING = "Uptime tools miss what is on the page";
 export const UP_SUB =
-  "Uptime tools check that the server answers. Superflow reads the page, the way your client's customers and lawyers do.";
+  "They check that the server answers. Superflow reads every page and flags what is wrong on it.";
 
 /** What an uptime check reports for the sample site. All green. */
 export const UPTIME_ROWS: readonly { label: string; value: string }[] = [
@@ -135,15 +102,35 @@ export type WatchArea = {
     | "accessibility"
     | "search"
     | "brand"
-    | "speed";
+    | "speed"
+    | "custom";
   title: string;
   line: string;
   /** Sample findings, written the way a finding reads in the app. */
   examples: readonly string[];
 };
 
+/** The kind of issue. Picks the color of its tag and dot. */
+export type FeedTone = WatchArea["id"];
+
+/** One color per kind of issue, shared by the hero and every section. */
+export const AREA_COLORS: Readonly<Record<FeedTone, string>> = {
+  compliance: "#1d5fd1",
+  legal: "#6d3fd6",
+  content: "#b45309",
+  ux: "#c8265a",
+  accessibility: "#0f7a55",
+  search: "#0e7490",
+  brand: "#c2410c",
+  speed: "#4b5563",
+  custom: "#111111",
+};
+
 export const WATCH_HEADING = "What Superflow watches for";
-export const WATCH_SUB = `${AGENTS.length} agents cover the site. Turn each one on or off per site.`;
+export const WATCH_SUB = `${AGENTS.length} agents cover the basics. Write your own checks for the rest.`;
+
+/** The tag a custom check carries on the page. */
+export const CUSTOM_CHECK_TAG = "Your check";
 
 export const WATCH_AREAS: readonly WatchArea[] = [
   {
@@ -224,6 +211,17 @@ export const WATCH_AREAS: readonly WatchArea[] = [
       "Layout shift on load",
       "A 4 MB hero image",
       "A new script from an unknown host",
+    ],
+  },
+  {
+    id: "custom",
+    title: "Your own checks",
+    line: "Anything else, written in plain words.",
+    examples: [
+      "License number missing from the footer",
+      "\u201cBest in town\u201d on the services page",
+      "Book now skips the scheduler",
+      "Phone number differs on 2 location pages",
     ],
   },
 ];

@@ -6,21 +6,17 @@
   max-width: 640px;
 }
 
-/* Issue-kind tags, shared by the versus card. Same colors as the hero feed. */
+/* Issue-kind tag. The color comes in as --tone from the shared color map. */
 .tag {
   flex-shrink: 0;
   padding: 4px 9px;
   border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 10%, #ffffff);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
+  color: var(--tone);
 }
-
-.tone_compliance { background: #eef4ff; color: #1d5fd1; }
-.tone_legal { background: #f4efff; color: #6d3fd6; }
-.tone_content { background: #fff4e5; color: #b45309; }
-.tone_ux { background: #e8f8f2; color: #0f7a55; }
-.tone_accessibility { background: #fdeef6; color: #b0337a; }
 
 /* ------------------------------------------------------------- versus */
 
@@ -139,71 +135,136 @@
   color: var(--ink);
 }
 
-/* ---------------------------------------------------------- watch grid */
+/* ---------------------------------------------------------------- wall */
 
-.watchGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin: 56px 0 0;
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 32px auto 0;
   padding: 0;
   list-style: none;
 }
 
-.watchCard {
+.area {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.area::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+
+/* Columns scroll on their own; the top and bottom fade into the section. */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  height: 560px;
+  margin-top: 48px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+}
+
+.wallColumn {
+  min-width: 0;
+}
+
+/* Each track holds its cards twice. Moving it up by one set (half its
+   height, plus half the 14px gap between the sets) loops with no seam. */
+.wallTrack {
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: wallUp var(--wall-seconds, 48s) linear infinite;
+}
+
+.wallTrackDown {
+  animation-name: wallDown;
+}
+
+.wall:hover .wallTrack {
+  animation-play-state: paused;
+}
+
+.wallCard {
+  padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: var(--card-radius);
+  border-radius: 16px;
   background: #ffffff;
 }
 
-.watchTitle {
-  display: flex;
+.wallCard p {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.wallTag {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 18px;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: -0.2px;
-  color: var(--ink);
+  letter-spacing: 0.2px;
+  color: var(--tone);
 }
 
-.watchDot {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-.examples {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 18px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.examples li {
-  position: relative;
-  padding-left: 16px;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.examples li::before {
+.wallTag::before {
   content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #e5484d;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Custom checks: the dark card, so the reader sees they can add their own. */
+.wallCardCustom {
+  border-color: #111111;
+  background: #111111;
+}
+
+.wallCardCustom .wallTag {
+  color: #9ec5ff;
+}
+
+.wallCardCustom p {
+  color: #ffffff;
+}
+
+@keyframes wallUp {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-50% - 7px)); }
+}
+
+@keyframes wallDown {
+  from { transform: translateY(calc(-50% - 7px)); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallTrack {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------ cadence */
@@ -355,7 +416,14 @@
 /* --------------------------------------------------------- responsive */
 
 @media (max-width: 1080px) {
-  .watchGrid,
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wallColumn:nth-child(4) {
+    display: none;
+  }
+
   .cadence {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -377,7 +445,24 @@
 }
 
 @media (max-width: 620px) {
-  .watchGrid,
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    height: 480px;
+  }
+
+  .wallColumn:nth-child(3) {
+    display: none;
+  }
+
+  .wallCard {
+    padding: 14px;
+  }
+
+  .wallCard p {
+    font-size: 14px;
+  }
+
   .cadence {
     grid-template-columns: minmax(0, 1fr);
   }

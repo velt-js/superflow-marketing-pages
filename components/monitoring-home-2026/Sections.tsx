@@ -1,8 +1,11 @@
+import type { CSSProperties } from "react";
 import styles from "@/components/home-new-2026/Sections.module.css";
 import { ClientReportVisual } from "@/components/home-new-2026/Visuals";
 import own from "./Sections.module.css";
 import {
   ALTERNATIVES,
+  AREA_COLORS,
+  CUSTOM_CHECK_TAG,
   CADENCE,
   CADENCE_HEADING,
   CADENCE_SUB,
@@ -23,7 +26,6 @@ import {
   WATCH_HEADING,
   WATCH_SUB,
   type FeedTone,
-  type WatchArea,
 } from "./content";
 
 /*
@@ -32,25 +34,40 @@ import {
  * the rules this page adds live in ./Sections.module.css.
  */
 
-const TONE_CLASS: Readonly<Record<FeedTone, string>> = {
-  compliance: own.tone_compliance,
-  legal: own.tone_legal,
-  content: own.tone_content,
-  ux: own.tone_ux,
-  accessibility: own.tone_accessibility,
-};
+/** The issue's color, handed to CSS as a custom property. */
+function toneStyle(tone: FeedTone): CSSProperties {
+  return { "--tone": AREA_COLORS[tone] } as CSSProperties;
+}
 
-/** One accent per area, for the dot beside each card title. */
-const AREA_COLORS: Readonly<Record<WatchArea["id"], string>> = {
-  compliance: "#1d5fd1",
-  legal: "#6d3fd6",
-  content: "#b45309",
-  ux: "#0f7a55",
-  accessibility: "#b0337a",
-  search: "#0e7490",
-  brand: "#c2410c",
-  speed: "#4b5563",
-};
+/** One card on the "What Superflow watches for" wall. */
+type WatchCard = { id: string; tone: FeedTone; tag: string; text: string };
+
+/** How many columns the wall has at full width, and how fast each one moves. */
+const WALL_SECONDS: readonly number[] = [46, 54, 42, 50];
+
+/**
+ * Every sample issue as a card, dealt across the columns one area at a time,
+ * so each column mixes kinds of issue rather than stacking one kind.
+ */
+const WALL_COLUMNS: readonly (readonly WatchCard[])[] = (() => {
+  const cards: WatchCard[] = [];
+  const rounds = Math.max(...WATCH_AREAS.map((area) => area.examples.length));
+  for (let round = 0; round < rounds; round += 1) {
+    for (const area of WATCH_AREAS) {
+      const text = area.examples[round];
+      if (!text) continue;
+      cards.push({
+        id: `${area.id}-${round}`,
+        tone: area.id,
+        tag: area.id === "custom" ? CUSTOM_CHECK_TAG : area.title,
+        text,
+      });
+    }
+  }
+  const columns: WatchCard[][] = WALL_SECONDS.map(() => []);
+  cards.forEach((card, index) => columns[index % columns.length].push(card));
+  return columns;
+})();
 
 /** Client reports go out monthly, so the sample report reads that way. */
 const MONTHLY_REPORT = {
@@ -115,7 +132,9 @@ export function UpVsRightSection() {
             <ul className={own.findings}>
               {SAME_SITE_FINDINGS.map((finding) => (
                 <li key={finding.issue}>
-                  <span className={`${own.tag} ${TONE_CLASS[finding.tone]}`}>{finding.kind}</span>
+                  <span className={own.tag} style={toneStyle(finding.tone)}>
+                    {finding.kind}
+                  </span>
                   {finding.issue}
                 </li>
               ))}
@@ -127,29 +146,55 @@ export function UpVsRightSection() {
   );
 }
 
-/** 03 / What Superflow watches for: one card per kind of issue. */
+/** One card on the wall. Custom checks get the dark card. */
+function WallCard({ card, hidden = false }: { card: WatchCard; hidden?: boolean }) {
+  return (
+    <li
+      className={`${own.wallCard} ${card.tone === "custom" ? own.wallCardCustom : ""}`}
+      style={toneStyle(card.tone)}
+      aria-hidden={hidden || undefined}
+    >
+      <span className={own.wallTag}>{card.tag}</span>
+      <p>{card.text}</p>
+    </li>
+  );
+}
+
+/**
+ * 03 / What Superflow watches for: the kinds of issue as a row of labels, then
+ * a wall of sample issues that scrolls on its own. Each column holds its cards
+ * twice, so the loop has no seam; the copy is hidden from screen readers.
+ */
 export function WatchSection() {
   return (
     <section className={`${styles.section} ${styles.tinted}`} id="what-it-watches">
       <div className={styles.inner}>
         <h2 className={`${styles.h2} ${styles.center}`}>{WATCH_HEADING}</h2>
         <p className={`${styles.sub} ${styles.center}`}>{WATCH_SUB}</p>
-        <ul className={own.watchGrid}>
+        <ul className={own.areas}>
           {WATCH_AREAS.map((area) => (
-            <li key={area.id} className={own.watchCard}>
-              <h3 className={own.watchTitle}>
-                <span className={own.watchDot} style={{ background: AREA_COLORS[area.id] }} aria-hidden="true" />
-                {area.title}
-              </h3>
-              <p className={styles.cardText}>{area.line}</p>
-              <ul className={own.examples}>
-                {area.examples.map((example) => (
-                  <li key={example}>{example}</li>
-                ))}
-              </ul>
+            <li key={area.id} className={own.area} style={toneStyle(area.id)}>
+              {area.title}
             </li>
           ))}
         </ul>
+        <div className={own.wall}>
+          {WALL_COLUMNS.map((column, index) => (
+            <div key={WALL_SECONDS[index]} className={own.wallColumn}>
+              <ul
+                className={`${own.wallTrack} ${index % 2 === 1 ? own.wallTrackDown : ""}`}
+                style={{ "--wall-seconds": `${WALL_SECONDS[index]}s` } as CSSProperties}
+              >
+                {column.map((card) => (
+                  <WallCard key={card.id} card={card} />
+                ))}
+                {column.map((card) => (
+                  <WallCard key={`${card.id}-again`} card={card} hidden />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
