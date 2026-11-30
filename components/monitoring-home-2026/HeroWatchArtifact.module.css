@@ -99,7 +99,7 @@
 .up {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--green);
@@ -110,7 +110,6 @@
   height: 8px;
   border-radius: 50%;
   background: #22c55e;
-  animation: pulseGreen 1.8s ease-out infinite;
 }
 
 .page {
@@ -146,7 +145,7 @@
 
 .navLinks {
   display: flex;
-  gap: 18px;
+  gap: 16px;
 }
 
 .navLinks i {
@@ -201,7 +200,7 @@
   right: 0;
   bottom: 0;
   display: flex;
-  gap: 22px;
+  gap: 24px;
   padding: 20px 28px 0;
   border-top: 1px solid var(--line);
   font-size: 12px;
@@ -272,7 +271,6 @@
   right: 0;
   height: 2px;
   background: #1a78e0;
-  box-shadow: 0 0 14px 2px rgba(26, 120, 224, 0.45);
   opacity: 0;
   animation: scan var(--loop) linear infinite;
 }
@@ -387,7 +385,7 @@
 .fixed {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
   background: #e9f9ef;
@@ -418,18 +416,10 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .toastText {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.toastText b {
   font-size: 13.5px;
   color: #ffffff;
 }
@@ -521,11 +511,6 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-@keyframes pulseGreen {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-  100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

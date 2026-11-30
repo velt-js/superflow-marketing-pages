@@ -128,10 +128,7 @@ export default function HeroWatchArtifact() {
             </ul>
             <div className={styles.toast}>
               <span className={styles.toastIcon}>#</span>
-              <span className={styles.toastText}>
-                <b>Sent to {HERO_ALERT_CHANNEL}</b>
-                <span>Each issue with a screenshot</span>
-              </span>
+              <b className={styles.toastText}>Sent to {HERO_ALERT_CHANNEL}</b>
             </div>
           </div>
         </div>

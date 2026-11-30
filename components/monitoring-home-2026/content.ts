@@ -38,7 +38,7 @@ export const HERO_HEADLINE_LINES: readonly string[] = [
 ];
 
 export const HERO_SUBHEAD =
-  "Superflow monitors your client sites for compliance, legal, content, and UX issues. You hear about each one first.";
+  "Superflow monitors your client sites for compliance, legal, content, and UX issues.";
 
 /* ------------------------------------------------------------------ hero */
 
@@ -234,7 +234,7 @@ export const WATCH_AREAS: readonly WatchArea[] = [
 export type Cadence = { id: "uptime" | "pages" | "changes" | "diff"; when: string; line: string };
 
 export const CADENCE_HEADING = "It checks on its own";
-export const CADENCE_SUB = "Set it once per site. Change it any time.";
+export const CADENCE_SUB = "Set it once per site.";
 
 export const CADENCE: readonly Cadence[] = [
   {
@@ -264,11 +264,10 @@ export const CADENCE: readonly Cadence[] = [
 export type LoopStep = { title: string; line: string };
 
 export const LOOP_HEADING = "When something breaks";
-export const LOOP_SUB = "No spreadsheet. No screenshots taken by hand.";
 
 export const LOOP_STEPS: readonly LoopStep[] = [
-  { title: "Found", line: "An agent finds the issue on the live page." },
-  { title: "Pinned", line: "It pins the issue there, with a screenshot." },
+  { title: "Found", line: "By an agent, on the live page." },
+  { title: "Pinned", line: "With a screenshot." },
   { title: "Sent", line: "To Slack, email, Asana, ClickUp, or Monday." },
   { title: "Fixed", line: "Fix it, or copy the fix into Claude or Cursor." },
   { title: "Checked again", line: "Mark it fixed. A rescan confirms it and closes it." },
@@ -278,7 +277,7 @@ export const LOOP_STEPS: readonly LoopStep[] = [
 
 export const RULES_HEADING = "Your checklist, checked on every run";
 export const RULES_SUB =
-  "Write a rule in plain words, or import your checklist from a PDF or CSV. Superflow checks every page for it.";
+  "Write a rule in plain words, or import your checklist from a PDF or CSV.";
 
 /** A sample custom check: the rule, how many pages it runs on, which fail. */
 export type Rule = { rule: string; total: number; failing: readonly string[] };
@@ -293,8 +292,6 @@ export const RULES: readonly Rule[] = [
 /* ---------------------------------------------------------------- report */
 
 export const REPORT_HEADING = "Show clients the work they pay for";
-export const REPORT_SUB =
-  "When care works, nothing seems to happen. The report shows what did.";
 
 export const REPORT_POINTS: readonly string[] = [
   "One score, and how it moved",
@@ -313,7 +310,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "Uptime monitors",
     gap: "Say the site is down. Never that it is wrong.",
-    answer: "Checks what the page says, not just that it loads.",
+    answer: "Checks what the page says, and that it loads.",
   },
   {
     name: "Free scanners",
@@ -323,7 +320,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "A QA pass each month",
     gap: "Slow, and a month can pass before anyone looks.",
-    answer: "Checks every day, and again after each change.",
+    answer: "Checks daily or weekly, and again after each change.",
   },
   {
     name: "Enterprise tools",

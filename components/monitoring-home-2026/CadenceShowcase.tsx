@@ -72,10 +72,7 @@ function UptimeVisual({ live }: VisualProps) {
           <i />
           <b />
         </span>
-        <span className={v.uptimeSite}>
-          <b>harborlaw.com</b>
-          <span>Home page, every 5 minutes</span>
-        </span>
+        <b className={v.uptimeSite}>harborlaw.com</b>
         <span className={`${v.statusPill} ${down ? v.statusDown : ""}`}>{down ? "Down" : "Up"}</span>
       </div>
 
@@ -148,18 +145,15 @@ function ScheduleVisual({ live }: VisualProps) {
 
   return (
     <div className={v.visual}>
-      <div className={v.scheduleHead}>
-        <b>Every page, on a schedule</b>
-        <span className={v.segmented} role="group" aria-label="Schedule">
-          <span className={`${v.segPill} ${weekly ? v.segPillRight : ""}`} aria-hidden="true" />
-          <button type="button" aria-pressed={!weekly} className={!weekly ? v.segOn : ""} onClick={() => choose(false)}>
-            Daily
-          </button>
-          <button type="button" aria-pressed={weekly} className={weekly ? v.segOn : ""} onClick={() => choose(true)}>
-            Weekly
-          </button>
-        </span>
-      </div>
+      <span className={v.segmented} role="group" aria-label="Schedule">
+        <span className={`${v.segPill} ${weekly ? v.segPillRight : ""}`} aria-hidden="true" />
+        <button type="button" aria-pressed={!weekly} className={!weekly ? v.segOn : ""} onClick={() => choose(false)}>
+          Daily
+        </button>
+        <button type="button" aria-pressed={weekly} className={weekly ? v.segOn : ""} onClick={() => choose(true)}>
+          Weekly
+        </button>
+      </span>
 
       <ol className={v.week} aria-hidden="true">
         {DAYS.map((name, index) => {
@@ -221,7 +215,7 @@ function ChangesVisual() {
         </span>
         <span className={v.deployText}>
           <b>New deploy to production</b>
-          <span>3 pages changed · checking them again</span>
+          <span>3 pages changed</span>
         </span>
       </div>
 

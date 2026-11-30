@@ -85,7 +85,7 @@
 .rowTag {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.2px;

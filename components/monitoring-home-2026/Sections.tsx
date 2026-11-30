@@ -13,10 +13,8 @@ import {
   CADENCE_HEADING,
   CADENCE_SUB,
   LOOP_HEADING,
-  LOOP_SUB,
   REPORT_HEADING,
   REPORT_POINTS,
-  REPORT_SUB,
   RULES_HEADING,
   RULES_SUB,
   UP_HEADING,
@@ -166,7 +164,6 @@ export function LoopSection() {
     <section className={`${styles.section} ${styles.tinted}`} id="when-something-breaks">
       <div className={styles.inner}>
         <h2 className={`${styles.h2} ${styles.center}`}>{LOOP_HEADING}</h2>
-        <p className={`${styles.sub} ${styles.center}`}>{LOOP_SUB}</p>
         <LoopShowcase />
       </div>
     </section>
@@ -195,7 +192,6 @@ export function MonitoringReportSection() {
       <div className={`${styles.inner} ${styles.reportGrid}`}>
         <div>
           <h2 className={styles.h2}>{REPORT_HEADING}</h2>
-          <p className={styles.sub}>{REPORT_SUB}</p>
           <ul className={styles.checkList}>
             {REPORT_POINTS.map((point) => (
               <li key={point}>

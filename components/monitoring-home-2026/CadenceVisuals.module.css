@@ -76,14 +76,6 @@
 }
 
 .uptimeSite {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-.uptimeSite b {
   font-size: 17px;
   color: var(--ink);
 }
@@ -182,29 +174,22 @@
 
 /* ----------------------------------------------------------- schedule */
 
-.scheduleHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 17px;
-}
-
 .segmented {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 3px;
+  align-self: flex-start;
+  padding: 4px;
   border-radius: 10px;
   background: #eef0f3;
 }
 
 .segPill {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
   border-radius: 8px;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(17, 17, 17, 0.12);
@@ -470,7 +455,6 @@
   height: 2px;
   border-radius: 0 !important;
   background: var(--blue);
-  box-shadow: 0 0 12px 2px rgba(26, 120, 224, 0.4);
   opacity: 0;
   animation: thumbScan 6.5s ease-in-out infinite;
   animation-delay: calc(var(--i) * 0.2s);
@@ -616,12 +600,11 @@
   background: #e3e5ea;
 }
 
-/* A change in the "after" version: an amber outline that breathes. */
+/* A change in the "after" version: an amber outline. */
 .diffChanged {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
   border-radius: 8px;
-  animation: breathe 1.8s ease-in-out infinite;
 }
 
 .diffHandle {
@@ -755,11 +738,6 @@
   0%, 58% { opacity: 0; transform: scale(0.6); }
   64%, 92% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: none; }
-}
-
-@keyframes breathe {
-  0%, 100% { outline-color: rgba(245, 158, 11, 1); }
-  50% { outline-color: rgba(245, 158, 11, 0.35); }
 }
 
 /* --------------------------------------------------------- responsive */

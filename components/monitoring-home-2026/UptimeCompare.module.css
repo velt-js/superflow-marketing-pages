@@ -42,11 +42,9 @@
 }
 
 .sideLabel {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
+  font-size: 15px;
+  font-weight: 600;
   text-align: center;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -108,7 +106,7 @@
   right: 14px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 12px;
@@ -225,7 +223,7 @@
   left: 292px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   width: 244px;
   height: 196px;
   padding: 16px;
@@ -260,8 +258,8 @@
   right: 0;
   bottom: 0;
   display: flex;
-  gap: 18px;
-  padding: 18px 24px 0;
+  gap: 16px;
+  padding: 16px 24px 0;
   border-top: 1px solid var(--line);
   font-size: 12px;
   font-weight: 600;
@@ -281,12 +279,11 @@
   border: 1px solid #c8ecd4;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 18px 48px rgba(22, 163, 74, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   transform: translate(-50%, -50%);
 }
 
 .stampIcon {
-  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -296,14 +293,6 @@
   border-radius: 50%;
   background: #22c55e;
   color: #ffffff;
-}
-
-.stampRing {
-  position: absolute;
-  inset: 0;
-  border: 2px solid rgba(34, 197, 94, 0.5);
-  border-radius: 50%;
-  opacity: 0;
 }
 
 .stampRows {
@@ -342,7 +331,7 @@
 
 .spotPromo { top: 3px; left: 168px; width: 224px; height: 24px; }
 .spotForm { top: 90px; left: 286px; width: 256px; height: 208px; }
-.spotTerms { top: 344px; left: 76px; width: 50px; height: 26px; }
+.spotTerms { top: 344px; left: 72px; width: 48px; height: 26px; }
 .spotCookie { top: 366px; left: 292px; width: 244px; height: 40px; border-style: dashed; }
 
 .callout {
@@ -390,7 +379,6 @@
   right: 0;
   height: 2px;
   background: #1a78e0;
-  box-shadow: 0 0 14px 2px rgba(26, 120, 224, 0.45);
   opacity: 0;
 }
 
@@ -410,8 +398,7 @@
 .scan,
 .issue,
 .verdictChecking,
-.verdictIssues,
-.stampRing {
+.verdictIssues {
   animation-duration: var(--loop);
   animation-iteration-count: infinite;
   animation-fill-mode: both;
@@ -421,8 +408,7 @@
 .live .scan,
 .live .issue,
 .live .verdictChecking,
-.live .verdictIssues,
-.live .stampRing {
+.live .verdictIssues {
   animation-play-state: running;
 }
 
@@ -433,7 +419,6 @@
 .step4 { animation-name: step4; }
 .verdictChecking { animation-name: checking; }
 .verdictIssues { animation-name: issuesIn; }
-.stampRing { animation-name: ripple; animation-duration: 2.4s; }
 
 @keyframes scan {
   0%, 4% { transform: translateY(0); opacity: 0; }
@@ -477,11 +462,6 @@
   0%, 56% { opacity: 0; }
   58.5%, 92% { opacity: 1; }
   95%, 100% { opacity: 0; }
-}
-
-@keyframes ripple {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.7); }
 }
 
 @keyframes spin {

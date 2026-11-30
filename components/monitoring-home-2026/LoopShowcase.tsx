@@ -72,7 +72,7 @@ function PinnedStage() {
           <span className={s.shotButton} />
         </span>
         <b>{ISSUE}</b>
-        <span className={s.floatMuted}>UX · pinned on the page with a screenshot</span>
+        <span className={s.floatMuted}>UX</span>
       </div>
     </div>
   );
@@ -144,7 +144,7 @@ function CheckedStage() {
           Resolved
         </span>
         <b>{ISSUE}</b>
-        <span className={s.floatMuted}>A rescan confirmed the fix. Closed in 1h 12m.</span>
+        <span className={s.floatMuted}>Closed in 1h 12m.</span>
       </div>
     </div>
   );

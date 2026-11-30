@@ -60,7 +60,6 @@ function RuleRun({ rule, start, instant }: { rule: Rule; start: boolean; instant
       </div>
       {done ? (
         <div className={s.ruleResult} style={{ "--count": rule.total } as CSSProperties}>
-          <span className={s.vLabel}>Ran on {rule.total} pages</span>
           <span className={s.dots} aria-hidden="true">
             {Array.from({ length: rule.total }, (_, index) => (
               <span

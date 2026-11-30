@@ -74,7 +74,7 @@ export default function UptimeCompare() {
     <div ref={ref} className={`${s.root} ${live ? s.live : ""}`}>
       {/* What an uptime monitor sees. */}
       <figure className={s.side}>
-        <figcaption className={s.sideLabel}>What an uptime monitor sees</figcaption>
+        <figcaption className={s.sideLabel}>Uptime monitor</figcaption>
         <div className={s.frame}>
           <div
             className={s.stage}
@@ -92,7 +92,6 @@ export default function UptimeCompare() {
               <SamplePage />
               <span className={s.stamp}>
                 <span className={s.stampIcon}>
-                  <span className={s.stampRing} />
                   <Check size={18} />
                 </span>
                 <span className={s.stampRows}>
@@ -111,7 +110,7 @@ export default function UptimeCompare() {
 
       {/* What Superflow sees on the same page. */}
       <figure className={s.side}>
-        <figcaption className={s.sideLabel}>What Superflow sees</figcaption>
+        <figcaption className={s.sideLabel}>Superflow</figcaption>
         <div className={s.frame}>
           <div
             className={s.stage}

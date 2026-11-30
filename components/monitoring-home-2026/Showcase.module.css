@@ -30,12 +30,6 @@
 
 /* Shared bits */
 
-.vLabel {
-  margin: 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-
 .panelInner {
   height: 100%;
   animation: fadeUp 0.45s ease both;
@@ -163,7 +157,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 24px;
   height: 100%;
 }
 
@@ -275,7 +269,6 @@
   top: 0;
   height: 2px;
   background: var(--blue);
-  box-shadow: 0 0 14px 2px rgba(26, 120, 224, 0.45);
   animation: miniScan 1.3s ease-in-out both;
 }
 
@@ -283,7 +276,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #ffffff;
@@ -365,7 +358,7 @@
   height: 36px;
   border-radius: 9px;
   background: var(--blue);
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff;
 }
 
@@ -800,14 +793,14 @@
   border-radius: 7px;
   background: var(--blue);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff;
 }
 
 .reportScore {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 
 .ring {
@@ -824,7 +817,7 @@
   align-items: center;
   justify-content: center;
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .ringArc {
@@ -877,7 +870,7 @@
 
 .reportStats b {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1020,7 +1013,7 @@
 
   .dots {
     grid-template-columns: repeat(12, 16px);
-    gap: 5px;
+    gap: 4px;
   }
 
   .dotCell {
