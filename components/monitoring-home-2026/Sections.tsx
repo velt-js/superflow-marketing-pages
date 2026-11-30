@@ -38,17 +38,17 @@ function toneStyle(tone: FeedTone): CSSProperties {
   return { "--tone": AREA_COLORS[tone] } as CSSProperties;
 }
 
-/** One card on the "What Superflow watches for" wall. */
+/** One card on the "What Superflow watches for" row. */
 type WatchCard = { id: string; tone: FeedTone; tag: string; text: string };
 
-/** How many columns the wall has at full width, and how fast each one moves. */
-const WALL_SECONDS: readonly number[] = [46, 54, 42, 50];
+/** Seconds for the row to scroll one full set of cards. */
+const ROW_SECONDS = 110;
 
 /**
- * Every sample issue as a card, dealt across the columns one area at a time,
- * so each column mixes kinds of issue rather than stacking one kind.
+ * Every sample issue as a card, taken one area at a time, so the row mixes
+ * kinds of issue rather than running one kind after another.
  */
-const WALL_COLUMNS: readonly (readonly WatchCard[])[] = (() => {
+const ROW_CARDS: readonly WatchCard[] = (() => {
   const cards: WatchCard[] = [];
   const rounds = Math.max(...WATCH_AREAS.map((area) => area.examples.length));
   for (let round = 0; round < rounds; round += 1) {
@@ -63,9 +63,7 @@ const WALL_COLUMNS: readonly (readonly WatchCard[])[] = (() => {
       });
     }
   }
-  const columns: WatchCard[][] = WALL_SECONDS.map(() => []);
-  cards.forEach((card, index) => columns[index % columns.length].push(card));
-  return columns;
+  return cards;
 })();
 
 function Tick() {
@@ -101,15 +99,15 @@ export function UpVsRightSection() {
   );
 }
 
-/** One card on the wall. Custom checks get the dark card. */
-function WallCard({ card, hidden = false }: { card: WatchCard; hidden?: boolean }) {
+/** One card on the row. Custom checks get the dark card. */
+function RowCard({ card, hidden = false }: { card: WatchCard; hidden?: boolean }) {
   return (
     <li
-      className={`${own.wallCard} ${card.tone === "custom" ? own.wallCardCustom : ""}`}
+      className={`${own.rowCard} ${card.tone === "custom" ? own.rowCardCustom : ""}`}
       style={toneStyle(card.tone)}
       aria-hidden={hidden || undefined}
     >
-      <span className={own.wallTag}>{card.tag}</span>
+      <span className={own.rowTag}>{card.tag}</span>
       <p>{card.text}</p>
     </li>
   );
@@ -117,8 +115,9 @@ function WallCard({ card, hidden = false }: { card: WatchCard; hidden?: boolean 
 
 /**
  * 03 / What Superflow watches for: the kinds of issue as a row of labels, then
- * a wall of sample issues that scrolls on its own. Each column holds its cards
- * twice, so the loop has no seam; the copy is hidden from screen readers.
+ * one row of sample issues, edge to edge, that scrolls sideways on its own and
+ * stops on hover. The row holds its cards twice, so the loop has no seam; the
+ * copy is hidden from screen readers.
  */
 export function WatchSection() {
   return (
@@ -133,23 +132,16 @@ export function WatchSection() {
             </li>
           ))}
         </ul>
-        <div className={own.wall}>
-          {WALL_COLUMNS.map((column, index) => (
-            <div key={WALL_SECONDS[index]} className={own.wallColumn}>
-              <ul
-                className={`${own.wallTrack} ${index % 2 === 1 ? own.wallTrackDown : ""}`}
-                style={{ "--wall-seconds": `${WALL_SECONDS[index]}s` } as CSSProperties}
-              >
-                {column.map((card) => (
-                  <WallCard key={card.id} card={card} />
-                ))}
-                {column.map((card) => (
-                  <WallCard key={`${card.id}-again`} card={card} hidden />
-                ))}
-              </ul>
-            </div>
+      </div>
+      <div className={own.row}>
+        <ul className={own.rowTrack} style={{ "--row-seconds": `${ROW_SECONDS}s` } as CSSProperties}>
+          {ROW_CARDS.map((card) => (
+            <RowCard key={card.id} card={card} />
           ))}
-        </div>
+          {ROW_CARDS.map((card) => (
+            <RowCard key={`${card.id}-again`} card={card} hidden />
+          ))}
+        </ul>
       </div>
     </section>
   );

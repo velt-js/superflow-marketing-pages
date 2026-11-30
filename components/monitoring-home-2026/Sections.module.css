@@ -6,7 +6,7 @@
   max-width: 640px;
 }
 
-/* ---------------------------------------------------------------- wall */
+/* ----------------------------------------------------------------- row */
 
 .areas {
   display: flex;
@@ -40,67 +40,59 @@
   background: var(--tone);
 }
 
-/* Columns scroll on their own; the top and bottom fade into the section. */
-.wall {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  height: 560px;
+/* One row, edge to edge, that scrolls sideways; both ends fade into the
+   section. */
+.row {
+  width: 100%;
   margin-top: 48px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-.wallColumn {
-  min-width: 0;
-}
-
-/* Each track holds its cards twice. Moving it up by one set (half its
-   height, plus half the 14px gap between the sets) loops with no seam. */
-.wallTrack {
+/* The track holds its cards twice. Moving it left by one set (half its
+   width, plus half the 16px gap between the sets) loops with no seam. */
+.rowTrack {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  width: max-content;
   margin: 0;
-  padding: 0;
+  padding: 8px 0;
   list-style: none;
-  animation: wallUp var(--wall-seconds, 48s) linear infinite;
+  animation: rowLeft var(--row-seconds, 110s) linear infinite;
 }
 
-.wallTrackDown {
-  animation-name: wallDown;
-}
-
-.wall:hover .wallTrack {
+.row:hover .rowTrack {
   animation-play-state: paused;
 }
 
-.wallCard {
-  padding: 18px 20px;
+.rowCard {
+  flex-shrink: 0;
+  width: 300px;
+  padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #ffffff;
 }
 
-.wallCard p {
-  margin: 10px 0 0;
-  font-size: 16px;
+.rowCard p {
+  margin: 12px 0 0;
+  font-size: 17px;
   line-height: 1.4;
   color: var(--ink);
 }
 
-.wallTag {
+.rowTag {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
   color: var(--tone);
 }
 
-.wallTag::before {
+.rowTag::before {
   content: "";
   width: 8px;
   height: 8px;
@@ -109,32 +101,32 @@
 }
 
 /* Custom checks: the dark card, so the reader sees they can add their own. */
-.wallCardCustom {
+.rowCardCustom {
   border-color: #111111;
   background: #111111;
 }
 
-.wallCardCustom .wallTag {
+.rowCardCustom .rowTag {
   color: #9ec5ff;
 }
 
-.wallCardCustom p {
+.rowCardCustom p {
   color: #ffffff;
 }
 
-@keyframes wallUp {
-  from { transform: translateY(0); }
-  to { transform: translateY(calc(-50% - 7px)); }
-}
-
-@keyframes wallDown {
-  from { transform: translateY(calc(-50% - 7px)); }
-  to { transform: translateY(0); }
+@keyframes rowLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 8px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallTrack {
+  .rowTrack {
     animation: none;
+  }
+
+  /* Without motion, let the reader scroll the row themselves. */
+  .row {
+    overflow-x: auto;
   }
 }
 
@@ -150,14 +142,6 @@
 /* --------------------------------------------------------- responsive */
 
 @media (max-width: 1080px) {
-  .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .wallColumn:nth-child(4) {
-    display: none;
-  }
-
   .rulesGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
@@ -165,21 +149,12 @@
 }
 
 @media (max-width: 620px) {
-  .wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    height: 480px;
+  .rowCard {
+    width: 240px;
+    padding: 16px 18px;
   }
 
-  .wallColumn:nth-child(3) {
-    display: none;
-  }
-
-  .wallCard {
-    padding: 14px;
-  }
-
-  .wallCard p {
-    font-size: 14px;
+  .rowCard p {
+    font-size: 15px;
   }
 }
