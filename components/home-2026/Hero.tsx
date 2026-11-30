@@ -122,10 +122,10 @@ export interface HeroProps {
   staticArtifactFlat?: boolean;
   /**
    * When true (and a `staticArtifact` is set), the static card takes a light
-   * grey hairline instead of the near-black one (/new-home-2026).
+   * grey hairline instead of the near-black one (the homepage).
    */
   staticArtifactLight?: boolean;
-  /** Smaller headline for longer two-line headlines (/new-home-2026). */
+  /** Smaller headline for longer two-line headlines (the homepage). */
   compactHeadline?: boolean;
   /** Agent names for the checks dropdown. Defaults to the homepage set. */
   agentLabels?: readonly string[];

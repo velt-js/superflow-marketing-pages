@@ -2,7 +2,7 @@ import styles from "./HeroAgentsArtifact.module.css";
 import { FIRST_SCAN_AGENT_COUNT } from "./content";
 
 /**
- * Hero visual for /new-home-2026: agents pin issues on a client page, then a
+ * Hero visual for the homepage: agents pin issues on a client page, then a
  * person accepts one, rejects one, and leaves a comment of their own.
  *
  * Pure CSS: every element runs its own keyframes on one shared 16s loop, so it

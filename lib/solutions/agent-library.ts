@@ -301,8 +301,9 @@ export const BUILD_YOUR_OWN_EXAMPLE = {
 } as const;
 
 /**
- * The hero agents on the home page. The list is the one the homepage shipped
- * with in #130, kept here so the hero and its test read one source.
+ * The default hero agent list, for pages that render the Hero without a list
+ * of their own (the homepage passes its first-scan agents). The list is the
+ * one #130 shipped.
  */
 export const HOME_HERO_AGENTS: readonly string[] = [
   "Link Checker",

@@ -3,7 +3,7 @@ import { AGENTS } from "./content";
 import { AgentIcon, agentColors } from "./AgentIcons";
 
 /*
- * HTML visuals for /new-home-2026: one per stage, one per "What you get" card,
+ * HTML visuals for the homepage: one per stage, one per "What you get" card,
  * plus the full client report. Every visual is decorative (aria-hidden): the
  * heading and line beside it carry the meaning. All sample data belongs to one
  * made-up client, Bright Smile Dental, so the page tells one story.
