@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import styles from "@/components/home-new-2026/Sections.module.css";
+import { STAGE_COLORS } from "@/components/home-new-2026/Sections";
+import { STAGES, STAGES_HEADLINE_LINES, STAGES_SUB } from "@/components/home-new-2026/content";
 import own from "./Sections.module.css";
 import CadenceShowcase from "./CadenceShowcase";
 import LoopShowcase from "./LoopShowcase";
@@ -234,6 +236,40 @@ export function MonitoringCompareSection() {
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * 09 / The three points Superflow checks a site, as a static row. Same copy
+ * and colors as the homepage's stages section, without its visuals.
+ */
+export function MonitoringStagesSection() {
+  return (
+    <section className={`${styles.section} ${styles.tinted}`} id="stages">
+      <div className={styles.inner}>
+        <h2 className={`${styles.h2} ${styles.center}`}>
+          {STAGES_HEADLINE_LINES.map((line, index) => (
+            <span key={line} className={styles.line}>
+              {line}
+              {index < STAGES_HEADLINE_LINES.length - 1 ? " " : null}
+            </span>
+          ))}
+        </h2>
+        <p className={`${styles.sub} ${styles.center} ${own.narrow}`}>{STAGES_SUB}</p>
+        <ol className={own.stages}>
+          {STAGES.map((stage, index) => (
+            <li key={stage.id} className={own.stage} style={{ "--stage": STAGE_COLORS[stage.id] } as CSSProperties}>
+              <span className={own.stageNum} aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3 className={styles.h3}>{stage.title}</h3>
+              <span className={own.stageWho}>{stage.audience}</span>
+              <p className={own.stageLine}>{stage.line}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

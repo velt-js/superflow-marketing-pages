@@ -241,6 +241,11 @@ function monitoringHomeDoc(): AgentDoc {
         heading: "How it compares",
         bullets: MONITORING_HOME_ALTERNATIVES.map((alt) => `**${alt.name}**: ${alt.gap} Superflow: ${alt.answer}`),
       },
+      {
+        heading: "At each stage",
+        body: [STAGES_SUB],
+        bullets: STAGES.map((stage) => `**${stage.title}**: ${stage.line} ${stage.audience}.`),
+      },
     ],
     faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
   };

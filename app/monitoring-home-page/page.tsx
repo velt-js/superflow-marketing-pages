@@ -18,6 +18,7 @@ import {
   LoopSection,
   MonitoringCompareSection,
   MonitoringReportSection,
+  MonitoringStagesSection,
   RulesSection,
   UpVsRightSection,
   WatchSection,
@@ -60,6 +61,7 @@ export default function MonitoringHomePage() {
       <RulesSection />
       <MonitoringReportSection />
       <MonitoringCompareSection />
+      <MonitoringStagesSection />
       <TestimonialsSection />
       <TrustSection />
       <IntegrationsSection />

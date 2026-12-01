@@ -139,7 +139,92 @@
   gap: 64px;
 }
 
+/* -------------------------------------------------------------- stages */
+
+/* Three stages in a row, each number joined to the next by a line. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  max-width: 1120px;
+  margin: 56px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 48px;
+  right: -24px;
+  height: 1px;
+  background: var(--line);
+}
+
+.stageNum {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--stage);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.stageWho {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.stageLine {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
 /* --------------------------------------------------------- responsive */
+
+@media (max-width: 860px) {
+  /* Stack the stages; the line runs down from each number instead. */
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    max-width: 480px;
+    margin-top: 40px;
+  }
+
+  .stage {
+    padding-left: 56px;
+  }
+
+  .stageNum {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .stage:not(:last-child)::after {
+    top: 40px;
+    bottom: -24px;
+    left: 16px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+}
 
 @media (max-width: 1080px) {
   .rulesGrid {
