@@ -9,10 +9,10 @@ import { useAutoAdvance } from "./useAutoAdvance";
  * "Your checklist, checked on every run": a rule types itself into a new
  * check, runs on every page, and the pages light up pass or fail. The rules
  * below the card step on their own while the section is on screen; a click
- * picks one.
+ * picks one, and the rotation carries on from it.
  */
 
-const INTERVAL_MS = 7500;
+const INTERVAL_MS = 6000;
 const TYPE_MS = 26;
 
 /** Spread the failing pages across the grid so they are easy to see. */
@@ -86,7 +86,9 @@ function RuleRun({ rule, start, instant }: { rule: Rule; start: boolean; instant
 }
 
 export default function RulesShowcase() {
-  const { ref, active, pick, inView, reducedMotion } = useAutoAdvance(RULES.length, INTERVAL_MS);
+  const { ref, active, pick, inView, reducedMotion } = useAutoAdvance(RULES.length, INTERVAL_MS, {
+    stopOnPick: false,
+  });
   const rule = RULES[active] ?? RULES[0];
 
   return (
