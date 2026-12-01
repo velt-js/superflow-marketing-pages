@@ -129,42 +129,21 @@ const STREAM: readonly { path: string; issue?: string }[] = [
 ];
 
 function ScheduleVisual({ live }: VisualProps) {
-  const [weekly, setWeekly] = useState(false);
   const tick = useTicker(850, live, 0);
   // The day being checked now. Without motion, show the whole week done.
   const day = live ? tick % DAYS.length : DAYS.length;
 
-  /** Switch the sample schedule. */
-  function choose(next: boolean) {
-    try {
-      setWeekly(next);
-    } catch {
-      setWeekly(false);
-    }
-  }
-
   return (
     <div className={v.visual}>
-      <span className={v.segmented} role="group" aria-label="Schedule">
-        <span className={`${v.segPill} ${weekly ? v.segPillRight : ""}`} aria-hidden="true" />
-        <button type="button" aria-pressed={!weekly} className={!weekly ? v.segOn : ""} onClick={() => choose(false)}>
-          Daily
-        </button>
-        <button type="button" aria-pressed={weekly} className={weekly ? v.segOn : ""} onClick={() => choose(true)}>
-          Weekly
-        </button>
-      </span>
-
       <ol className={v.week} aria-hidden="true">
         {DAYS.map((name, index) => {
-          const runs = !weekly || index === 0;
-          const state = !runs ? v.dayOff : index < day ? v.dayDone : index === day ? v.dayNow : "";
+          const state = index < day ? v.dayDone : index === day ? v.dayNow : "";
           return (
             <li key={name} className={`${v.day} ${state}`}>
               <span>{name}</span>
               <span className={v.dayMark}>
-                {runs && index < day ? <Check size={11} /> : null}
-                {runs && index === day ? <span className={v.daySpinner} /> : null}
+                {index < day ? <Check size={11} /> : null}
+                {index === day ? <span className={v.daySpinner} /> : null}
               </span>
             </li>
           );
@@ -172,9 +151,7 @@ function ScheduleVisual({ live }: VisualProps) {
       </ol>
 
       <div className={v.streamWrap} aria-hidden="true">
-        <span className={v.streamLabel}>
-          {weekly ? "Mondays, 6:00" : "Every day, 6:00"} · 48 pages
-        </span>
+        <span className={v.streamLabel}>Every day, 6:00 · 48 pages</span>
         <div className={v.stream}>
           <ul className={v.streamTrack}>
             {[...STREAM, ...STREAM].map((page, index) => (

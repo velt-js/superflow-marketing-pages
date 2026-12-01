@@ -174,54 +174,6 @@
 
 /* ----------------------------------------------------------- schedule */
 
-.segmented {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-self: flex-start;
-  padding: 4px;
-  border-radius: 10px;
-  background: #eef0f3;
-}
-
-.segPill {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.12);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.segPillRight {
-  transform: translateX(100%);
-}
-
-.segmented button {
-  position: relative;
-  padding: 7px 16px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.segmented button:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-  border-radius: 8px;
-}
-
-.segmented .segOn {
-  color: var(--ink);
-}
-
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -279,10 +231,6 @@
   border-top-color: var(--blue);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-}
-
-.dayOff {
-  opacity: 0.4;
 }
 
 .streamWrap {
