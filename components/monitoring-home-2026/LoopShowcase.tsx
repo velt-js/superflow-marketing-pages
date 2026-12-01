@@ -8,8 +8,9 @@ import { useAutoAdvance } from "./useAutoAdvance";
 /*
  * "When something breaks": one issue followed from found to closed. A stage
  * on top shows the step; the five steps below fill in on their own while the
- * section is on screen, and a click jumps to a step. The issue is the same one
- * the hero finds: on harborlaw.com, the Book button opens a 404.
+ * section is on screen; a click jumps to a step, and they carry on from it.
+ * The issue is the same one the hero finds: on harborlaw.com, the Book button
+ * opens a 404.
  */
 
 const INTERVAL_MS = 4200;

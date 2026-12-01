@@ -86,9 +86,7 @@ function RuleRun({ rule, start, instant }: { rule: Rule; start: boolean; instant
 }
 
 export default function RulesShowcase() {
-  const { ref, active, pick, inView, reducedMotion } = useAutoAdvance(RULES.length, INTERVAL_MS, {
-    stopOnPick: false,
-  });
+  const { ref, active, pick, inView, reducedMotion } = useAutoAdvance(RULES.length, INTERVAL_MS);
   const rule = RULES[active] ?? RULES[0];
 
   return (

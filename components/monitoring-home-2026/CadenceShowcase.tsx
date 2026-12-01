@@ -9,8 +9,8 @@ import { useTicker } from "./useTicker";
 
 /*
  * "It checks on its own": four tabs on the left, a live mock on the right.
- * The tabs step on their own while the section is on screen; a click takes
- * over. Each mock keeps moving while it shows: the uptime log ticks, the week
+ * The tabs step on their own while the section is on screen; a click picks
+ * one, and the rotation carries on from it. Each mock keeps moving while it shows: the uptime log ticks, the week
  * fills in, the deploy fans out to the pages it changed, and the diff slider
  * sweeps until the reader grabs it. Sample client: harborlaw.com.
  */
