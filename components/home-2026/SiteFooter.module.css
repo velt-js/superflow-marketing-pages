@@ -132,6 +132,10 @@
     text-align: center;
 }
 
+.noBreak {
+    white-space: nowrap;
+}
+
 .ctaHeadings {
     display: flex;
     flex-direction: column;

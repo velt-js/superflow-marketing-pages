@@ -56,9 +56,55 @@
 @container (max-width: 920px) { .frame, .stage { --s: 0.71; } }
 @container (max-width: 800px) { .frame, .stage { --s: 0.6; } }
 @container (max-width: 680px) { .frame, .stage { --s: 0.49; } }
-@container (max-width: 560px) { .frame, .stage { --s: 0.39; } }
-@container (max-width: 440px) { .frame, .stage { --s: 0.3; } }
-@container (max-width: 340px) { .frame, .stage { --s: 0.26; } }
+
+/* Phones: shrunk whole, the stage's text would be 4px tall. Stack it instead
+   in a 432px column: the browser shrunk to fit on top, the issue list at
+   full size below it, and the column scaled in finer steps. */
+@container (max-width: 560px) {
+  .frame,
+  .stage {
+    --s: 1;
+    --h: 687px;
+  }
+
+  .frame {
+    height: calc(var(--h) * var(--s));
+  }
+
+  .stage {
+    width: 432px;
+    height: var(--h);
+    margin-left: -216px;
+    grid-template-columns: 432px;
+    grid-template-rows: 301px 370px;
+    gap: 16px;
+  }
+
+  /* 660x460 shown at 432x301. */
+  .browser {
+    width: 660px;
+    height: 460px;
+    transform: scale(0.6545);
+    transform-origin: top left;
+  }
+
+  /* Scoped to .stage so they win over the base rules further down. */
+  .stage .row {
+    height: 56px;
+  }
+
+  .stage .toast {
+    margin-top: 12px;
+  }
+}
+
+@container (max-width: 440px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 400px) { .frame, .stage { --s: 0.84; } }
+@container (max-width: 364px) { .frame, .stage { --s: 0.76; } }
+@container (max-width: 328px) { .frame, .stage { --s: 0.7; } }
+@container (max-width: 302px) { .frame, .stage { --s: 0.64; } }
+@container (max-width: 276px) { .frame, .stage { --s: 0.58; } }
+@container (max-width: 250px) { .frame, .stage { --s: 0.53; } }
 
 .browser,
 .panel {
