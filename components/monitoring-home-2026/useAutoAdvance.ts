@@ -5,7 +5,7 @@ import { useInView } from "./useInView";
 
 /**
  * Steps through `count` items on a timer, for the tabbed showcases on
- * /monitoring-home-page.
+ * the homepage.
  *
  * - Plays only while the section is on screen.
  * - A pick shows that item and restarts the timer from it, so the rotation

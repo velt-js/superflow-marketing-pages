@@ -9,7 +9,7 @@
 // the page does, so a price change lands in both at once. That is the rule
 // /llms-full.txt already follows for the pricing section.
 
-import type { AgentDoc } from "../types";
+import type { AgentDoc, AgentDocSection } from "../types";
 import { SECTIONS, TIERS, type CellValue } from "@/components/pricing/pricing-data";
 import {
   SITE_AGENTS_AVAILABILITY,
@@ -86,38 +86,73 @@ import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
 /**
- * The homepage, published at /index.md. Its sections are read from the same
- * copy module as the page; the facts above them are the ones an agent needs
- * to place Superflow, which the page itself spreads across many sections.
+ * The facts an agent needs to place Superflow, which a homepage spreads
+ * across many sections. Shared by the homepage's copy and the backup's.
+ *
+ * @returns The key facts, in table order.
  */
-function homeDoc(): AgentDoc {
+function placingFacts(): NonNullable<AgentDoc["facts"]> {
+  return [
+    { label: "Category", value: "Website QA agents and client review" },
+    {
+      label: "What it reviews",
+      value: "Live websites, staging environments, PDFs, images, videos, Lottie animations",
+    },
+    {
+      label: "Agents",
+      value: `${AGENTS.length} built in; ${FIRST_SCAN_AGENTS.length} run on the first scan`,
+    },
+    {
+      label: "Integrations",
+      value:
+        "Email and Slack on every plan; Asana, ClickUp, Monday, webhooks and the REST API on Growth and above. MCP for coding agents.",
+    },
+    { label: "Client accounts required", value: "No. Clients review over a link." },
+    { label: "Free tier", value: "Yes. Starter is $0 forever." },
+    {
+      label: "Pricing model",
+      value: `Per team seat; guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}`,
+    },
+  ];
+}
+
+/** The built-in agents as a table, for the homepage's copy and the backup's. */
+function agentsSection(): AgentDocSection {
+  return {
+    heading: "Agents",
+    table: {
+      headers: ["Agent", "What it checks", "Starts"],
+      rows: AGENTS.map((agent) => [agent.name, agent.checks, AGENT_START_LABELS[agent.start]]),
+    },
+  };
+}
+
+/** Where an agent should read next, for the homepage's copy and the backup's. */
+function nextStepsSection(): AgentDocSection {
+  return {
+    heading: "Where to go next",
+    bullets: [
+      `Pricing: ${SITE_URL}/pricing.md`,
+      `Solutions by client and job: ${SITE_URL}/solutions.md`,
+      `Always-on monitoring: ${SITE_URL}/monitoring.md`,
+      `Security, SOC 2, and data handling: ${SITE_URL}/security.md`,
+      `Free tools with no account: ${SITE_URL}/tools.md`,
+      `Full site index: ${SITE_URL}/llms.txt`,
+    ],
+  };
+}
+
+/**
+ * /home-backup-1-dec, the homepage as it was until Dec 1, 2026. Read from the
+ * same copy module as the page. Noindex and out of the sitemap, like the page.
+ */
+function homeBackupDoc(): AgentDoc {
   return {
     title: `Superflow: ${NEW_HOME_TITLE}`,
     summary: NEW_HOME_DESCRIPTION,
     path: NEW_HOME_PATH,
-    kind: "Homepage",
-    facts: [
-      { label: "Category", value: "Website QA agents and client review" },
-      {
-        label: "What it reviews",
-        value: "Live websites, staging environments, PDFs, images, videos, Lottie animations",
-      },
-      {
-        label: "Agents",
-        value: `${AGENTS.length} built in; ${FIRST_SCAN_AGENTS.length} run on the first scan`,
-      },
-      {
-        label: "Integrations",
-        value:
-          "Email and Slack on every plan; Asana, ClickUp, Monday, webhooks and the REST API on Growth and above. MCP for coding agents.",
-      },
-      { label: "Client accounts required", value: "No. Clients review over a link." },
-      { label: "Free tier", value: "Yes. Starter is $0 forever." },
-      {
-        label: "Pricing model",
-        value: `Per team seat; guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}`,
-      },
-    ],
+    kind: "Homepage (backup)",
+    facts: placingFacts(),
     sections: [
       {
         heading: "Three stages",
@@ -132,13 +167,7 @@ function homeDoc(): AgentDoc {
         heading: "Why now",
         bullets: WHY_NOW.map((item) => `**${item.title}**: ${item.line}`),
       },
-      {
-        heading: "Agents",
-        table: {
-          headers: ["Agent", "What it checks", "Starts"],
-          rows: AGENTS.map((agent) => [agent.name, agent.checks, AGENT_START_LABELS[agent.start]]),
-        },
-      },
+      agentsSection(),
       { heading: "The client report", bullets: [...REPORT_POINTS] },
       {
         heading: "Compared with",
@@ -149,17 +178,7 @@ function homeDoc(): AgentDoc {
         body: [BUILD_OR_BUY_SUB],
         bullets: BUILD_OR_BUY.map((item) => `**${item.title}**: ${item.line}`),
       },
-      {
-        heading: "Where to go next",
-        bullets: [
-          `Pricing: ${SITE_URL}/pricing.md`,
-          `Solutions by client and job: ${SITE_URL}/solutions.md`,
-          `Always-on monitoring: ${SITE_URL}/monitoring.md`,
-          `Security, SOC 2, and data handling: ${SITE_URL}/security.md`,
-          `Free tools with no account: ${SITE_URL}/tools.md`,
-          `Full site index: ${SITE_URL}/llms.txt`,
-        ],
-      },
+      nextStepsSection(),
     ],
     faq: buildNewHomeFaq(SITE_AGENTS_PRICE_LABEL),
   };
@@ -205,21 +224,22 @@ function monitoringDoc(): AgentDoc {
 }
 
 /**
- * /monitoring-home-page, a draft homepage that leads with monitoring. Read
- * from the same copy module as the page. Noindex and out of the sitemap, like
- * the page, until it replaces the homepage.
+ * The homepage, published at /index.md. Leads with monitoring, like the page.
+ * Its sections are read from the same copy module as the page; the facts, the
+ * agents and the links at the end are the ones an agent needs to place
+ * Superflow, which the page itself spreads across many sections.
  */
-function monitoringHomeDoc(): AgentDoc {
+function homeDoc(): AgentDoc {
   return {
     title: `Superflow: ${MONITORING_HOME_TITLE}`,
     summary: MONITORING_HOME_DESCRIPTION,
     path: MONITORING_HOME_PATH,
-    kind: "Homepage (draft)",
+    kind: "Homepage",
     facts: [
       { label: "Watches for", value: WATCH_AREAS.map((area) => area.title).join(", ") },
       { label: "Checks", value: CADENCE.map((item) => `${item.when}: ${item.line}`).join(" ") },
       { label: "Code on the site", value: "None. Add a site by its URL." },
-      { label: "Price", value: `Basic monitoring free on every site. ${SITE_AGENTS_NAME}: ${SITE_AGENTS_AVAILABILITY}` },
+      ...placingFacts(),
     ],
     sections: [
       { heading: "What it does", body: [MONITORING_HOME_SUBHEAD, `${UP_HEADING}. ${UP_SUB}`] },
@@ -246,6 +266,8 @@ function monitoringHomeDoc(): AgentDoc {
         body: [STAGES_SUB],
         bullets: STAGES.map((stage) => `**${stage.title}**: ${stage.line} ${stage.audience}.`),
       },
+      agentsSection(),
+      nextStepsSection(),
     ],
     faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
   };
@@ -575,10 +597,10 @@ function surveyReportDoc(): AgentDoc {
 
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
-  [NEW_HOME_PATH]: homeDoc,
+  [MONITORING_HOME_PATH]: homeDoc,
+  [NEW_HOME_PATH]: homeBackupDoc,
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
-  [MONITORING_HOME_PATH]: monitoringHomeDoc,
   "/security": securityDoc,
   "/book-demo": bookDemoDoc,
   "/demo": demoDoc,

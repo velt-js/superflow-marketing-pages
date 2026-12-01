@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Whether an element is on screen, and whether the reader asked for reduced
- * motion. Drives the animated sections on /monitoring-home-page, so an
+ * motion. Drives the animated sections on the homepage, so an
  * animation starts when the reader reaches it rather than on page load.
  *
  * @param once - Keep `inView` true after the first time the element shows.

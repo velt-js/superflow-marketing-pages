@@ -36,7 +36,7 @@ import {
   WorkspaceMemoryVisual,
 } from "./Visuals";
 
-/** Each stage's visual, shared with /monitoring-home-page. */
+/** Each stage's visual, shared with the homepage. */
 export const STAGE_VISUALS: Readonly<Record<Stage["id"], ComponentType>> = {
   before: BeforeHandoffVisual,
   handoff: HandoffVisual,
@@ -53,7 +53,7 @@ const BENEFIT_VISUALS: Readonly<Record<Benefit["id"], ComponentType>> = {
 };
 
 /** One color per stage, shared by the tracker nodes and the stage eyebrows. */
-/** Each stage's color, shared with /monitoring-home-page. */
+/** Each stage's color, shared with the homepage. */
 export const STAGE_COLORS: Readonly<Record<Stage["id"], string>> = {
   before: "#1a78e0",
   handoff: "#0f9d58",

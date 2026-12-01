@@ -1,6 +1,7 @@
-// Copy for /monitoring-home-page, a draft homepage that leads with monitoring.
-// Kept in one module so the page and its Markdown copy
-// (lib/markdown/pages/static-pages.ts) read the same words.
+// Copy for the homepage (app/page.tsx), which leads with monitoring. Kept in
+// one module so the page and its Markdown copy at /index.md
+// (lib/markdown/pages/static-pages.ts) read the same words. Drafted at
+// /monitoring-home-page, which now redirects to /.
 //
 // The idea the page sells: uptime tools only check that the server answers.
 // Superflow reads every page, flags what is wrong on it, and tells the agency
@@ -26,7 +27,10 @@
 import { AGENTS } from "@/components/home-new-2026/content";
 import { CARE_SITES_INCLUDED } from "@/components/pricing-2026/site-agents-data";
 
-export const MONITORING_HOME_PATH = "/monitoring-home-page";
+export const MONITORING_HOME_PATH = "/";
+
+/** Where this page was drafted. Redirects to MONITORING_HOME_PATH. */
+export const MONITORING_HOME_DRAFT_PATH = "/monitoring-home-page";
 
 export const PAGE_TITLE = "Monitoring for agency client sites";
 export const PAGE_DESCRIPTION =

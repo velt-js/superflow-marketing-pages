@@ -10,7 +10,7 @@ import {
 } from "./content";
 
 /**
- * Hero visual for /monitoring-home-page: one check of one client site, told
+ * Hero visual for the homepage: one check of one client site, told
  * as a short loop. The site is up. A scan line moves down the page and stops
  * on each issue it finds; each one joins the list on the right. Then the list
  * goes to Slack and one issue comes back fixed. Then it starts again.

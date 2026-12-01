@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * A counter that goes up by one every `intervalMs` while `running` is true.
- * Drives the live mocks on /monitoring-home-page (the uptime log, the week
+ * Drives the live mocks on the homepage (the uptime log, the week
  * sweep). Starts from `from` each time the component mounts.
  *
  * @param intervalMs - Time between ticks.

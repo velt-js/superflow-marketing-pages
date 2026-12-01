@@ -28,8 +28,8 @@ import {
 } from "./content";
 
 /*
- * Sections for /monitoring-home-page. They reuse the homepage section styles
- * (home-new-2026/Sections.module.css) so the draft reads as the same site;
+ * Sections for the homepage. They reuse the earlier homepage's section styles
+ * (home-new-2026/Sections.module.css) so the two read as the same site;
  * the rules this page adds live in ./Sections.module.css.
  */
 

@@ -5,33 +5,37 @@ import TrustSection from "@/components/home-2026/TrustSection";
 import IntegrationsSection from "@/components/home-2026/IntegrationsSection";
 import FaqSection from "@/components/home-2026/FaqSection";
 import SiteFooter from "@/components/home-2026/SiteFooter";
-import { SITE_AGENTS_PRICE_LABEL } from "@/components/pricing-2026/site-agents-data";
 import IntercomButton from "@/components/home/IntercomButton";
+import { FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
+import { SITE_AGENTS_PRICE_LABEL } from "@/components/pricing-2026/site-agents-data";
 import {
-  AgentsSection,
-  BuildOrBuySection,
-  CompareSection,
-  ReportSection,
-  StagesSection,
-  WhatYouGetSection,
-  WhyNowSection,
-} from "@/components/home-new-2026/Sections";
+  CadenceSection,
+  LoopSection,
+  MonitoringCompareSection,
+  MonitoringReportSection,
+  MonitoringStagesSection,
+  RulesSection,
+  UpVsRightSection,
+  WatchSection,
+} from "@/components/monitoring-home-2026/Sections";
 import {
   HERO_HEADLINE_LINES,
   HERO_SUBHEAD,
-  FIRST_SCAN_AGENTS,
-  NEW_HOME_PATH,
+  MONITORING_HOME_PATH,
   PAGE_DESCRIPTION,
-  buildNewHomeFaq,
-} from "@/components/home-new-2026/content";
+  PAGE_TITLE,
+  buildMonitoringHomeFaq,
+} from "@/components/monitoring-home-2026/content";
 import { buildPageMetadata } from "@/app/_seo/page-metadata";
 import { JsonLd } from "@/app/_seo/JsonLd";
 import { PageJsonLd } from "@/app/_seo/PageJsonLd";
-import { SITE_TITLE_WITH_BRAND, buildFaqPageSchema } from "@/app/_seo/schema";
+import { ORG_NAME, buildFaqPageSchema } from "@/app/_seo/schema";
 
-// The 2026 homepage, built from the October 2026 stages/product/pricing
-// report. It was drafted at /new-home-2026, which now 308s here. Copy lives in
-// components/home-new-2026/content.ts, which /index.md reads too.
+// The homepage leads with monitoring: the compliance, legal, content and UX
+// issues an uptime check cannot see. It was drafted at /monitoring-home-page,
+// which now redirects here. The homepage it replaced is kept, noindex, at
+// /home-backup-1-dec. Copy lives in components/monitoring-home-2026/content.ts,
+// which /index.md reads too.
 //
 // NOTE: app/page.tsx shares the ROOT route segment with app/layout.tsx, so the
 // layout's `title.template` ("%s | Superflow") does NOT apply here (Next.js only
@@ -39,15 +43,15 @@ import { SITE_TITLE_WITH_BRAND, buildFaqPageSchema } from "@/app/_seo/schema";
 // the title ourselves; buildPageMetadata detects it and emits an absolute
 // title. metadataBase, icons, and the site-wide Organization/WebSite JSON-LD
 // stay inherited from app/layout.tsx.
-const PAGE_TITLE_WITH_BRAND = SITE_TITLE_WITH_BRAND;
+const PAGE_TITLE_WITH_BRAND = `${PAGE_TITLE} | ${ORG_NAME}`;
 
 export const metadata = buildPageMetadata({
   title: PAGE_TITLE_WITH_BRAND,
   description: PAGE_DESCRIPTION,
-  path: NEW_HOME_PATH,
+  path: MONITORING_HOME_PATH,
 });
 
-const FAQ_ITEMS = buildNewHomeFaq(SITE_AGENTS_PRICE_LABEL);
+const FAQ_ITEMS = buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL);
 const FAQ_SCHEMA = buildFaqPageSchema(FAQ_ITEMS);
 
 export default function HomePage() {
@@ -56,25 +60,26 @@ export default function HomePage() {
       <PageJsonLd
         name={PAGE_TITLE_WITH_BRAND}
         description={PAGE_DESCRIPTION}
-        path={NEW_HOME_PATH}
+        path={MONITORING_HOME_PATH}
       />
       <JsonLd id="ld-faq-home" data={FAQ_SCHEMA} />
       <SiteNav />
       <Hero
         headlineLines={HERO_HEADLINE_LINES}
         subhead={HERO_SUBHEAD}
-        staticArtifact="new-home-agents"
+        staticArtifact="monitoring-home"
         staticArtifactLight
         compactHeadline
         agentLabels={FIRST_SCAN_AGENTS}
       />
-      <StagesSection />
-      <WhyNowSection />
-      <WhatYouGetSection />
-      <AgentsSection />
-      <ReportSection />
-      <CompareSection />
-      <BuildOrBuySection />
+      <UpVsRightSection />
+      <WatchSection />
+      <CadenceSection />
+      <LoopSection />
+      <RulesSection />
+      <MonitoringReportSection />
+      <MonitoringCompareSection />
+      <MonitoringStagesSection />
       <TestimonialsSection />
       <TrustSection />
       <IntegrationsSection />
