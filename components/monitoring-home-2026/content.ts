@@ -34,7 +34,7 @@ export const PAGE_DESCRIPTION =
 
 export const HERO_HEADLINE_LINES: readonly string[] = [
   "Catch site issues",
-  "before your clients do",
+  "before your customers do",
 ];
 
 export const HERO_SUBHEAD =
