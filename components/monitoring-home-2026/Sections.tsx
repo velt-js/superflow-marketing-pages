@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import styles from "@/components/home-new-2026/Sections.module.css";
-import { STAGE_COLORS } from "@/components/home-new-2026/Sections";
+import { STAGE_COLORS, STAGE_VISUALS } from "@/components/home-new-2026/Sections";
 import { STAGES, STAGES_HEADLINE_LINES, STAGES_SUB } from "@/components/home-new-2026/content";
 import own from "./Sections.module.css";
 import CadenceShowcase from "./CadenceShowcase";
@@ -242,8 +242,8 @@ export function MonitoringCompareSection() {
 }
 
 /**
- * 09 / The three points Superflow checks a site, as a static row. Same copy
- * and colors as the homepage's stages section, without its visuals.
+ * 09 / The three points Superflow checks a site, as a row. Same copy, colors
+ * and visuals as the homepage's stages section, without its scroll steps.
  */
 export function MonitoringStagesSection() {
   return (
@@ -259,16 +259,22 @@ export function MonitoringStagesSection() {
         </h2>
         <p className={`${styles.sub} ${styles.center} ${own.narrow}`}>{STAGES_SUB}</p>
         <ol className={own.stages}>
-          {STAGES.map((stage, index) => (
-            <li key={stage.id} className={own.stage} style={{ "--stage": STAGE_COLORS[stage.id] } as CSSProperties}>
-              <span className={own.stageNum} aria-hidden="true">
-                {index + 1}
-              </span>
-              <h3 className={styles.h3}>{stage.title}</h3>
-              <span className={own.stageWho}>{stage.audience}</span>
-              <p className={own.stageLine}>{stage.line}</p>
-            </li>
-          ))}
+          {STAGES.map((stage, index) => {
+            const Visual = STAGE_VISUALS[stage.id];
+            return (
+              <li key={stage.id} className={own.stage} style={{ "--stage": STAGE_COLORS[stage.id] } as CSSProperties}>
+                <Visual />
+                <div className={own.stageCopy}>
+                  <span className={own.stageMark} aria-hidden="true">
+                    <span className={own.stageNum}>{index + 1}</span>
+                  </span>
+                  <h3 className={styles.h3}>{stage.title}</h3>
+                  <span className={own.stageWho}>{stage.audience}</span>
+                  <p className={own.stageLine}>{stage.line}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

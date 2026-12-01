@@ -36,7 +36,8 @@ import {
   WorkspaceMemoryVisual,
 } from "./Visuals";
 
-const STAGE_VISUALS: Readonly<Record<Stage["id"], ComponentType>> = {
+/** Each stage's visual, shared with /monitoring-home-page. */
+export const STAGE_VISUALS: Readonly<Record<Stage["id"], ComponentType>> = {
   before: BeforeHandoffVisual,
   handoff: HandoffVisual,
   after: AfterLaunchVisual,

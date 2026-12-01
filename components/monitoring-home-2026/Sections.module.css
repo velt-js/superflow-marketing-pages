@@ -141,30 +141,42 @@
 
 /* -------------------------------------------------------------- stages */
 
-/* Three stages in a row, each number joined to the next by a line. */
+/* Three stages in a row: a visual, then a number joined to the next by a
+   line, then the copy. */
 .stages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  max-width: 1120px;
+  gap: 32px;
+  max-width: 1200px;
   margin: 56px auto 0;
   padding: 0;
   list-style: none;
 }
 
 .stage {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stageCopy {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.stage:not(:last-child)::after {
+.stageMark {
+  position: relative;
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.stage:not(:last-child) .stageMark::after {
   content: "";
   position: absolute;
   top: 16px;
   left: 48px;
-  right: -24px;
+  right: -16px;
   height: 1px;
   background: var(--line);
 }
@@ -174,7 +186,6 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-bottom: 16px;
   border-radius: 50%;
   background: var(--stage);
   font-size: 14px;
@@ -196,33 +207,36 @@
 
 /* --------------------------------------------------------- responsive */
 
-@media (max-width: 860px) {
-  /* Stack the stages; the line runs down from each number instead. */
+@media (max-width: 1200px) {
+  /* Too narrow for three visuals side by side: one stage per row, visual on
+     the left, copy on the right, no line between the numbers. */
   .stages {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    max-width: 480px;
+    gap: 48px;
+    max-width: 920px;
     margin-top: 40px;
   }
 
   .stage {
-    padding-left: 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 40px;
   }
 
-  .stageNum {
-    position: absolute;
-    top: 0;
-    left: 0;
-    margin: 0;
+  .stage:not(:last-child) .stageMark::after {
+    content: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .stages {
+    max-width: 520px;
   }
 
-  .stage:not(:last-child)::after {
-    top: 40px;
-    bottom: -24px;
-    left: 16px;
-    right: auto;
-    width: 1px;
-    height: auto;
+  .stage {
+    display: flex;
+    gap: 24px;
   }
 }
 
