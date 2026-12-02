@@ -1,14 +1,16 @@
-// Copy for the homepage (app/page.tsx), kept in one module so the page and
-// its Markdown copy at /index.md (lib/markdown/pages/static-pages.ts) read the
-// same words. Drafted at /new-home-2026, which now redirects to /.
+// Copy for the homepage as it was until Dec 1, 2026, now kept noindex at
+// /home-backup-1-dec (app/home-backup-1-dec/page.tsx). Kept in one module so
+// the page and its Markdown copy (lib/markdown/pages/static-pages.ts) read the
+// same words. Its stages and agents are also read by the current homepage.
+// Drafted at /new-home-2026, which redirects to /.
 //
 // House rules for this page: one idea per sentence, five to twelve words,
 // no em dashes, no narrative. Say "checking", not "verification". Never put a
 // precision number or a retainer price on the page.
 
-export const NEW_HOME_PATH = "/";
+export const NEW_HOME_PATH = "/home-backup-1-dec";
 
-/** Where this page was drafted. Redirects to NEW_HOME_PATH. */
+/** Where this page was drafted. Redirects to the homepage, /. */
 export const NEW_HOME_DRAFT_PATH = "/new-home-2026";
 
 export const HERO_HEADLINE_LINES: readonly string[] = [
@@ -19,7 +21,7 @@ export const HERO_HEADLINE_LINES: readonly string[] = [
 export const HERO_SUBHEAD =
   "Agents check client sites before handoff, at handoff, and after launch. Your team decides what to fix.";
 
-// The homepage title and description are the site's positioning, so they
+// This page's title and description are the site's positioning, so they
 // live with the site-wide defaults in app/_seo/schema.ts.
 export {
   SITE_TITLE as PAGE_TITLE,

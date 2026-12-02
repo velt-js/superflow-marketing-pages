@@ -18,7 +18,6 @@ const COMPARISONS_PATH = "/comparisons";
 const BRAND_NAME = "Superflow";
 const BRAND_TAGLINE =
   "The AI QA reviewer for agencies. AI reviews first, your team and your client sign off.";
-const CTA_HEADING = "Start Your 10-Day Trial";
 const CTA_SUBTITLE = "Free for 10 days. No credit card needed.";
 const COPYRIGHT = "© 2026 Superflow. All rights reserved.";
 
@@ -362,7 +361,10 @@ export default function SiteFooter() {
 
           <div className={styles.ctaContent}>
             <div className={styles.ctaHeadings}>
-              <h2 className={styles.ctaHeading}>{CTA_HEADING}</h2>
+              {/* "10-Day" stays on one line: a break at its hyphen left "10-" on a line of its own. */}
+              <h2 className={styles.ctaHeading}>
+                Start Your <span className={styles.noBreak}>10-Day</span> Trial
+              </h2>
               <p className={styles.ctaSubtitle}>{CTA_SUBTITLE}</p>
             </div>
             <div className={styles.ctaButtons}>

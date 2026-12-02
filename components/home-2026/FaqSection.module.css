@@ -231,8 +231,16 @@
     border-radius: 36px;
   }
 
+  /* In a column, a flex-basis is a height: the intro's 360px and the
+     list's 600px left empty space on phones. Size both to their content. */
   .intro {
+    flex: none;
+    justify-content: flex-start;
     gap: 32px;
+  }
+
+  .list {
+    flex: none;
   }
 
   .heading {

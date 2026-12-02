@@ -1,0 +1,259 @@
+/* Extra rules for the homepage on top of
+   home-new-2026/Sections.module.css. Same tokens: 20px card radius, one
+   border color, 8px spacing scale. */
+
+.narrow {
+  max-width: 640px;
+}
+
+/* ----------------------------------------------------------------- row */
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 32px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.area::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+
+/* One row, edge to edge, that scrolls sideways; both ends fade into the
+   section. */
+.row {
+  width: 100%;
+  margin-top: 48px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* The track holds its cards twice. Moving it left by one set (half its
+   width, plus half the 16px gap between the sets) loops with no seam. */
+.rowTrack {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  animation: rowLeft var(--row-seconds, 110s) linear infinite;
+}
+
+.row:hover .rowTrack {
+  animation-play-state: paused;
+}
+
+.rowCard {
+  flex-shrink: 0;
+  width: 300px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.rowCard p {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.rowTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--tone);
+}
+
+.rowTag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Custom checks: the dark card, so the reader sees they can add their own. */
+.rowCardCustom {
+  border-color: #111111;
+  background: #111111;
+}
+
+.rowCardCustom .rowTag {
+  color: #9ec5ff;
+}
+
+.rowCardCustom p {
+  color: #ffffff;
+}
+
+@keyframes rowLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 8px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowTrack {
+    animation: none;
+  }
+
+  /* Without motion, let the reader scroll the row themselves. */
+  .row {
+    overflow-x: auto;
+  }
+}
+
+/* -------------------------------------------------------------- rules */
+
+.rulesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 64px;
+}
+
+/* -------------------------------------------------------------- stages */
+
+/* Three stages in a row: a visual, then a number joined to the next by a
+   line, then the copy. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  max-width: 1200px;
+  margin: 56px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stageCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stageMark {
+  position: relative;
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.stage:not(:last-child) .stageMark::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 48px;
+  right: -16px;
+  height: 1px;
+  background: var(--line);
+}
+
+.stageNum {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--stage);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.stageWho {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.stageLine {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------- responsive */
+
+@media (max-width: 1200px) {
+  /* Too narrow for three visuals side by side: one stage per row, visual on
+     the left, copy on the right, no line between the numbers. */
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    max-width: 920px;
+    margin-top: 40px;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 40px;
+  }
+
+  .stage:not(:last-child) .stageMark::after {
+    content: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .stages {
+    max-width: 520px;
+  }
+
+  .stage {
+    display: flex;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .rulesGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 620px) {
+  .rowCard {
+    width: 240px;
+    padding: 16px 18px;
+  }
+
+  .rowCard p {
+    font-size: 15px;
+  }
+}
