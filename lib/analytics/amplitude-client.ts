@@ -8,14 +8,16 @@ import { sessionReplayPlugin } from "@amplitude/plugin-session-replay-browser";
 // but before React hydration).
 //
 // Amplitude Browser SDK keys are client-side by design (they end up in the
-// bundled JS), so they are read from `NEXT_PUBLIC_`-prefixed env vars.
-// Next.js inlines these at build time, so they MUST be referenced as static
-// `process.env.NEXT_PUBLIC_*` lookups (never via a computed key) or they
-// will not be replaced.
+// bundled JS). The API key is `NEXT_AMPLITUDE_API_KEY`, which has no
+// `NEXT_PUBLIC_` prefix, so `next.config.ts` lists it under `env` to have it
+// inlined. The other settings below use `NEXT_PUBLIC_` vars. Either way Next
+// replaces them at build time, so they MUST be referenced as static
+// `process.env.*` lookups (never via a computed key) or they will not be
+// replaced.
 
 const LOG_PREFIX = "[Analytics]";
 
-const AMPLITUDE_API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+const AMPLITUDE_API_KEY = process.env.NEXT_AMPLITUDE_API_KEY;
 
 // Only production builds initialize Amplitude, so local `next dev` and test
 // runs never pollute analytics with real traffic. Every non-dev deploy
