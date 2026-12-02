@@ -54,6 +54,13 @@ const notProxiedHost = Object.keys(PROXIED_HOSTS).map(
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  // Inlines the Amplitude key into client bundles at build time. Without the
+  // NEXT_PUBLIC_ prefix Next would leave it undefined in the browser, where
+  // lib/analytics/amplitude-client.ts reads it. The key still ships in the
+  // public JS, which is how Amplitude browser keys are meant to work.
+  env: {
+    NEXT_AMPLITUDE_API_KEY: process.env.NEXT_AMPLITUDE_API_KEY ?? "",
+  },
   // Pin Turbopack to this project so it doesn't walk up to ~/ and scan
   // the entire home directory (which was causing dev-server lag).
   turbopack: {
