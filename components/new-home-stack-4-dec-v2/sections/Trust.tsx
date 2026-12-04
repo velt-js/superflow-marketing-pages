@@ -1,10 +1,9 @@
 // v2 section: trust. The shared home-2026 TrustSection's words (mirrored in
-// ./trust/trust.content.ts), restyled as the reference site's row list: the
-// heading with "a human" selected in blue, beside four numbered rows split by
-// 1px dotted rules.
+// ./trust/trust.content.ts) in that section's own layout - the heading
+// centered over four cards, the buttons under them - drawn in the v2 style:
+// "a human" selected in blue, gray cards, each icon in a small white tile.
 
 import {
-  MonoLabel,
   PillButton,
   Reveal,
   RevealGroup,
@@ -13,6 +12,7 @@ import {
   V2Section,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { TRUST_CTAS, TRUST_HEADING, TRUST_HIGHLIGHT, TRUST_PILLARS } from "./trust/trust.content";
+import { TRUST_ICONS } from "./trust/TrustIcons";
 import s from "./trust/Trust.module.css";
 
 const HEADING_ID = "v2-trust-heading";
@@ -34,35 +34,30 @@ export default function Trust() {
   try {
     return (
       <V2Section labelledBy={HEADING_ID} className={s.section}>
-        <div className={s.layout}>
-          <div className={s.intro}>
-            <Reveal>
-              <RuledHeading id={HEADING_ID} size="h2">
-                <TrustHeadingText />
-              </RuledHeading>
-            </Reveal>
-            <Reveal delay={150} className={s.ctas}>
-              <PillButton href={TRUST_CTAS.primary.href} variant="primary" blockOnMobile>
-                {TRUST_CTAS.primary.label}
-              </PillButton>
-              <PillButton href={TRUST_CTAS.secondary.href} variant="outline" blockOnMobile>
-                {TRUST_CTAS.secondary.label}
-              </PillButton>
-            </Reveal>
-          </div>
+        <Reveal className={s.head}>
+          <RuledHeading id={HEADING_ID} size="h2" align="center" rules={false} className={s.heading}>
+            <TrustHeadingText />
+          </RuledHeading>
+        </Reveal>
 
-          <RevealGroup as="ol" variant="fade" stagger={100} className={s.rows}>
-            {TRUST_PILLARS.map((pillar, index) => (
-              <li key={pillar.id} className={s.row}>
-                <MonoLabel as="span" className={s.index}>
-                  {String(index + 1).padStart(2, "0")}
-                </MonoLabel>
-                <h3 className={s.title}>{pillar.title}</h3>
-                <p className={s.text}>{pillar.description}</p>
-              </li>
-            ))}
-          </RevealGroup>
-        </div>
+        <RevealGroup as="ul" variant="rise" stagger={80} className={s.cards}>
+          {TRUST_PILLARS.map((pillar) => (
+            <li key={pillar.id} className={s.card} data-pillar={pillar.id}>
+              <span className={s.icon}>{TRUST_ICONS[pillar.id]}</span>
+              <h3 className={s.title}>{pillar.title}</h3>
+              <p className={s.text}>{pillar.description}</p>
+            </li>
+          ))}
+        </RevealGroup>
+
+        <Reveal delay={150} className={s.ctas}>
+          <PillButton href={TRUST_CTAS.primary.href} variant="primary" blockOnMobile>
+            {TRUST_CTAS.primary.label}
+          </PillButton>
+          <PillButton href={TRUST_CTAS.secondary.href} variant="outline" blockOnMobile>
+            {TRUST_CTAS.secondary.label}
+          </PillButton>
+        </Reveal>
       </V2Section>
     );
   } catch {

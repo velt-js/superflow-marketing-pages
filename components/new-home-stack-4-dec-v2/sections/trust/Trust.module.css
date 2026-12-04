@@ -1,58 +1,75 @@
-/* v2 trust: heading beside a numbered row list with dotted rules. */
+/* v2 trust: the original layout (heading centered over four cards, buttons
+   below) in the v2 style. */
 
-.layout {
+.head {
+  display: flex;
+  justify-content: center;
+}
+
+.heading {
+  max-width: 11em;
+}
+
+.cards {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--v2-sp-80);
-  align-items: start;
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--v2-sp-40);
-}
-
-.ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--v2-sp-10);
-}
-
-/* The reference site's row list: 1px dotted rules (2px dash, 2px gap) between
-   rows, and one more under the last. */
-.rows {
-  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v2-sp-15);
+  margin: var(--v2-sp-54) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+  padding: var(--v2-sp-30);
+  border: 1px solid transparent;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  transition:
+    border-color 0.2s ease,
+    background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--v2-line-strong);
+  }
+}
+
+/* The icon in a small white tile, in the original section's accent colors. */
+.icon {
   display: grid;
-  grid-template-columns: 40px minmax(0, 4fr) minmax(0, 6fr);
-  column-gap: var(--v2-sp-20);
-  align-items: baseline;
-  padding-block: var(--v2-sp-40);
-  background-image:
-    repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
-  background-repeat: no-repeat;
-  background-size:
-    100% 1px,
-    0 1px;
-  background-position:
-    top left,
-    bottom left;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--v2-sp-20);
+  border-radius: var(--v2-r-tile);
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-.row:last-child {
-  background-size:
-    100% 1px,
-    100% 1px;
+.icon svg {
+  width: 22px;
+  height: 22px;
 }
 
-.index {
-  transform: translateY(-2px);
+.card[data-pillar="human-in-the-loop"] .icon {
+  color: #d27b52;
+}
+
+.card[data-pillar="white-label"] .icon {
+  color: #d16dd4;
+}
+
+.card[data-pillar="compliance"] .icon {
+  color: #5281d2;
+}
+
+.card[data-pillar="access-identity"] .icon {
+  color: #18aa6b;
 }
 
 .title {
@@ -61,6 +78,7 @@
   font-size: var(--v2-fs-row);
   font-weight: 500;
   line-height: var(--v2-lh-lead);
+  text-wrap: balance;
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
@@ -74,44 +92,38 @@
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .row {
-    grid-template-columns: 40px minmax(0, 1fr);
-    row-gap: var(--v2-sp-10);
-  }
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--v2-sp-10);
+  margin-top: var(--v2-sp-50);
+}
 
-  .text {
-    grid-column: 2;
+/* Two by two between the phone layout and the full desktop width. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1023px) {
-  .layout {
+  .cards {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--v2-sp-40);
+    gap: var(--v2-sp-10);
+    margin-top: var(--v2-sp-30);
   }
 
-  .intro {
-    display: contents;
+  .card {
+    padding: 24px;
+  }
+
+  .icon {
+    margin-bottom: var(--v2-sp-10);
   }
 
   .ctas {
-    order: 3;
     flex-direction: column;
-  }
-
-  .rows {
-    order: 2;
-  }
-
-  .row {
-    grid-template-columns: 28px minmax(0, 1fr);
-    row-gap: var(--v2-sp-10);
-    column-gap: var(--v2-sp-10);
-    padding-block: 28px;
-  }
-
-  .text {
-    grid-column: 2;
+    margin-top: var(--v2-sp-30);
   }
 }
