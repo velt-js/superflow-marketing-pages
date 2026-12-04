@@ -1,5 +1,5 @@
 import { BUSYWORK_HEADING, BUSYWORK_SUB } from "@/components/new-home-stack-4-dec/content";
-import { DotPattern, DottedGrid, ScrollFill } from "@/components/new-home-stack-4-dec-v2/primitives";
+import { DotPattern, ScrollFill } from "@/components/new-home-stack-4-dec-v2/primitives";
 import BusyworkScene from "./busywork/BusyworkScene";
 import s from "./busywork/Busywork.module.css";
 
@@ -15,9 +15,10 @@ const PIN_DISTANCE = 900;
  *
  * The page's one scroll-filled statement: it holds in the middle of the
  * screen over the dot pattern while its words ink in, the sub line last.
- * Then the picture: the sample client site in a browser on the dotted grid,
- * where the agents' cursors drop their findings as comments and then the
- * people add theirs (./busywork/BusyworkScene).
+ * Then the picture, told by scrolling: the sample client site in a browser
+ * on the dotted grid pins while the agents flag, the team accepts or rejects
+ * and the client approves, with a progress bar for the three steps
+ * (./busywork/BusyworkScene).
  */
 export default function Busywork() {
   try {
@@ -27,10 +28,7 @@ export default function Busywork() {
           <DotPattern spotlight />
           <ScrollFill id="busywork-heading" text={BUSYWORK_HEADING} sub={BUSYWORK_SUB} pinDistance={PIN_DISTANCE} breakAtStops className={s.fill} />
         </div>
-        <div className={s.stage}>
-          <DottedGrid trail />
-          <BusyworkScene />
-        </div>
+        <BusyworkScene />
       </section>
     );
   } catch {
