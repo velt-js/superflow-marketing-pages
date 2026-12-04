@@ -53,9 +53,10 @@
   animation-play-state: paused;
 }
 
-/* By the heading's top left corner. */
+/* Above the heading's top left corner, high enough that the bob never
+   reaches the letters. */
 .restA {
-  top: -26px;
+  top: -72px;
   left: 4%;
 }
 
