@@ -4,6 +4,10 @@
    the same two colors as the hero picture. */
 
 .tokens {
+  /* The two curves the motion uses: a strong ease-out for anything
+     arriving or leaving, a strong ease-in-out for moving on the page. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --agent: #1a78e0;
   --team: #7c3aed;
   --soft: #f5f6f8;
@@ -56,8 +60,12 @@
   color: var(--muted);
 }
 
+/* Clips the cursors as they come in from off the page, and is the
+   container their start positions (cqw) are measured against. */
 .page {
   position: relative;
+  overflow: hidden;
+  container-type: inline-size;
 }
 
 /* The client's page in grey blocks, under the pins. */
@@ -113,7 +121,9 @@
 
 /* The pins: a real list laid over the page. On the wide card each pin
    sits at its own spot (--left, --top) so they spread over the whole page;
-   on narrow screens they stack, each nudged in from the left (--x). */
+   on narrow screens they stack, each nudged in from the left (--x). The
+   list item only places the pin; .card is what shows, and the cursor that
+   leaves it is anchored to the same item. */
 .pins {
   position: relative;
   height: 400px;
@@ -124,16 +134,24 @@
 
 .pin {
   --tone: var(--agent);
+  /* Where the cursor starts: off the page here, closer in on phones. */
+  --fx: var(--wx);
+  --fy: var(--wy);
 
   position: absolute;
   top: var(--top);
   left: var(--left);
+  display: flex;
+  max-width: calc(100% - var(--left) - 12px);
+}
+
+.card {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 8px;
   row-gap: 2px;
-  max-width: calc(100% - var(--left) - 12px);
+  max-width: 100%;
   padding: 8px 14px 8px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -141,6 +159,7 @@
   box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
   font-size: 14px;
   line-height: 1.35;
+  transform-origin: 18px 18px;
 }
 
 .pinAgent { --tone: var(--agent); }
@@ -207,29 +226,160 @@
 .legendAgent { --tone: var(--agent); }
 .legendTeam { --tone: var(--team); }
 
+/* ------------------------------------------------------------ cursor */
+
+/* An arrow in the pin's color with a name tag, its tip on the pin's marker.
+   Hidden in the base style: the finished page has no cursors. */
+.cursor {
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  z-index: 2;
+  width: 28px;
+  height: 30px;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 6px 6px;
+}
+
+.cursorAgent { --tone: var(--agent); }
+.cursorTeam { --tone: var(--team); }
+
+.arrow {
+  display: block;
+  width: 28px;
+  height: auto;
+}
+
+/* The name tag, down and right of the tip, the agent's mark or the
+   person's face in it. */
+.tag {
+  position: absolute;
+  top: 24px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px;
+  background: var(--tone);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.tagAvatar {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+/* A ring that spreads from the tip on the click. */
+.ring {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--tone);
+  border-radius: 50%;
+  opacity: 0;
+}
+
 /* --------------------------------------------------------- animation */
 
 /* Before the reader reaches the section, the pins wait out of sight. The
    base style is the end state, so with no script or reduced motion every
-   pin shows. */
-.waiting .pin {
+   pin shows and no cursor does. Timings come from the component as custom
+   properties on each pin: --start (cursor sets off), --run (its whole
+   trip), --click (pin appears), --type-at and --type-for (a person's note
+   types in), --chars (its length). Only transform, opacity and, for the
+   typing, clip-path animate. */
+.waiting .card {
   opacity: 0;
-  transform: translateY(-16px);
 }
 
-.play .pin {
-  animation: drop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.25) calc(var(--i) * 0.35s + 0.15s) both;
+.play .card {
+  animation: pinIn 0.4s var(--ease-out) var(--click) both;
 }
 
-@keyframes drop {
-  from { opacity: 0; transform: translateY(-16px); }
+.play .pinTeam .what {
+  animation: type var(--type-for) steps(var(--chars), end) var(--type-at) both;
+}
+
+.play .cursorAgent {
+  animation: agentCursor var(--run) linear var(--start) both;
+}
+
+.play .cursorTeam {
+  animation: teamCursor var(--run) linear var(--start) both;
+}
+
+.play .ring {
+  animation: ring 0.5s var(--ease-out) calc(var(--click) - 0.04s);
+}
+
+@keyframes pinIn {
+  from { opacity: 0; transform: scale(0.92); }
   to { opacity: 1; transform: none; }
+}
+
+/* The note typing, a character at a time. */
+@keyframes type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* An agent: in fast on a straight line, a quick press at 56% (the
+   component's AGENT_CLICK), then off down and right. */
+@keyframes agentCursor {
+  0% {
+    opacity: 0;
+    translate: var(--fx) var(--fy);
+    animation-timing-function: var(--ease-out);
+  }
+  12% { opacity: 1; }
+  50% { translate: 0 0; scale: 1; animation-timing-function: var(--ease-out); }
+  56% { scale: 0.86; animation-timing-function: var(--ease-out); }
+  62% { scale: 1; }
+  74% { opacity: 1; translate: 0 0; animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; translate: 40px 28px; scale: 1; }
+}
+
+/* A person: a slower glide that settles before the press at 50%
+   (TEAM_CLICK), then steps aside while the note types and drifts off. */
+@keyframes teamCursor {
+  0% {
+    opacity: 0;
+    translate: var(--fx) var(--fy);
+    animation-timing-function: var(--ease-out);
+  }
+  10% { opacity: 1; }
+  42% { translate: 0 0; scale: 1; }
+  46% { scale: 1; animation-timing-function: var(--ease-out); }
+  50% { scale: 0.86; animation-timing-function: var(--ease-out); }
+  55% { scale: 1; translate: 0 0; animation-timing-function: var(--ease-in-out); }
+  72% { opacity: 1; translate: 26px 22px; animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; translate: 60px 48px; scale: 1; }
+}
+
+@keyframes ring {
+  from { opacity: 0.7; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.4); }
 }
 
 /* ------------------------------------------------------------ responsive */
 
 /* Too narrow to scatter: the pins stack down the page, each nudged in from
-   the left so they still read as pins rather than a list. */
+   the left so they still read as pins rather than a list. The cursors take
+   a short glide inside the list instead of coming in from off the page. */
 @media (max-width: 720px) {
   .pins {
     display: flex;
@@ -242,10 +392,17 @@
 
   .pin {
     --x-phone: calc(var(--x) * 0.4);
+    --fx: var(--px);
+    --fy: var(--py);
 
-    position: static;
+    position: relative;
+    top: auto;
+    left: auto;
     max-width: calc(100% - var(--x-phone));
     margin-left: var(--x-phone);
+  }
+
+  .card {
     font-size: 13.5px;
   }
 
@@ -270,8 +427,11 @@
     transition: none !important;
   }
 
-  .waiting .pin {
+  .waiting .card {
     opacity: 1;
-    transform: none;
+  }
+
+  .cursor {
+    display: none;
   }
 }
