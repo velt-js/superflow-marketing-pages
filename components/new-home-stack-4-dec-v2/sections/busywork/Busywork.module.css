@@ -389,9 +389,14 @@
   transition: text-decoration-color 200ms ease;
 }
 
-/* Rejected: the comment goes gray and quiet, once the person is there. */
-.pin[data-verdict="reject"] .bubble {
-  opacity: 0.5;
+/* Rejected: the comment's contents go quiet once the person is there. The
+   bubble itself stays solid white, so the page behind never shows through. */
+.bubble > * {
+  transition: opacity 260ms var(--bw-ease);
+}
+
+.pin[data-verdict="reject"] .bubble > * {
+  opacity: 0.4;
   transition-delay: 380ms;
 }
 
