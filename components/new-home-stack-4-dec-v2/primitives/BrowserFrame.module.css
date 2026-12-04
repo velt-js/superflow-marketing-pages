@@ -1,0 +1,115 @@
+/* BrowserFrame: line-art browser window with an optional wireframe. */
+
+.frame {
+  box-sizing: border-box;
+  width: 220px;
+  overflow: hidden;
+  border: 1px solid var(--v2-frame);
+  border-radius: var(--v2-r-frame);
+  background-color: var(--v2-bg);
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--v2-frame);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--v2-frame);
+  border-radius: 50%;
+}
+
+.view {
+  position: relative;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.6fr;
+  grid-template-areas:
+    "avatar tall tall"
+    "l1 tall tall"
+    "l2 tall tall"
+    "wide half1 half2";
+  gap: 6px;
+  padding: 10px;
+}
+
+.avatar {
+  grid-area: avatar;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--v2-wire);
+}
+
+.block {
+  border-radius: 3px;
+  background-color: var(--v2-wire);
+}
+
+.tall {
+  grid-area: tall;
+  min-height: 70px;
+}
+
+.wide {
+  grid-area: wide;
+  min-height: 34px;
+}
+
+.half {
+  min-height: 34px;
+}
+
+.half:nth-last-child(2) {
+  grid-area: half1;
+}
+
+.half:last-child {
+  grid-area: half2;
+}
+
+.lineBlock {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background-color: var(--v2-wire);
+}
+
+.bar1 {
+  grid-area: l1;
+  align-self: center;
+}
+
+.bar2 {
+  grid-area: l2;
+  align-self: center;
+  width: 70%;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  padding: 14px 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rowDot {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--v2-wire);
+}

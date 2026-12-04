@@ -1,0 +1,328 @@
+/* v2 testimonials: the figures panel, then a grid of testimonial cards.
+   Every color is a --v2 token, so all of it follows the dark flip. */
+
+/* ------------------------------------------------- the panel at the top */
+
+.panel {
+  display: grid;
+  /* The figures column a little wider, so "3 fewer rounds" fits one line. */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 60px;
+  align-items: center;
+  padding: 64px;
+  border-radius: var(--v2-r-panel);
+  background-color: var(--v2-surface);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-40);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v2-sp-10);
+}
+
+/* The four figures as small white cards, two by two. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+  padding: var(--v2-sp-25) var(--v2-sp-25) var(--v2-sp-30);
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.metricValue {
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-sub);
+  font-weight: 700;
+  line-height: var(--v2-lh-snug);
+  letter-spacing: var(--v2-ls-heading);
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* ----------------------------------------------------------- the cards */
+
+/* Wonderist runs full width on top; the three short quotes share a row. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-20);
+  margin: var(--v2-sp-20) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardItem {
+  display: flex;
+  min-width: 0;
+}
+
+.featuredItem {
+  grid-column: 1 / -1;
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--v2-sp-30);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 45px 40px 40px;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+/* Featured: the quote and the person on the left, the supporting line and
+   stats on the right. */
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "quote support"
+    "person support";
+  column-gap: var(--v2-sp-80);
+  row-gap: var(--v2-sp-30);
+  padding: 45px 54px;
+}
+
+.featured .quote {
+  grid-area: quote;
+}
+
+.featured .support {
+  grid-area: support;
+  align-self: center;
+}
+
+.featured .person {
+  grid-area: person;
+}
+
+.quote {
+  margin: 0;
+}
+
+.quoteText {
+  margin: 0;
+  color: var(--v2-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: var(--v2-ls-heading);
+  text-wrap: balance;
+  quotes: "\201C" "\201D";
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.featured .quoteText {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.quoteText::before {
+  content: open-quote;
+}
+
+.quoteText::after {
+  content: close-quote;
+}
+
+.support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-25);
+}
+
+.quoteBody {
+  margin: 0;
+  color: var(--v2-text);
+  font-size: var(--v2-fs-secondary);
+  line-height: var(--v2-lh-intro);
+  opacity: 0.8;
+  text-wrap: pretty;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.quoteStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v2-sp-10) var(--v2-sp-30);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quoteStat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v2-sp-10);
+}
+
+.quoteStatValue {
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-secondary);
+  font-weight: 600;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* ---------------------------------------------------------- the person */
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-sp-15);
+  margin-top: auto;
+}
+
+/* The reference site's avatar card: white, 5px padding, tail corner. */
+.avatarCard {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  padding: 4px;
+  border-radius: 10px 10px 10px 1px;
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.avatarPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  background-color: var(--v2-surface);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The featured photo is a wide room shot: zoom in on the person. */
+.photoZoom {
+  transform: scale(2.4);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-5);
+}
+
+/* A quiet hover: a thin ring draws in. No scale, mouse only. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  }
+}
+
+/* --------------------------------------------------------------- sizes */
+
+@media (max-width: 1399px) {
+  .panel {
+    padding: 54px;
+    gap: var(--v2-sp-50);
+  }
+
+  .card {
+    padding: 36px 30px 32px;
+  }
+
+  .featured {
+    padding: 40px 45px;
+    column-gap: var(--v2-sp-50);
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Heading, then the figures, then the buttons. */
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v2-sp-30);
+    padding: 24px;
+  }
+
+  .intro {
+    display: contents;
+  }
+
+  .ctas {
+    order: 3;
+    flex-direction: column;
+  }
+
+  .metrics {
+    order: 2;
+    gap: 12px;
+  }
+
+  .metric {
+    padding: var(--v2-sp-15) var(--v2-sp-15) var(--v2-sp-20);
+  }
+
+  .metricValue {
+    font-size: 19px;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .card,
+  .featured {
+    display: flex;
+    padding: 28px 24px 24px;
+    gap: var(--v2-sp-25);
+  }
+
+  .quoteText,
+  .featured .quoteText {
+    font-size: 24px;
+  }
+
+  .avatarCard {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

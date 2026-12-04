@@ -38,6 +38,34 @@ function markdownCell(cell: CellValue): string {
   }
 }
 import { SECURITY_EMAIL, SECURITY_SCOPE } from "@/components/security/security-contact";
+import {
+  AFTER_CARDS,
+  AFTER_HEADING,
+  AFTER_SUB,
+  AI_HEADING,
+  AI_SUB,
+  ASK_HEADING,
+  ASK_SUB,
+  BEFORE_CARDS,
+  BEFORE_HEADING,
+  BEFORE_SUB,
+  BUSYWORK_HEADING,
+  BUSYWORK_SUB,
+  HANDOFF_HEADING,
+  HANDOFF_POINTS,
+  HANDOFF_SUB,
+  HERO_SUBHEAD as STACK_HERO_SUBHEAD,
+  PAGE_DESCRIPTION as STACK_HOME_DESCRIPTION,
+  PAGE_TITLE as STACK_HOME_TITLE,
+  STACK_HOME_PATH,
+  buildStackFaq,
+} from "@/components/new-home-stack-4-dec/content";
+import { STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
+import {
+  HUMAN_CARDS,
+  HUMAN_HEADER_SUB,
+  HUMAN_HEADING,
+} from "@/components/new-home-stack-4-dec-v2/sections/human-review/humanReview.content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -270,6 +298,54 @@ function homeDoc(): AgentDoc {
       nextStepsSection(),
     ],
     faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
+  };
+}
+
+/**
+ * /new-home-stack-4-dec, a draft homepage that follows one client site from
+ * the agents' first review to checks after launch, and its restyled twin
+ * /new-home-stack-4-dec-v2, which has the same words except that Human review
+ * takes the place of At handoff. Read from the same copy
+ * module as both pages. Noindex and out of the sitemap, like the pages.
+ * @param path - Which of the two drafts the copy is for.
+ */
+function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
+  return {
+    title: `Superflow: ${STACK_HOME_TITLE}`,
+    summary: STACK_HOME_DESCRIPTION,
+    path,
+    kind: "Homepage (draft)",
+    facts: [
+      { label: "Code on the site", value: "None for the agents and monitoring. Add a site by its URL." },
+      ...placingFacts(),
+    ],
+    sections: [
+      { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
+      { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
+      {
+        heading: "Before handoff",
+        body: [`${BEFORE_HEADING} ${BEFORE_SUB}`],
+        bullets: Object.values(BEFORE_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
+      // v2 replaced At handoff with Human review; v1 still has At handoff.
+      path === STACK_HOME_V2_PATH
+        ? {
+            heading: "Human review",
+            body: [`${HUMAN_HEADING} ${HUMAN_HEADER_SUB}`],
+            bullets: Object.values(HUMAN_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+          }
+        : { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
+      {
+        heading: "After launch",
+        body: [`${AFTER_HEADING} ${AFTER_SUB}`],
+        bullets: Object.values(AFTER_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
+      { heading: "Your AI agent", body: [`${AI_HEADING} ${AI_SUB}`] },
+      { heading: "Price", body: [`${ASK_HEADING} ${ASK_SUB}`] },
+      agentsSection(),
+      nextStepsSection(),
+    ],
+    faq: buildStackFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 
@@ -599,6 +675,8 @@ function surveyReportDoc(): AgentDoc {
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [MONITORING_HOME_PATH]: homeDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
+  [STACK_HOME_PATH]: () => stackHomeDoc(STACK_HOME_PATH),
+  [STACK_HOME_V2_PATH]: () => stackHomeDoc(STACK_HOME_V2_PATH),
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,

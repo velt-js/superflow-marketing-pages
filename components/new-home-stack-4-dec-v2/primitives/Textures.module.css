@@ -1,0 +1,131 @@
+/* DottedGrid and DotPattern. Both fill their positioned parent. */
+
+/* -------------------------------------------------------------- the grid */
+
+.grid {
+  --v2-cell: 60px;
+  --v2-dash: 1px; /* length of each dot along a line */
+  --v2-dash-step: 2px; /* dot plus gap */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    --v2-cell: 45px;
+  }
+}
+
+.grid::before,
+.grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--v2-line);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* Vertical lines: a dotted column every cell, intersected with the dots. */
+.grid::before {
+  -webkit-mask-image:
+    repeating-linear-gradient(to bottom, #000 0 var(--v2-dash), transparent var(--v2-dash) var(--v2-dash-step)),
+    repeating-linear-gradient(to right, #000 0 1px, transparent 1px var(--v2-cell));
+  mask-image:
+    repeating-linear-gradient(to bottom, #000 0 var(--v2-dash), transparent var(--v2-dash) var(--v2-dash-step)),
+    repeating-linear-gradient(to right, #000 0 1px, transparent 1px var(--v2-cell));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Horizontal lines. */
+.grid::after {
+  -webkit-mask-image:
+    repeating-linear-gradient(to right, #000 0 var(--v2-dash), transparent var(--v2-dash) var(--v2-dash-step)),
+    repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px var(--v2-cell));
+  mask-image:
+    repeating-linear-gradient(to right, #000 0 var(--v2-dash), transparent var(--v2-dash) var(--v2-dash-step)),
+    repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px var(--v2-cell));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* One lit cell of the pointer trail. Lights at once, fades over 600ms. */
+.cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--v2-cell);
+  height: var(--v2-cell);
+  background-color: var(--v2-lit);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.cell[data-lit] {
+  opacity: 1;
+  transition: none;
+}
+
+/* ------------------------------------------------------------- the dots */
+
+.dots {
+  --v2-dot-step: 16px;
+  --v2-dot-r: 0.9px;
+  --v2-px: 50%;
+  --v2-py: 50%;
+  --v2-dots-radius: 300px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Dots fade to 30% outside the circle. */
+  -webkit-mask-image: radial-gradient(
+    var(--v2-dots-radius) circle at var(--v2-px) var(--v2-py),
+    #000,
+    rgba(0, 0, 0, 0.3)
+  );
+  mask-image: radial-gradient(var(--v2-dots-radius) circle at var(--v2-px) var(--v2-py), #000, rgba(0, 0, 0, 0.3));
+}
+
+.dots[data-follow] {
+  --v2-dots-radius: 350px;
+}
+
+.dots::before,
+.dots::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at center,
+    var(--v2-dot-layer) 0 var(--v2-dot-r),
+    transparent calc(var(--v2-dot-r) + 0.5px)
+  );
+  background-size: var(--v2-dot-step) var(--v2-dot-step);
+  background-position: center;
+}
+
+.dots::before {
+  --v2-dot-layer: var(--v2-dot);
+}
+
+/* Brighter dots in a 50px circle under the pointer. On at once, off over
+   600ms when the pointer leaves. */
+.dots::after {
+  --v2-dot-layer: var(--v2-dot-lit);
+  opacity: 0;
+  transition: opacity 600ms ease;
+  -webkit-mask-image: radial-gradient(50px circle at var(--v2-px) var(--v2-py), #000 0 20%, transparent 100%);
+  mask-image: radial-gradient(50px circle at var(--v2-px) var(--v2-py), #000 0 20%, transparent 100%);
+}
+
+.dots[data-lit]::after {
+  opacity: 1;
+  transition: none;
+}

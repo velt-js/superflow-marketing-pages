@@ -1,0 +1,461 @@
+/* Section 5 (after launch) of /new-home-stack-4-dec, on top of
+   home-new-2026/Sections.module.css and the shared StackLayout cards. Same
+   tokens: one border color, 8px spacing scale. Each picture's base style is
+   its END state; it starts empty only once JS has marked it as not yet in
+   view (no `.in`), and reduced motion skips the animation. */
+
+/* ------------------------------------------------------- shared panel */
+
+/* The small white panel each top card's picture is drawn on. Both share a
+   height so the two cards' pictures read as a pair. */
+.panel {
+  --blue: #1a78e0;
+  --green: #16a34a;
+  --red: #e5484d;
+  --step-s: 0.55s;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 212px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.05);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.panelHead > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ----------------------------------------------------------- schedule */
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dayTick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #ffffff;
+}
+
+.schedule.in .dayTick {
+  animation: tickOn 0.3s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.2s + var(--i) * 0.22s);
+}
+
+.schedule:not(.in) .dayTick {
+  background: #f0f0f2;
+  color: transparent;
+}
+
+.uptime {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.uptimeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.uptimeHead > span:last-child {
+  color: var(--muted);
+}
+
+.liveDot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.liveDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0;
+}
+
+.schedule.in .liveDot::after {
+  animation: livePing 2s ease-out 1.8s;
+}
+
+.pulse {
+  position: relative;
+  display: block;
+  height: 32px;
+}
+
+.pulse svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.schedule.in .pulseBeat {
+  animation: drawOn 1.4s ease-out 0.5s both;
+}
+
+.schedule:not(.in) .pulseBeat {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* ------------------------------------------------------------- deploy */
+
+.stops {
+  --row: 30px;
+
+  position: relative;
+}
+
+/* A line from the first stop's node to the last one's. */
+.stopTrack {
+  position: absolute;
+  top: calc(var(--row) / 2);
+  bottom: calc(var(--row) / 2);
+  left: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: #e2e3e8;
+  overflow: hidden;
+}
+
+.stopFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--blue);
+  transform-origin: top;
+}
+
+.deploy.in .stopFill {
+  animation: fillDown calc((var(--steps) - 1) * var(--step-s)) linear 0.2s both;
+}
+
+.deploy:not(.in) .stopFill {
+  transform: scaleY(0);
+}
+
+.stopList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--row);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stopNode {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 1px var(--tone);
+}
+
+.stopLabel {
+  min-width: 0;
+}
+
+.stopLabel code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.stopMeta {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ink {
+  --tone: var(--ink);
+}
+
+.blue {
+  --tone: var(--blue);
+}
+
+.red {
+  --tone: var(--red);
+}
+
+.red .stopLabel {
+  color: var(--red);
+}
+
+.deploy.in .stop {
+  animation: rowIn 0.3s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.2s + var(--i) * var(--step-s));
+}
+
+.deploy:not(.in) .stop {
+  opacity: 0;
+}
+
+/* The alert in a Slack channel, landing last. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfbfc;
+}
+
+.alertLogo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.alertBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alertHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.alertHead > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.alertText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.deploy.in .alert {
+  animation: rowIn 0.3s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.35s + var(--steps) * var(--step-s));
+}
+
+.deploy:not(.in) .alert {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------- report */
+
+/* The shared ReportCard keeps its own look; on phones, inside a card and its
+   stage, it gives back some of its padding so its lines do not wrap. */
+.reportFit {
+  width: 100%;
+}
+
+@media (max-width: 560px) {
+  .reportFit > [role="img"] {
+    gap: 18px;
+    padding: 18px;
+    border-radius: 16px;
+  }
+}
+
+/* ----------------------------------------------------------------- cta */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.cta:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #1a78e0;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------- keyframes */
+
+@keyframes tickOn {
+  from {
+    background: #f0f0f2;
+    color: transparent;
+    transform: scale(0.9);
+  }
+  to {
+    background: var(--green);
+    color: #ffffff;
+    transform: scale(1);
+  }
+}
+
+@keyframes livePing {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes drawOn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes fillDown {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------- responsive */
+
+@media (max-width: 560px) {
+  .panel {
+    gap: 14px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .days {
+    gap: 4px;
+  }
+
+  .day {
+    gap: 6px;
+    padding: 8px 0 6px;
+    font-size: 11px;
+  }
+
+  .dayTick {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dayTick svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .stop {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel *,
+  .panel *::after {
+    animation: none !important;
+  }
+}

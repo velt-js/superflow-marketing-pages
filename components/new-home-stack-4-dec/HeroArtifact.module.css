@@ -1,0 +1,545 @@
+/* Hero visual for /new-home-stack-4-dec: the URL going in. Fixed 1120x460
+   stage, scaled down with container queries (the same steps as the homepage
+   HeroWatchArtifact), stacked into one column on phones. Colors are set
+   explicitly because the hero's text color is white.
+
+   One clock, played once when the picture is reached, then held. The moments
+   come from HeroArtifact.tsx as custom properties (--at, --press, --run,
+   --done, --scan, --summary):
+     0.45s to 1.37s  brightsmile.com is typed, a character at a time
+     1.67s           Start scan is pressed
+     1.89s to 2.37s  the agents light up and start, in a quickening wave
+     2.04s to 3.54s  the pages are scanned, one after another
+     3.01s to 4.29s  each agent lands on its result, out of order
+     4.64s           the summary: ready for your team's review, then hold
+   Every animated element's base style is its END state, so reduced motion
+   (animations off) shows the finished scan. `.idle` holds the first frame
+   until the reader reaches the picture. Only opacity and transform move. */
+
+.root {
+  --ink: #111111;
+  --muted: #6b6b70;
+  --faint: #a1a1a8;
+  --line: #e7e7eb;
+  --soft: #f5f6f8;
+  --block: #e3e5ea;
+  --block-dark: #cfd3da;
+  --green: #16a34a;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --s: 1;
+
+  container-type: inline-size;
+  width: 100%;
+  padding-block: 28px;
+  color: var(--ink);
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* Hold the first frame until the picture is on screen. */
+.idle *,
+.idle *::after {
+  animation-play-state: paused !important;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: calc(460px * var(--s));
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1120px;
+  height: 460px;
+  margin-left: -560px;
+  transform: scale(var(--s));
+  transform-origin: top center;
+}
+
+@container (max-width: 1160px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 1040px) { .frame, .stage { --s: 0.82; } }
+@container (max-width: 920px) { .frame, .stage { --s: 0.71; } }
+@container (max-width: 800px) { .frame, .stage { --s: 0.6; } }
+@container (max-width: 680px) { .frame, .stage { --s: 0.49; } }
+
+/* Phones: shrunk whole, the agent names would be 6px tall. Stack the window
+   into a 432px column instead (URL, agents, pages, summary) and scale the
+   column in finer steps. */
+@container (max-width: 560px) {
+  .frame,
+  .stage {
+    --s: 1;
+    --h: 752px;
+  }
+
+  .frame {
+    height: calc(var(--h) * var(--s));
+  }
+
+  .stage {
+    width: 432px;
+    height: var(--h);
+    margin-left: -216px;
+  }
+
+  /* Scoped to .stage so they win over the base rules further down. */
+  .stage .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "url"
+      "agents"
+      "pages";
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .stage .button {
+    padding: 0 18px;
+  }
+
+  .stage .pageGrid {
+    flex: none;
+    grid-template-rows: auto;
+    gap: 12px 10px;
+  }
+
+  .stage .thumb {
+    flex: none;
+    height: 62px;
+  }
+}
+
+@container (max-width: 440px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 400px) { .frame, .stage { --s: 0.84; } }
+@container (max-width: 364px) { .frame, .stage { --s: 0.76; } }
+@container (max-width: 328px) { .frame, .stage { --s: 0.7; } }
+@container (max-width: 302px) { .frame, .stage { --s: 0.64; } }
+@container (max-width: 276px) { .frame, .stage { --s: 0.58; } }
+@container (max-width: 250px) { .frame, .stage { --s: 0.53; } }
+
+/* -------------------------------------------------------------- window */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(17, 17, 17, 0.06);
+  overflow: hidden;
+}
+
+.chrome {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.lights {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9d9de;
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 520px 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "url url"
+    "agents pages";
+  gap: 20px 24px;
+  min-height: 0;
+  padding: 22px 24px 24px;
+}
+
+.heading {
+  display: block;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 20px;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ---------------------------------------------------- the URL, the lead */
+
+.urlRow {
+  grid-area: url;
+  display: flex;
+  gap: 12px;
+  height: 50px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0 16px;
+  border: 1px solid #d9dbe1;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scheme {
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.typed {
+  position: relative;
+  display: inline-flex;
+}
+
+.char {
+  position: relative;
+  animation: charIn 10ms linear var(--at) both;
+}
+
+/* The caret rides on the newest character: shown when it lands, hidden
+   when the next one does. Its base style is hidden, the end state. */
+.char::after,
+.caretStart {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: -2px;
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0;
+}
+
+.char::after {
+  animation: caretOn var(--caret) linear var(--at) forwards;
+}
+
+/* The caret in the empty field, before the first character. */
+.caretStart {
+  left: 0;
+  right: auto;
+  animation: caretOn var(--type-at) linear forwards;
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  animation: press 180ms var(--ease-out) var(--press) both;
+}
+
+/* ------------------------------------------------------------- agents */
+
+.agents {
+  grid-area: agents;
+  min-width: 0;
+}
+
+.agentList,
+.pageGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  border-top: 1px solid #f0f0f2;
+}
+
+.agent:first-child {
+  border-top: 0;
+}
+
+.agentTile {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--t);
+}
+
+/* A grey wash over the icon until the agent starts: lifting it is the
+   "light up". */
+.agentCover {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #eef0f3;
+  opacity: 0;
+  animation: lift 300ms var(--ease-out) var(--run) both;
+}
+
+.agentName {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Three chips stacked in one cell, so the status changes in place. */
+.status {
+  display: grid;
+  justify-items: end;
+}
+
+.chip {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.waiting {
+  color: var(--faint);
+  opacity: 0;
+  animation: lift 200ms var(--ease-out) var(--run) both;
+}
+
+.waiting::before,
+.running::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.running {
+  background: var(--t);
+  color: var(--c);
+  opacity: 0;
+  animation:
+    show 200ms var(--ease-out) var(--run) both,
+    lift 200ms var(--ease-out) var(--done) forwards;
+}
+
+.running::before {
+  background: currentColor;
+}
+
+.result {
+  background: var(--t);
+  color: var(--c);
+  animation: land 260ms var(--ease-out) var(--done) both;
+}
+
+.clear {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+  background: #e9f9ef;
+  color: var(--green);
+}
+
+/* -------------------------------------------------------------- pages */
+
+.pages {
+  grid-area: pages;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pageGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 12px 14px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  flex: 1;
+  border: 1px solid #e4e5ea;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.thumb i {
+  position: absolute;
+  left: 8%;
+  border-radius: 3px;
+  background: var(--block);
+}
+
+.thumbNav { top: 9%; width: 84%; height: 6px; }
+.thumbHero { top: 24%; width: 84%; height: 38%; background: #eceef2 !important; }
+.thumbLine { top: 70%; width: 70%; height: 6px; background: var(--block-dark) !important; }
+.thumbLineShort { top: 82%; width: 46%; height: 6px; }
+
+/* A white veil over the page until it is scanned. */
+.thumbVeil {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.78);
+  opacity: 0;
+  animation: lift 300ms var(--ease-out) var(--scan) both;
+}
+
+/* What was found on the page, landing as the veil lifts. */
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  animation: land 260ms var(--ease-out) calc(var(--scan) + 120ms) both;
+}
+
+.path {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------- the summary, the end */
+
+.summary {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #ffffff;
+  animation: rise 300ms var(--ease-out) var(--summary) both;
+}
+
+.summaryIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--green);
+}
+
+.summaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.summaryText b {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.summaryText span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ----------------------------------------------------------- keyframes */
+
+@keyframes charIn {
+  from { opacity: 0; }
+}
+
+/* On for as long as the animation runs, then off again: the last frame
+   matches the hidden base style, so filling forwards leaves no caret. */
+@keyframes caretOn {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lift {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes land {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes press {
+  50% { transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::after {
+    animation: none !important;
+  }
+}

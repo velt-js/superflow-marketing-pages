@@ -1,0 +1,160 @@
+/* MonoLabel, RuledHeading, V2Text. */
+
+.center {
+  text-align: center;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------ mono label */
+
+.mono {
+  margin: 0;
+  font-family: var(--v2-font-code);
+  font-weight: 500;
+  font-size: var(--v2-fs-mono);
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.mono-ink {
+  color: var(--v2-ink);
+}
+
+.mono-faint {
+  color: color-mix(in srgb, var(--v2-text) 40%, transparent);
+}
+
+.mono-blue {
+  color: var(--v2-blue);
+}
+
+.mono-micro {
+  font-size: var(--v2-fs-mono-micro);
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+}
+
+/* --------------------------------------------------------------- heading */
+
+.heading {
+  position: relative;
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-weight: 700;
+  line-height: var(--v2-lh-heading);
+  letter-spacing: var(--v2-ls-heading);
+  text-wrap: balance;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.line {
+  display: block;
+}
+
+/* A 1px dotted rule at the foot of every line box: one gradient repeats
+   every line height, a second mask cuts it into 2px dots. */
+.ruled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1lh - 1px),
+    var(--v2-rule, var(--v2-line)) calc(1lh - 1px) 1lh
+  );
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
+  mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
+}
+
+.onBlue {
+  --v2-rule: rgba(255, 255, 255, 0.25);
+  color: var(--v2-on-blue);
+}
+
+.size-hero {
+  font-size: var(--v2-fs-hero);
+  line-height: var(--v2-lh-tight);
+  letter-spacing: var(--v2-ls-hero);
+}
+
+.size-display {
+  font-size: var(--v2-fs-display);
+  letter-spacing: var(--v2-ls-display);
+  max-width: 950px;
+}
+
+.size-h1 {
+  font-size: var(--v2-fs-h1);
+}
+
+.size-h2 {
+  font-size: var(--v2-fs-h2);
+}
+
+.size-sub {
+  font-size: var(--v2-fs-sub);
+  line-height: var(--v2-lh-snug);
+  letter-spacing: 0;
+}
+
+.size-card {
+  font-size: var(--v2-fs-card);
+  font-weight: 500;
+}
+
+.size-row {
+  font-size: var(--v2-fs-row);
+  font-weight: 500;
+  line-height: var(--v2-lh-lead);
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------ text */
+
+.text {
+  margin: 0;
+  font-family: var(--v2-font-sans);
+  text-wrap: pretty;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.text-lead {
+  max-width: var(--v2-w-text);
+  font-size: var(--v2-fs-lead);
+  font-weight: 500;
+  line-height: var(--v2-lh-lead);
+  color: var(--v2-text);
+  opacity: 0.9;
+}
+
+.text-intro {
+  max-width: 515px;
+  font-size: var(--v2-fs-intro);
+  line-height: var(--v2-lh-intro);
+  color: var(--v2-muted);
+}
+
+.text-secondary {
+  font-size: var(--v2-fs-secondary);
+  line-height: var(--v2-lh-intro);
+  color: var(--v2-ink);
+  opacity: 0.5;
+  text-wrap: balance;
+}
+
+.text-body {
+  font-size: var(--v2-fs-body);
+  line-height: var(--v2-lh-body);
+  color: var(--v2-text);
+}
+
+.text-small {
+  font-size: var(--v2-fs-small);
+  line-height: var(--v2-lh-body);
+  color: var(--v2-text);
+  opacity: 0.75;
+}

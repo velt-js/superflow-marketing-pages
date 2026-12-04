@@ -307,6 +307,53 @@
   opacity: 0.85;
 }
 
+/* The same form on a white or tinted band further down a page
+   (HeroUrlForm tone="light"). Restates the hero tokens the button reads,
+   since it sits outside .hero there. */
+.urlFormLight {
+  --hero-ink: #1e1e1f;
+  --hero-font-ui: var(--font-urbanist), system-ui, sans-serif;
+}
+
+.urlFormLight .urlField {
+  background: #ffffff;
+  border-color: #e7e7eb;
+}
+
+.urlFormLight .urlField:focus-within {
+  border-color: #1a78e0;
+}
+
+.urlFormLight .urlFieldError,
+.urlFormLight .urlFieldError:focus-within {
+  border-color: #e5484d;
+}
+
+.urlFormLight .urlIcon {
+  color: #8a8a90;
+}
+
+.urlFormLight .urlInput {
+  color: #1e1e1f;
+}
+
+.urlFormLight .urlInput::placeholder {
+  color: #9a9aa2;
+}
+
+/* On a light band the dimmed idle button read as disabled; it stays solid. */
+.urlFormLight .startButton {
+  opacity: 1;
+}
+
+.urlFormLight .startButton:hover {
+  opacity: 0.85;
+}
+
+.urlFormLight .urlWarning {
+  color: #c4292f;
+}
+
 /* Agents dropdown card. Auto-sizes to its four fixed agents when expanded;
    collapsed it shrinks to the header. */
 .checksCard {

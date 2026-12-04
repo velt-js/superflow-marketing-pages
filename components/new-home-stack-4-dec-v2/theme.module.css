@@ -1,0 +1,243 @@
+/*
+ * Design tokens for /new-home-stack-4-dec-v2, the "design-tool canvas" style.
+ * Values come from the onlines.com.ar study (DESIGN-RULES.md in the v2 brief):
+ * a white canvas, one blue, near-black type, dotted 1px rules, glass chips.
+ *
+ * Everything is a custom property on `.root` (rendered by V2Root), so v2
+ * components read `var(--v2-*)` and nothing leaks to the rest of the site.
+ * `.root[data-v2-theme="dark"]` is the whole-page dark flip that DarkPage
+ * drives; components that read the color tokens follow it for free.
+ *
+ * Naming: --v2-<group>-<name>. Groups: color, cursor palette (c-), type (fs-,
+ * lh-, ls-), spacing (sp-), widths (w-), radii (r-), motion (ease-, d-).
+ */
+
+.root {
+  /* ---------------------------------------------------------------- color */
+  --v2-ink: #1d1d1f; /* headings, dark pill, comment text */
+  --v2-text: #424242; /* body copy, captions */
+  --v2-muted: #98989c; /* section intros, footnotes */
+  --v2-meta: #888888; /* time stamps */
+  --v2-blue: #0859d4; /* the one accent: buttons, links, handles */
+  --v2-blue-hover: #1a59f9;
+  --v2-link-hover: #1160df;
+  --v2-toggle-blue: #0070f3; /* the decorative switch only */
+  --v2-on-blue: #ffffff;
+  --v2-bg: #ffffff;
+  --v2-surface: #f5f5f7; /* big panel, field fill */
+  --v2-warm: #fcf9f9; /* the one warm band */
+  --v2-footer-bg: #fbfbfb;
+  --v2-lit: #f8f8f8; /* grid cell under the pointer */
+  --v2-line: rgba(18, 18, 19, 0.1); /* dotted grid, dotted rules */
+  --v2-line-strong: rgba(18, 18, 19, 0.2); /* selection box, handles */
+  --v2-frame: #d2d2d2; /* mock browser borders */
+  --v2-wire: #ececee; /* wireframe blocks inside a frame */
+  --v2-dot: rgba(0, 0, 0, 0.2);
+  --v2-dot-lit: rgba(0, 0, 0, 0.44);
+  --v2-selection: rgba(0, 149, 255, 0.2); /* text-selection highlight */
+  --v2-selected-ink: #17324f; /* text under the highlight */
+  --v2-ghost: #f5f5f7; /* unrevealed words in a scroll fill */
+  --v2-ghost-stroke: #f2f2f3;
+  --v2-glass: rgba(255, 255, 255, 0.9);
+  --v2-glass-blur: 5px;
+  --v2-chip-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  --v2-card-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); /* the largest shadow allowed */
+  --v2-handle-fill: #ffffff;
+  --v2-pill-dark: #1d1d1f;
+  --v2-pill-dark-hover: var(--v2-blue);
+  --v2-pill-dark-hover-ink: #ffffff;
+  --v2-error: #c4292f;
+
+  /* Multiplayer cursor palette: arrows and name tags only. */
+  --v2-c-green: #1bc47d;
+  --v2-c-violet: #6465ed;
+  --v2-c-pink: #ee46d3;
+  --v2-c-teal: #00b5ce;
+  --v2-c-yellow: #ffc700;
+  --v2-c-orange: #ef5533;
+  --v2-c-sky: #18a0fb;
+
+  /* ----------------------------------------------------------------- type */
+  --v2-font-sans: var(--v2-font-inter), "Inter", Arial, Helvetica, sans-serif;
+  --v2-font-code: var(--v2-font-mono), "JetBrains Mono", "Courier New", monospace;
+
+  --v2-fs-hero: clamp(44px, 7.2vw, 120px); /* the hero headline */
+  --v2-fs-display: 96px; /* statements */
+  --v2-fs-h1: 96px;
+  --v2-fs-h2: 72px; /* section headings */
+  --v2-fs-sub: 36px; /* line under a statement */
+  --v2-fs-card: 36px; /* card titles, weight 500 */
+  --v2-fs-lead: 28px; /* lead paragraph, weight 500 */
+  --v2-fs-row: 24px; /* list rows, news titles */
+  --v2-fs-body: clamp(16px, 1.5625vw, 20px);
+  --v2-fs-intro: 20px; /* muted section intro */
+  --v2-fs-secondary: 18px;
+  --v2-fs-card-body: 16px;
+  --v2-fs-small: 14px;
+  --v2-fs-btn: 18px;
+  --v2-fs-btn-sm: 14px;
+  --v2-fs-chip: 13px; /* cursor tag, toggle label */
+  --v2-fs-bubble: 12px;
+  --v2-fs-mono: 10px; /* eyebrow labels, footer */
+  --v2-fs-mono-micro: 8px;
+
+  --v2-lh-tight: 0.95;
+  --v2-lh-heading: 1;
+  --v2-lh-snug: 1.1;
+  --v2-lh-lead: 1.25;
+  --v2-lh-body: 1.4;
+  --v2-lh-intro: 1.35;
+  --v2-ls-hero: -0.025em;
+  --v2-ls-display: -0.015em;
+  --v2-ls-heading: -0.01em;
+
+  /* -------------------------------------------------------------- spacing */
+  --v2-sp-5: 5px;
+  --v2-sp-10: 10px;
+  --v2-sp-15: 15px;
+  --v2-sp-20: 20px;
+  --v2-sp-25: 25px;
+  --v2-sp-30: 30px;
+  --v2-sp-35: 35px;
+  --v2-sp-40: 40px;
+  --v2-sp-50: 50px;
+  --v2-sp-54: 54px;
+  --v2-sp-75: 75px;
+  --v2-sp-80: 80px;
+  --v2-sp-100: 100px;
+  --v2-sp-120: 120px;
+  --v2-sp-150: 150px;
+  --v2-sp-160: 160px;
+  --v2-sp-200: 200px;
+  /* Default vertical padding of a section, top and bottom. */
+  --v2-section-y: 150px;
+
+  /* ----------------------------------------------------------- containers */
+  --v2-w-wide: 1400px; /* card grids, header */
+  --v2-w-narrow: 1160px; /* ten columns: big panel, feature rows */
+  --v2-w-prose: 688px; /* article measure, quotes */
+  --v2-w-text: 534px; /* lead paragraph measure */
+  --v2-gutter: 16px; /* side padding below 1432px */
+  --v2-nav-h: 88px;
+
+  /* ---------------------------------------------------------------- radii */
+  --v2-r-chip: 5px;
+  --v2-r-frame: 8px;
+  --v2-r-tile: 10px;
+  --v2-r-card: 10px;
+  --v2-r-field: 10px;
+  --v2-r-panel: 20px;
+  --v2-r-pill: 9999px;
+  --v2-r-bubble: 20px 20px 20px 1px;
+  --v2-r-tag: 0 5px 5px 5px;
+
+  /* --------------------------------------------------------------- motion */
+  --v2-ease-theme: cubic-bezier(0.4, 0, 0.2, 1); /* color and theme changes */
+  --v2-ease-fade: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* fade-ins */
+  --v2-ease-rise: cubic-bezier(0.22, 1, 0.36, 1); /* rises and growth */
+  --v2-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* pops with overshoot */
+  --v2-ease-press: cubic-bezier(0.23, 1, 0.32, 1); /* press feedback */
+  --v2-ease-button: ease-in-out; /* button color swaps */
+  --v2-d-theme: 0.8s; /* dark flip */
+  --v2-d-reveal: 0.6s; /* card rise */
+  --v2-d-button: 0.4s; /* button color */
+  --v2-d-hover: 0.3s; /* row and outline pill hovers */
+  --v2-d-press: 160ms;
+  --v2-d-highlight: 2s; /* selection highlight growth */
+  --v2-d-word: 0.35s; /* one word inking in a scroll fill */
+
+  /* -------------------------------------------------------- base styles */
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--v2-bg);
+  color: var(--v2-text);
+  font-family: var(--v2-font-sans);
+  font-optical-sizing: auto;
+  font-size: var(--v2-fs-body);
+  line-height: var(--v2-lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* No side scroll from decorations that bleed off an edge. `clip` keeps
+     position: sticky working, which `hidden` would break. */
+  overflow-x: clip;
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.root ::selection {
+  background: var(--v2-selection);
+}
+
+/* Below 1024px the scale drops hard, as on the reference site. */
+@media (max-width: 1023px) {
+  .root {
+    --v2-fs-hero: clamp(36px, 10.4vw, 72px);
+    --v2-fs-display: 38px;
+    --v2-fs-h1: 48px;
+    --v2-fs-h2: 40px;
+    --v2-fs-sub: 21px;
+    --v2-fs-card: 28px;
+    --v2-fs-lead: 22px;
+    --v2-fs-row: 20px;
+    --v2-fs-intro: 17px;
+    --v2-fs-secondary: 16px;
+    --v2-fs-card-body: 15px;
+    --v2-fs-btn: 16px;
+    --v2-fs-chip: 11px;
+    --v2-fs-mono-micro: 7px;
+    --v2-lh-heading: 1.1;
+    --v2-section-y: 80px;
+    --v2-nav-h: 72px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .root {
+    --v2-fs-display: 72px;
+  }
+}
+
+/* The dark page. DarkPage sets data-v2-theme="dark" on this element while
+   its section is on screen; every color token flips and the root fades over
+   0.8s. Components that set their own colors from these tokens add a color
+   transition with --v2-d-theme so they fade with it. */
+.root[data-v2-theme="dark"] {
+  --v2-ink: #ffffff;
+  --v2-text: #f5f5f7;
+  --v2-muted: rgba(245, 245, 247, 0.5);
+  --v2-meta: rgba(245, 245, 247, 0.45);
+  --v2-bg: #010101;
+  --v2-surface: #111111;
+  --v2-warm: #010101;
+  --v2-footer-bg: #010101;
+  --v2-lit: rgba(255, 255, 255, 0.05);
+  --v2-line: rgba(255, 255, 255, 0.08);
+  --v2-line-strong: rgba(255, 255, 255, 0.2);
+  --v2-frame: rgba(255, 255, 255, 0.16);
+  --v2-wire: rgba(255, 255, 255, 0.08);
+  --v2-dot: rgba(255, 255, 255, 0.2);
+  --v2-dot-lit: rgba(255, 255, 255, 0.44);
+  --v2-selected-ink: #ffffff;
+  --v2-ghost: #141414;
+  --v2-ghost-stroke: #1a1a1a;
+  --v2-glass: rgba(17, 17, 17, 0.86);
+  --v2-chip-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  --v2-handle-fill: #111111;
+  --v2-pill-dark: #1d1d1f;
+  --v2-pill-dark-hover: #ffffff;
+  --v2-pill-dark-hover-ink: #1d1d1f;
+  --v2-error: #ff8a80;
+}
+
+/* While the theme fades, glass drops its blur: a backdrop-filter repainting
+   under a full-page color change is the costliest thing on screen. */
+.root[data-v2-switching] {
+  --v2-glass-blur: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --v2-d-theme: 0.2s;
+  }
+}

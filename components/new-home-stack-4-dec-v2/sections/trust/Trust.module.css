@@ -1,0 +1,129 @@
+/* v2 trust: the original layout (heading centered over four cards, buttons
+   below) in the v2 style. */
+
+.head {
+  display: flex;
+  justify-content: center;
+}
+
+.heading {
+  max-width: 11em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v2-sp-15);
+  margin: var(--v2-sp-54) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+  padding: var(--v2-sp-30);
+  border: 1px solid transparent;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  transition:
+    border-color 0.2s ease,
+    background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--v2-line-strong);
+  }
+}
+
+/* The icon in a small white tile, in the original section's accent colors. */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--v2-sp-20);
+  border-radius: var(--v2-r-tile);
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.card[data-pillar="human-in-the-loop"] .icon {
+  color: #d27b52;
+}
+
+.card[data-pillar="white-label"] .icon {
+  color: #d16dd4;
+}
+
+.card[data-pillar="compliance"] .icon {
+  color: #5281d2;
+}
+
+.card[data-pillar="access-identity"] .icon {
+  color: #18aa6b;
+}
+
+.title {
+  margin: 0;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-row);
+  font-weight: 500;
+  line-height: var(--v2-lh-lead);
+  text-wrap: balance;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.text {
+  margin: 0;
+  color: var(--v2-text);
+  font-size: var(--v2-fs-card-body);
+  line-height: var(--v2-lh-body);
+  opacity: 0.75;
+  text-wrap: pretty;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--v2-sp-10);
+  margin-top: var(--v2-sp-50);
+}
+
+/* Two by two between the phone layout and the full desktop width. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v2-sp-10);
+    margin-top: var(--v2-sp-30);
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .icon {
+    margin-bottom: var(--v2-sp-10);
+  }
+
+  .ctas {
+    flex-direction: column;
+    margin-top: var(--v2-sp-30);
+  }
+}

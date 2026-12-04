@@ -1,0 +1,220 @@
+/* v2 questions: heading and contact beside an accordion of dotted rows. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--v2-sp-80);
+  align-items: start;
+}
+
+.intro {
+  position: sticky;
+  top: var(--v2-sp-120);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-40);
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--v2-sp-15);
+}
+
+.contactButton {
+  gap: var(--v2-sp-10);
+  padding-left: 7px;
+}
+
+.contactAvatar {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+/* ------------------------------------------------------------ the rows */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A 1px dotted rule above each row, and one more under the last. */
+.item {
+  background-image:
+    repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
+  background-repeat: no-repeat;
+  background-size:
+    100% 1px,
+    0 1px;
+  background-position:
+    top left,
+    bottom left;
+}
+
+.item:last-child {
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+
+.questionHeading {
+  margin: 0;
+  font: inherit;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v2-sp-30);
+  width: 100%;
+  padding: 36px 0;
+  border: 0;
+  background: none;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.question {
+  font-size: var(--v2-fs-row);
+  font-weight: 500;
+  line-height: var(--v2-lh-lead);
+  transition: color var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+/* A blue plus in a thin ring. Open, it turns a quarter-and-a-half into a cross. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  color: var(--v2-blue);
+  transition:
+    transform 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.item[data-open="true"] .icon {
+  transform: rotate(45deg);
+  box-shadow: inset 0 0 0 1px var(--v2-blue);
+}
+
+/* The answer opens on grid rows, 0fr to 1fr. Closing, it stays visible
+   until the rows have folded, then goes out of reach. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s linear 0.22s;
+}
+
+.item[data-open="true"] .panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s linear 0s;
+}
+
+.panelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.answer {
+  max-width: 640px;
+  margin: 0;
+  padding: 0 64px 36px 0;
+  color: var(--v2-text);
+  font-size: var(--v2-fs-secondary);
+  line-height: var(--v2-lh-body);
+  text-wrap: pretty;
+  opacity: 0;
+  transition:
+    opacity 0.12s ease-out,
+    color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.item[data-open="true"] .answer {
+  opacity: 1;
+  transition:
+    opacity 0.2s ease-out 0.04s,
+    color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover .question {
+    color: var(--v2-blue);
+  }
+
+  .trigger:hover .icon {
+    box-shadow: inset 0 0 0 1px var(--v2-blue);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .panel,
+  .item[data-open="true"] .panel,
+  .answer,
+  .item[data-open="true"] .answer {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ phone */
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v2-sp-40);
+  }
+
+  /* Heading, then the questions, then the contact line. */
+  .intro {
+    display: contents;
+  }
+
+  .contact {
+    order: 3;
+  }
+
+  .list {
+    order: 2;
+  }
+
+  .trigger {
+    gap: var(--v2-sp-20);
+    padding: 24px 0;
+  }
+
+  .icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .answer {
+    padding: 0 0 24px;
+  }
+}

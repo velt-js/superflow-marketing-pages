@@ -52,20 +52,20 @@ import type { SolutionKind, SolutionSummary } from "@/lib/solutions/types";
 import { useSolutionSummaries } from "@/components/solutions-2026/SolutionsChrome";
 
 /** A single top-navigation entry. Chevron is shown for menu-style links. */
-type NavItem = {
+export type NavItem = {
   label: string;
   href: string;
   hasMenu?: boolean;
 };
 
 /** Minimal props shared by the inline SVG icons reused from `HeroIcons`. */
-type MenuIconComponent = ComponentType<{ size?: number; className?: string }>;
+export type MenuIconComponent = ComponentType<{ size?: number; className?: string }>;
 
 /** Colour theme applied to a feature group's heading, icon tiles and hover. */
-type FeatureTone = "ai" | "review" | "ops";
+export type FeatureTone = "ai" | "review" | "ops";
 
 /** A single feature link inside the Product mega-menu. */
-type FeatureLink = {
+export type FeatureLink = {
   label: string;
   href: string;
   description: string;
@@ -73,7 +73,7 @@ type FeatureLink = {
 };
 
 /** A titled group of feature links rendered as one mega-menu column. */
-type FeatureGroup = {
+export type FeatureGroup = {
   heading: string;
   tone: FeatureTone;
   links: readonly FeatureLink[];
@@ -81,7 +81,7 @@ type FeatureGroup = {
 
 /** A row in a nav list or grouped dropdown: label + href with a leading
     stroke icon or brand logo, and an optional "$" badge chip. */
-type NavMenuLink = {
+export type NavMenuLink = {
   label: string;
   href: string;
   /** Stroke icon rendered before the label (HeroIcons / brand marks). */
@@ -92,31 +92,31 @@ type NavMenuLink = {
   badge?: boolean;
 };
 
-const BRAND_NAME = "Superflow";
+export const BRAND_NAME = "Superflow";
 /** Transparent Superflow logo mark (shared brand asset). */
-const BRAND_MARK_SRC = "/images/home-2026/nav/superflow-mark.png";
-const CTA_LABEL = "Get Started";
+export const BRAND_MARK_SRC = "/images/home-2026/nav/superflow-mark.png";
+export const CTA_LABEL = "Get Started";
 /** Destination for the "Get Started" CTA (shared by desktop bar + mobile menu). */
-const CTA_HREF = "https://app.usesuperflow.com/signup";
+export const CTA_HREF = "https://app.usesuperflow.com/signup";
 
 /** Accessible labels for the mobile menu toggle in its two states. */
-const MENU_OPEN_LABEL = "Open menu";
-const MENU_CLOSE_LABEL = "Close menu";
+export const MENU_OPEN_LABEL = "Open menu";
+export const MENU_CLOSE_LABEL = "Close menu";
 
 /** Label of the nav item that owns the feature mega-menu. */
-const PRODUCT_LABEL = "Product";
+export const PRODUCT_LABEL = "Product";
 /** Label of the nav item that owns the Solutions mega-menu (By agency / By job). */
-const SOLUTIONS_LABEL = "Solutions";
+export const SOLUTIONS_LABEL = "Solutions";
 /** Footer row label in the Solutions mega-menu linking to the /solutions index. */
-const SOLUTIONS_ALL_LABEL = "All solutions";
+export const SOLUTIONS_ALL_LABEL = "All solutions";
 /** Label of the nav item that owns the review-formats list menu (Website /
     Video / Lottie / PDF / Image review) — matches the footer's "Supported
     Formats" column. */
-const ASSETS_LABEL = "Formats";
+export const ASSETS_LABEL = "Formats";
 /** Label of the nav item that owns the Integrations grouped menu. */
-const INTEGRATIONS_LABEL = "Integrations";
+export const INTEGRATIONS_LABEL = "Integrations";
 /** Label of the nav item that owns the Resources list menu. */
-const RESOURCES_LABEL = "Resources";
+export const RESOURCES_LABEL = "Resources";
 /** Shared route prefix for every feature detail page (served at the root slug). */
 const FEATURE_ROUTE_PREFIX = "/";
 
@@ -127,7 +127,7 @@ const SCROLL_THRESHOLD_PX = 48;
     from the trigger into the panel does not dismiss it. */
 const DROPDOWN_CLOSE_DELAY_MS = 200;
 
-const NAV_ITEMS: readonly NavItem[] = [
+export const NAV_ITEMS: readonly NavItem[] = [
   { label: PRODUCT_LABEL, href: "#product", hasMenu: true },
   { label: SOLUTIONS_LABEL, href: SOLUTIONS_BASE_PATH, hasMenu: true },
   { label: ASSETS_LABEL, href: "#assets", hasMenu: true },
@@ -143,7 +143,7 @@ const NAV_ITEMS: readonly NavItem[] = [
  * benefit-oriented one-liner. Shared by the desktop dropdown and the mobile
  * accordion so both stay in sync.
  */
-const FEATURE_GROUPS: readonly FeatureGroup[] = [
+export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     heading: "AI layer",
     tone: "ai",
@@ -255,7 +255,7 @@ const FEATURE_GROUPS: readonly FeatureGroup[] = [
 ];
 
 /** A titled column of solution pages inside the Solutions mega-menu. */
-type SolutionGroup = {
+export type SolutionGroup = {
   heading: string;
   kind: SolutionKind;
   tone: FeatureTone;
@@ -278,7 +278,7 @@ const SOLUTION_GROUP_SHAPES: readonly Omit<SolutionGroup, "links">[] = [
  * @param summaries - The resolved summaries, in display order.
  * @returns The columns; a kind with no pages is left out.
  */
-function buildSolutionGroups(
+export function buildSolutionGroups(
   summaries: readonly SolutionSummary[],
 ): SolutionGroup[] {
   try {
@@ -319,7 +319,7 @@ const SOLUTION_DEFAULT_ICON: MenuIconComponent = GlobeIcon;
  * @param slug The page slug.
  * @returns Its icon component, or the default when the slug is unknown.
  */
-function solutionIcon(slug: string): MenuIconComponent {
+export function solutionIcon(slug: string): MenuIconComponent {
   try {
     return SOLUTION_ICONS[slug] ?? SOLUTION_DEFAULT_ICON;
   } catch {
@@ -332,7 +332,7 @@ function solutionIcon(slug: string): MenuIconComponent {
  * links to its dedicated `/<asset>-review` marketing page. Shared by the desktop
  * list dropdown and the mobile accordion so both stay in sync.
  */
-const ASSET_LINKS: readonly NavMenuLink[] = [
+export const ASSET_LINKS: readonly NavMenuLink[] = [
   { label: "Website Review", href: "/", Icon: GlobeIcon },
   { label: "Video Review", href: "/video-review", Icon: VideoIcon },
   { label: "Lottie Review", href: "/lottie-files-review", Icon: PlayerPlayIcon },
@@ -341,13 +341,13 @@ const ASSET_LINKS: readonly NavMenuLink[] = [
 ];
 
 /** A titled category of links inside a grouped dropdown panel. */
-type NavMenuGroup = {
+export type NavMenuGroup = {
   heading: string;
   links: readonly NavMenuLink[];
 };
 
 /** Integrations hub index; connectors without a detail page link here. */
-const INTEGRATIONS_INDEX_HREF = "/integrations";
+export const INTEGRATIONS_INDEX_HREF = "/integrations";
 /** Base path for the connector brand logo assets. */
 const INTEGRATION_LOGO_BASE = "/images/home-2026/integrations";
 
@@ -359,7 +359,7 @@ const INTEGRATION_LOGO_BASE = "/images/home-2026/integrations";
  * public detail page fall back to the hub index, matching the catalog
  * chips. Shared by the desktop dropdown and the mobile accordion.
  */
-const INTEGRATION_GROUPS: readonly NavMenuGroup[] = [
+export const INTEGRATION_GROUPS: readonly NavMenuGroup[] = [
   {
     heading: "Installation",
     links: [
@@ -445,7 +445,7 @@ const INTEGRATION_GROUPS: readonly NavMenuGroup[] = [
 ];
 
 /** Footer row label in the Integrations dropdown linking to the hub. */
-const INTEGRATIONS_ALL_LABEL = "All Integrations";
+export const INTEGRATIONS_ALL_LABEL = "All Integrations";
 
 /**
  * Resource links surfaced in the Resources dropdown, grouped by visitor
@@ -455,7 +455,7 @@ const INTEGRATIONS_ALL_LABEL = "All Integrations";
  * off docs.usesuperflow.com, so it opens in place. Shared by the desktop
  * grouped dropdown and the mobile accordion.
  */
-const RESOURCE_GROUPS: readonly NavMenuGroup[] = [
+export const RESOURCE_GROUPS: readonly NavMenuGroup[] = [
   {
     heading: "Learn",
     links: [
@@ -526,7 +526,7 @@ const RESOURCE_GROUPS: readonly NavMenuGroup[] = [
  * @param href The link's destination.
  * @returns `target`/`rel` props to spread onto the anchor.
  */
-function externalLinkProps(href: string): { target?: string; rel?: string } {
+export function externalLinkProps(href: string): { target?: string; rel?: string } {
   try {
     return /^https?:\/\//i.test(href)
       ? { target: "_blank", rel: "noopener noreferrer" }

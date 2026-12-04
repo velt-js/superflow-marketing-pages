@@ -1,0 +1,42 @@
+/* AppTile: a glass square holding one icon. */
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--v2-r-tile);
+  background-color: var(--v2-glass);
+  -webkit-backdrop-filter: blur(var(--v2-glass-blur));
+  backdrop-filter: blur(var(--v2-glass-blur));
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.md {
+  width: 60px;
+  height: 60px;
+}
+
+.sm {
+  width: 44px;
+  height: 44px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md .icon,
+.md .icon > svg {
+  width: 30px;
+  height: 30px;
+}
+
+.sm .icon,
+.sm .icon > svg {
+  width: 22px;
+  height: 22px;
+}
