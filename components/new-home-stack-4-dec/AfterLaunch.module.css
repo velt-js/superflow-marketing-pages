@@ -1,0 +1,162 @@
+/* Section 5 (after launch) of /new-home-stack-4-dec, on top of
+   home-new-2026/Sections.module.css. Same tokens: one border color, 8px
+   spacing scale. The timeline's base style is its END state; it starts empty
+   only once JS has marked it as not yet in view, and reduced motion skips
+   the fill. */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+}
+
+.eyebrow {
+  display: block;
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------ timeline */
+
+.timeline {
+  --step-s: 0.7s;
+  --blue: #1a78e0;
+  --node: 28px;
+
+  position: relative;
+  margin-top: 40px;
+}
+
+/* The line runs from the first node's center to the last one's. */
+.track {
+  position: absolute;
+  top: calc(var(--node) / 2 - 1px);
+  left: calc(100% / var(--steps) / 2);
+  right: calc(100% / var(--steps) / 2);
+  height: 2px;
+  border-radius: 2px;
+  background: #e2e3e8;
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--blue);
+  transform-origin: left;
+  transition: transform calc((var(--steps) - 1) * var(--step-s)) linear;
+}
+
+.timeline:not(.timelineIn) .fill {
+  transform: scaleX(0);
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  transition: color 0.3s ease calc(var(--i) * var(--step-s));
+}
+
+.node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--node);
+  height: var(--node);
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: var(--blue);
+  color: #ffffff;
+  transition:
+    background 0.3s ease calc(var(--i) * var(--step-s)),
+    border-color 0.3s ease calc(var(--i) * var(--step-s));
+}
+
+.node svg {
+  transition: opacity 0.3s ease calc(var(--i) * var(--step-s));
+}
+
+.timeline:not(.timelineIn) .step {
+  color: var(--muted);
+}
+
+.timeline:not(.timelineIn) .node {
+  border-color: #dcdde3;
+  background: #ffffff;
+}
+
+.timeline:not(.timelineIn) .node svg {
+  opacity: 0;
+}
+
+/* ----------------------------------------------------------------- cta */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 40px;
+  padding: 12px 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.cta:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #1a78e0;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------- responsive */
+
+@media (max-width: 1080px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 620px) {
+  .timeline {
+    --node: 24px;
+  }
+
+  .step {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline * {
+    transition: none !important;
+  }
+}

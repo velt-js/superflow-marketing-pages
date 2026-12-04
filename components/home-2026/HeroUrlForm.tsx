@@ -48,15 +48,28 @@ function isValidWebsiteUrl(candidateUrl: string): boolean {
   }
 }
 
+/** Optional overrides for placing the form outside the hero. */
+export interface HeroUrlFormProps {
+  /** Replaces "Start" on the submit button. */
+  submitLabel?: string;
+  /**
+   * "dark" (default) is the hero's look on its gradient; "light" restyles the
+   * field for a white or tinted band further down a page.
+   */
+  tone?: "dark" | "light";
+}
+
 /**
  * Hero URL-capture form (input + "Start" button) for the homepage hero panel.
+ * Mid-page asks reuse it (with `submitLabel` and `tone="light"`) so every URL
+ * field on a page hands off to the same place.
  *
  * A client component so submitting can validate the entered URL (showing an
  * inline warning when it is missing or malformed) and redirect the browser to
  * the Superflow app's onboarding start page with the URL attached as the
  * `url` query param (e.g. `http://app.usesuperflow.com/start?url=...`).
  */
-export default function HeroUrlForm() {
+export default function HeroUrlForm({ submitLabel = START_LABEL, tone = "dark" }: HeroUrlFormProps = {}) {
   const [websiteUrl, setWebsiteUrl] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -106,7 +119,11 @@ export default function HeroUrlForm() {
   return (
     // noValidate: validation (and its inline warning) is handled in
     // handleSubmit instead of the browser's native bubble.
-    <form className={styles.urlForm} onSubmit={handleSubmit} noValidate>
+    <form
+      className={tone === "light" ? `${styles.urlForm} ${styles.urlFormLight}` : styles.urlForm}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className={styles.urlRow}>
         <div
           className={`${styles.urlField} ${
@@ -134,7 +151,7 @@ export default function HeroUrlForm() {
             isUrlReady ? styles.startButtonReady : ""
           }`}
         >
-          {START_LABEL}
+          {submitLabel}
         </button>
       </div>
 
