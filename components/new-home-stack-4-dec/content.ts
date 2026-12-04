@@ -35,8 +35,7 @@ const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ??
 /* ------------------------------------------------------------- 1. Hero */
 
 export const HERO_HEADLINE_LINES: readonly string[] = ["Your first round of QA,", "done before you start."];
-export const HERO_SUBHEAD =
-  "AI agents check every page of your client sites, before handoff and after launch. Your team keeps the final say. Add a site by its URL. Nothing to install.";
+export const HERO_SUBHEAD = "AI agents check every page of your client sites. Your team keeps the final say.";
 export const HERO_CTA = "Scan a site free";
 export const HERO_SMALL_PRINT = "Free up to 100 pages. No credit card.";
 /** The agents a first scan runs. All of them, not two. */
@@ -46,8 +45,7 @@ export const HERO_PROOF_LINE = "Agents trained on 15,000+ website reviews.";
 /* ------------------------------------------------- 2. Busywork, judgment */
 
 export const BUSYWORK_HEADING = "Agents do the busywork. Your team keeps the judgment.";
-export const BUSYWORK_SUB =
-  "Clicking every link on 40 pages. Checking alt text. Comparing the build to Figma. Agents do that first, on every page, so your review goes on what needs a person: does it read right, does it look right, is it what the client asked for.";
+export const BUSYWORK_SUB = "Agents check every link and image. Your team checks what needs a person.";
 
 /** Who left a pin on the sample page: an agent or a person on the team. */
 export type PinBy = "agent" | "team";
@@ -72,19 +70,18 @@ export const SAMPLE_AGENCY = "Northwind Studio";
 
 export const BEFORE_EYEBROW = "Before handoff";
 export const BEFORE_HEADING = "Agents review first. Your team decides.";
-export const BEFORE_SUB =
-  "Seven agents check links, images, mobile layout, accessibility, AI search, spelling and consistency. Add your own checks in plain words. Accept or reject each finding, then pin your own comments to the page.";
+export const BEFORE_SUB = "Seven agents check every page. Add your own checks. Accept or reject what they find.";
 export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number.";
 
 /** One card under a section's centered header, as laid out in the Figma frame. */
 export type StackCardCopy = { title: string; text: string };
 
 /** Header line for the section, shorter than BEFORE_SUB (which the .md keeps). */
-export const BEFORE_HEADER_SUB = "Agents check every page first. Your team reviews what they found.";
+export const BEFORE_HEADER_SUB = "Seven agents check every page before your team looks.";
 export const BEFORE_CARDS = {
-  agents: { title: "Seven agents run first", text: "Links, images, mobile layout, accessibility, AI search, spelling and consistency." },
-  custom: { title: "Add your own checks", text: "Write a rule in plain words. Every page gets checked for it." },
-  decide: { title: "Accept or reject each finding", text: "Then pin your own comments to the page. You choose what your client sees." },
+  agents: { title: "Seven agents run first", text: "Links, images, mobile, accessibility, spelling and more." },
+  custom: { title: "Add your own checks", text: "Write a rule in plain words." },
+  decide: { title: "Accept or reject each finding", text: "Then add your own comments." },
 } as const satisfies Record<string, StackCardCopy>;
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
@@ -100,17 +97,16 @@ export const BEFORE_TEAM_COMMENT = { who: "Sam", text: "Swap the hero photo for 
 
 export const HANDOFF_EYEBROW = "At handoff";
 export const HANDOFF_HEADING = "Your client signs off from one link.";
-export const HANDOFF_SUB =
-  "Send a link. Your client comments from a phone or a laptop, with no account to make. Each approval is saved with a name and a time.";
+export const HANDOFF_SUB = "Send a link. Your client comments and approves. No account needed.";
 export const HANDOFF_POINTS: readonly string[] = [
   "No account to make",
   "Comments from a phone or a laptop",
   "Each approval saved with a name and a time",
 ];
-export const HANDOFF_HEADER_SUB = "Send a link. Your client comments and approves, with no account to make.";
+export const HANDOFF_HEADER_SUB = "Send a link. No account needed.";
 export const HANDOFF_CARDS = {
-  comment: { title: "Comments from a phone or a laptop", text: "Your client clicks the spot and types. No account, no app." },
-  record: { title: "Every approval, on record", text: "Saved with a name and a time, so no one asks who signed off." },
+  comment: { title: "Comments from any device", text: "Your client clicks the spot and types." },
+  record: { title: "Every approval on record", text: "Saved with a name and a time." },
 } as const satisfies Record<string, StackCardCopy>;
 export const HANDOFF_CLIENT_COMMENT = "Can the button say Book now?";
 export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
@@ -119,13 +115,12 @@ export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 
 export const AFTER_EYEBROW = "After launch";
 export const AFTER_HEADING = "Launch day isn't the last check.";
-export const AFTER_SUB =
-  "Superflow checks every page daily or weekly, and again after each deploy. What it finds goes to Slack or email. Each month your client gets a report with your logo on it.";
-export const AFTER_HEADER_SUB = "Once the site is live, Superflow keeps checking every page.";
+export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Your client gets a monthly report.";
+export const AFTER_HEADER_SUB = "Superflow keeps checking every page.";
 export const AFTER_CARDS = {
-  schedule: { title: "Daily or weekly checks", text: "Every page, on the schedule you pick. Uptime every 5 minutes." },
-  deploy: { title: "Checked again after each deploy", text: "When a page changes, the checks run again. What they find goes to Slack or email." },
-  report: { title: "A monthly report for your client", text: "One score, what changed and what got fixed, with your logo on it." },
+  schedule: { title: "Daily or weekly checks", text: "Plus uptime every 5 minutes." },
+  deploy: { title: "Checked again after each deploy", text: "Issues go to Slack or email." },
+  report: { title: "A monthly report for your client", text: "With your logo on it." },
 } as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
 export const AFTER_CTA = "See a sample report";
@@ -133,14 +128,13 @@ export const AFTER_CTA = "See a sample report";
 /* ----------------------------------------------------- 6. Your AI agent */
 
 export const AI_EYEBROW = "Your AI agent";
-export const AI_HEADING = "Hand the fix to your AI agent. Approve it before it ships.";
-export const AI_SUB =
-  "Claude or Cursor reads each finding over MCP, with the page, the screenshot and the steps. The agent drafts the fix in your code, you approve it, and Superflow checks the page again.";
-export const AI_HEADER_SUB = "Claude or Cursor reads each finding over MCP. You approve the fix before it ships.";
+export const AI_HEADING = "Hand the fix to your AI agent.";
+export const AI_SUB = "Claude or Cursor reads each finding over MCP and drafts the fix. You approve it before it ships.";
+export const AI_HEADER_SUB = "It drafts the fix. You approve it before it ships.";
 export const AI_CHAT = {
   tool: "Claude",
   ask: `Fix the open Superflow issues on ${SAMPLE_SITE}`,
-  answer: "One open issue: Book a visit links to /book-consult, which answers 404. I changed the link to /book in Header.tsx.",
+  answer: "Book a visit goes to a 404. I pointed it to /book in Header.tsx.",
   approve: "Approve change",
   reject: "Reject",
   recheck: "Superflow checked /services again: fixed",
@@ -149,7 +143,7 @@ export const AI_CHAT = {
 /* ------------------------------------------------ 7. Ask, with the price */
 
 export const ASK_HEADING = `Free on every site. ${PAID_SITE_TIER.price} a site for full monitoring.`;
-export const ASK_SUB = `Scan your first client site now. Team seats from ${SEAT_FROM}; clients and guests review free.`;
+export const ASK_SUB = `Team seats from ${SEAT_FROM}. Clients review free.`;
 export const ASK_CTA = HERO_CTA;
 export const ASK_SMALL_PRINT = HERO_SMALL_PRINT;
 /** Kept for the Markdown copy, which states both tiers in words. */
@@ -158,7 +152,7 @@ export const ASK_TIERS = [FREE_SITE_TIER, PAID_SITE_TIER] as const;
 /* ------------------------------------------ 9. Questions and last ask */
 
 export const LAST_ASK_HEADING = "Catch issues before your client does.";
-export const LAST_ASK_SUB = "Free up to 100 pages. No credit card. Nothing to install.";
+export const LAST_ASK_SUB = "Free up to 100 pages. No credit card.";
 
 export type StackFaq = { question: string; answer: string };
 

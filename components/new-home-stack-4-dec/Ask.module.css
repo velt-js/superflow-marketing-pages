@@ -14,8 +14,7 @@ section.section {
   max-width: 920px;
   margin-inline: auto;
   padding: 64px 40px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: var(--card-radius);
   background: #f7f8fa;
   text-align: center;
 }

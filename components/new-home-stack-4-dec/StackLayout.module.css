@@ -27,10 +27,9 @@
   gap: 24px;
   min-width: 0;
   padding: 28px;
-  border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  background: #f7f8fa;
+  overflow: hidden;
 }
 
 .wide {
@@ -52,8 +51,8 @@
   margin-top: 20px;
 }
 
-/* Where each card's picture sits: a tinted stage so the picture reads as a
-   picture on both white and tinted sections. */
+/* Where each card's picture sits. The card's own grey is the stage: no
+   second box inside it, so a picture is one layer deep. */
 .visual {
   position: relative;
   flex: 1;
@@ -62,9 +61,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  border-radius: 14px;
-  background: #f7f8fa;
+}
+
+/* A picture that runs off the bottom of the card: no padding under it, its
+   stage meets the card's bottom edge, and whatever is taller is cut. */
+.bleed {
+  padding-bottom: 0;
+}
+
+.split.bleed .words {
+  padding-bottom: 28px;
+}
+
+.bleed .visual {
+  align-self: end;
+  align-items: flex-start;
+  max-height: var(--bleed-height, 300px);
   overflow: hidden;
 }
 
@@ -78,6 +90,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
+
+  .split.bleed .words {
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 560px) {
@@ -86,7 +102,6 @@
   }
 
   .visual {
-    padding: 10px;
     min-height: 180px;
   }
 }

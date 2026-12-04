@@ -300,7 +300,7 @@ function FindingsPicture() {
 /** 03 / Before handoff: agents review first, the team decides. */
 export default function BeforeHandoffSection() {
   return (
-    <section className={`${styles.section} ${styles.tinted}`} id="before-handoff" aria-labelledby="before-handoff-heading">
+    <section className={styles.section} id="before-handoff" aria-labelledby="before-handoff-heading">
       <div className={styles.inner}>
         <StackHeader id="before-handoff-heading" eyebrow={BEFORE_EYEBROW} heading={BEFORE_HEADING} sub={BEFORE_HEADER_SUB} />
         <StackGrid>

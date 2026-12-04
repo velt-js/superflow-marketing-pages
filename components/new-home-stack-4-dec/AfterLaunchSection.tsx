@@ -27,7 +27,7 @@ const HEADING_ID = "after-launch-heading";
 
 export default function AfterLaunchSection() {
   return (
-    <section className={`${styles.section} ${styles.tinted}`} id="after-launch" aria-labelledby={HEADING_ID}>
+    <section className={styles.section} id="after-launch" aria-labelledby={HEADING_ID}>
       <div className={styles.inner}>
         <StackHeader id={HEADING_ID} eyebrow={AFTER_EYEBROW} heading={AFTER_HEADING} sub={AFTER_HEADER_SUB} />
         <StackGrid>
@@ -40,6 +40,7 @@ export default function AfterLaunchSection() {
           <StackCard
             wide
             split
+            bleed
             title={AFTER_CARDS.report.title}
             text={AFTER_CARDS.report.text}
             action={

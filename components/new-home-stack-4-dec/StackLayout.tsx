@@ -45,6 +45,8 @@ export function StackGrid({ children }: { children: ReactNode }) {
  * @param wide - Span the whole row.
  * @param split - With `wide`, words on the left and the picture on the right.
  * @param action - Optional link or button under the words.
+ * @param bleed - The picture runs off the card's bottom edge and is cut
+ *   there, so a tall picture (the client report) keeps the card short.
  */
 export function StackCard({
   title,
@@ -52,6 +54,7 @@ export function StackCard({
   wide = false,
   split = false,
   action,
+  bleed = false,
   children,
 }: {
   title?: string;
@@ -59,9 +62,12 @@ export function StackCard({
   wide?: boolean;
   split?: boolean;
   action?: ReactNode;
+  bleed?: boolean;
   children?: ReactNode;
 }) {
-  const className = [s.card, wide ? s.wide : "", wide && split ? s.split : ""].filter(Boolean).join(" ");
+  const className = [s.card, wide ? s.wide : "", wide && split ? s.split : "", bleed ? s.bleed : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div className={className}>
       {title || text || action ? (

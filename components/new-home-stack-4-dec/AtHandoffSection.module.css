@@ -32,7 +32,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: -24px;
+  margin-bottom: -28px;
 }
 
 /* A plain phone: a light bezel and a notch, cut off at the bottom. */
@@ -356,7 +356,7 @@
 
 @media (max-width: 560px) {
   .phonePicture {
-    margin-bottom: -10px;
+    margin-bottom: -16px;
   }
 
   .approval {
