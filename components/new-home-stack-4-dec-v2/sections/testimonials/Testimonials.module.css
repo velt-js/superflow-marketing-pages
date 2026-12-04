@@ -1,0 +1,348 @@
+/* v2 testimonials: the figures sheet, then the quote stage over the dots. */
+
+.section {
+  overflow: clip;
+}
+
+/* ------------------------------------------------------- heading + figures */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--v2-sp-80);
+  align-items: end;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-40);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v2-sp-10);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--v2-sp-40);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dotted rule above each figure, as on the reference site's row list. */
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+  padding-block: var(--v2-sp-25) var(--v2-sp-30);
+  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: top left;
+}
+
+.metricValue {
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-sub);
+  font-weight: 700;
+  line-height: var(--v2-lh-snug);
+  letter-spacing: var(--v2-ls-heading);
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* ------------------------------------------------------------ quote stage */
+
+.stage {
+  position: relative;
+  margin-top: var(--v2-sp-80);
+  padding-block: var(--v2-sp-80) var(--v2-sp-40);
+}
+
+.pager {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v2-sp-50);
+}
+
+/* Every quote sits in the same cell, so the box is as tall as the longest. */
+.panels {
+  display: grid;
+  width: 100%;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v2-sp-40);
+  margin: 0;
+  text-align: center;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s var(--v2-ease-fade) 0.12s,
+    transform 0.45s var(--v2-ease-rise) 0.12s;
+}
+
+/* The old quote fades out in 120ms before the new one starts, so the two
+   never overlap into a pile of letters. */
+.panel[data-active="false"] {
+  opacity: 0;
+  transform: translateY(12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease-out,
+    transform 0s linear 0.12s,
+    visibility 0s linear 0.12s;
+}
+
+.quote {
+  margin: 0;
+}
+
+.quoteText {
+  max-width: 950px;
+  margin: 0 auto;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-display);
+  font-weight: 700;
+  line-height: var(--v2-lh-heading);
+  letter-spacing: var(--v2-ls-display);
+  text-wrap: balance;
+  quotes: "\201C" "\201D";
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* A hyphenated word ("non-tech") stays on one line. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.quoteText::before {
+  content: open-quote;
+}
+
+.quoteText::after {
+  content: close-quote;
+}
+
+.quoteBody {
+  max-width: 640px;
+  margin: calc(-1 * var(--v2-sp-15)) auto 0;
+  color: var(--v2-muted);
+  font-size: var(--v2-fs-intro);
+  line-height: var(--v2-lh-intro);
+  text-wrap: balance;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.quoteStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--v2-sp-10) var(--v2-sp-40);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quoteStat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v2-sp-10);
+}
+
+.quoteStatValue {
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-secondary);
+  font-weight: 600;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* -------------------------------------------------------- the person */
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-sp-15);
+  text-align: left;
+}
+
+/* The reference site's avatar card: white, 5px padding, tail corner. */
+.avatarCard {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 90px;
+  height: 90px;
+  padding: 5px;
+  border-radius: 12px 12px 12px 1px;
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.avatarPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--v2-surface);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The featured photo is a wide room shot: zoom in on the person. */
+.photoZoom {
+  transform: scale(2.4);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-5);
+}
+
+/* ------------------------------------------------------------- pill tabs */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--v2-sp-10);
+}
+
+.tab {
+  min-height: 34px;
+  padding: 7px 18px;
+  border: 0;
+  border-radius: var(--v2-r-pill);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-btn-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--v2-d-hover) var(--v2-ease-theme),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme),
+    color var(--v2-d-hover) var(--v2-ease-theme),
+    transform var(--v2-d-press) var(--v2-ease-press);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.tab:active {
+  transform: scale(0.97);
+}
+
+.tab[aria-selected="true"] {
+  background-color: var(--v2-blue);
+  box-shadow: inset 0 0 0 1px var(--v2-blue);
+  color: #ffffff;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab[aria-selected="false"]:hover {
+    box-shadow: inset 0 0 0 2px var(--v2-blue);
+    color: var(--v2-blue);
+  }
+}
+
+/* ------------------------------------------------------------------ phone */
+
+@media (max-width: 1023px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v2-sp-40);
+  }
+
+  /* Heading, then the figures, then the buttons. */
+  .intro {
+    display: contents;
+  }
+
+  .ctas {
+    order: 3;
+    flex-direction: column;
+  }
+
+  .metrics {
+    order: 2;
+    column-gap: var(--v2-sp-20);
+  }
+
+  .metric {
+    padding-block: var(--v2-sp-20);
+  }
+
+  .stage {
+    margin-top: var(--v2-sp-50);
+    padding-block: var(--v2-sp-50);
+  }
+
+  .pager {
+    gap: var(--v2-sp-35);
+  }
+
+  .panel {
+    gap: var(--v2-sp-25);
+  }
+
+  .quoteBody {
+    margin-top: 0;
+  }
+
+  .quoteStats {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--v2-sp-5);
+  }
+
+  /* Four pills fit one row at 390px only when cramped: two by two instead. */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 320px;
+    gap: 8px;
+  }
+
+  .avatarCard {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel[data-active="false"] {
+    transform: none;
+    transition: none;
+  }
+}
