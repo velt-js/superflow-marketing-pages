@@ -33,11 +33,11 @@ export const TESTIMONIALS_CTAS = {
 
 export type QuoteStat = { value: string; label: string };
 
-/** One page of the quote pager. */
+/** One testimonial card. */
 export type StackQuote = {
   id: string;
   company: string;
-  /** The big quote, in display type. */
+  /** The quote, the largest type on its card. */
   quote: string;
   /** Supporting line under the quote (the featured story only). */
   body?: string;

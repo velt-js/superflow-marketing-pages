@@ -1,16 +1,18 @@
-/* v2 testimonials: the figures sheet, then the quote stage over the dots. */
+/* v2 testimonials: the figures panel, then a grid of testimonial cards.
+   Every color is a --v2 token, so all of it follows the dark flip. */
 
-.section {
-  overflow: clip;
-}
+/* ------------------------------------------------- the panel at the top */
 
-/* ------------------------------------------------------- heading + figures */
-
-.top {
+.panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--v2-sp-80);
-  align-items: end;
+  /* The figures column a little wider, so "3 fewer rounds" fits one line. */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 60px;
+  align-items: center;
+  padding: 64px;
+  border-radius: var(--v2-r-panel);
+  background-color: var(--v2-surface);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
 .intro {
@@ -25,25 +27,25 @@
   gap: var(--v2-sp-10);
 }
 
+/* The four figures as small white cards, two by two. */
 .metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--v2-sp-40);
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* A dotted rule above each figure, as on the reference site's row list. */
 .metric {
   display: flex;
   flex-direction: column;
   gap: var(--v2-sp-10);
-  padding-block: var(--v2-sp-25) var(--v2-sp-30);
-  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-  background-position: top left;
+  padding: var(--v2-sp-25) var(--v2-sp-25) var(--v2-sp-30);
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
 .metricValue {
@@ -55,56 +57,68 @@
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-/* ------------------------------------------------------------ quote stage */
+/* ----------------------------------------------------------- the cards */
 
-.stage {
-  position: relative;
-  margin-top: var(--v2-sp-80);
-  padding-block: var(--v2-sp-80) var(--v2-sp-40);
-}
-
-.pager {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--v2-sp-50);
-}
-
-/* Every quote sits in the same cell, so the box is as tall as the longest. */
-.panels {
+/* Wonderist runs full width on top; the three short quotes share a row. */
+.cards {
   display: grid;
-  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-20);
+  margin: var(--v2-sp-20) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.panel {
-  grid-area: 1 / 1;
-  align-self: center;
+.cardItem {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--v2-sp-40);
-  margin: 0;
-  text-align: center;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.3s var(--v2-ease-fade) 0.12s,
-    transform 0.45s var(--v2-ease-rise) 0.12s;
+  min-width: 0;
 }
 
-/* The old quote fades out in 120ms before the new one starts, so the two
-   never overlap into a pile of letters. */
-.panel[data-active="false"] {
-  opacity: 0;
-  transform: translateY(12px);
-  visibility: hidden;
-  pointer-events: none;
+.featuredItem {
+  grid-column: 1 / -1;
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--v2-sp-30);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 45px 40px 40px;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  box-shadow: inset 0 0 0 1px transparent;
   transition:
-    opacity 0.12s ease-out,
-    transform 0s linear 0.12s,
-    visibility 0s linear 0.12s;
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+/* Featured: the quote and the person on the left, the supporting line and
+   stats on the right. */
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "quote support"
+    "person support";
+  column-gap: var(--v2-sp-80);
+  row-gap: var(--v2-sp-30);
+  padding: 45px 54px;
+}
+
+.featured .quote {
+  grid-area: quote;
+}
+
+.featured .support {
+  grid-area: support;
+  align-self: center;
+}
+
+.featured .person {
+  grid-area: person;
 }
 
 .quote {
@@ -112,19 +126,23 @@
 }
 
 .quoteText {
-  max-width: 950px;
-  margin: 0 auto;
+  margin: 0;
   color: var(--v2-ink);
-  font-size: var(--v2-fs-display);
-  font-weight: 700;
-  line-height: var(--v2-lh-heading);
-  letter-spacing: var(--v2-ls-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: var(--v2-ls-heading);
   text-wrap: balance;
   quotes: "\201C" "\201D";
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-/* A hyphenated word ("non-tech") stays on one line. */
+.featured .quoteText {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
 .nowrap {
   white-space: nowrap;
 }
@@ -137,21 +155,26 @@
   content: close-quote;
 }
 
+.support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-25);
+}
+
 .quoteBody {
-  max-width: 640px;
-  margin: calc(-1 * var(--v2-sp-15)) auto 0;
-  color: var(--v2-muted);
-  font-size: var(--v2-fs-intro);
+  margin: 0;
+  color: var(--v2-text);
+  font-size: var(--v2-fs-secondary);
   line-height: var(--v2-lh-intro);
-  text-wrap: balance;
+  opacity: 0.8;
+  text-wrap: pretty;
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
 .quoteStats {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--v2-sp-10) var(--v2-sp-40);
+  gap: var(--v2-sp-10) var(--v2-sp-30);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -170,13 +193,13 @@
   transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-/* -------------------------------------------------------- the person */
+/* ---------------------------------------------------------- the person */
 
 .person {
   display: flex;
   align-items: center;
   gap: var(--v2-sp-15);
-  text-align: left;
+  margin-top: auto;
 }
 
 /* The reference site's avatar card: white, 5px padding, tail corner. */
@@ -184,10 +207,10 @@
   display: block;
   flex: none;
   box-sizing: border-box;
-  width: 90px;
-  height: 90px;
-  padding: 5px;
-  border-radius: 12px 12px 12px 1px;
+  width: 60px;
+  height: 60px;
+  padding: 4px;
+  border-radius: 10px 10px 10px 1px;
   background-color: var(--v2-bg);
   box-shadow: var(--v2-chip-shadow);
   transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
@@ -198,7 +221,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--v2-surface);
 }
 
@@ -220,69 +243,39 @@
   gap: var(--v2-sp-5);
 }
 
-/* ------------------------------------------------------------- pill tabs */
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--v2-sp-10);
-}
-
-.tab {
-  min-height: 34px;
-  padding: 7px 18px;
-  border: 0;
-  border-radius: var(--v2-r-pill);
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
-  color: var(--v2-ink);
-  font-family: var(--v2-font-sans);
-  font-size: var(--v2-fs-btn-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    background-color var(--v2-d-hover) var(--v2-ease-theme),
-    box-shadow var(--v2-d-hover) var(--v2-ease-theme),
-    color var(--v2-d-hover) var(--v2-ease-theme),
-    transform var(--v2-d-press) var(--v2-ease-press);
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--v2-blue);
-  outline-offset: 2px;
-}
-
-.tab:active {
-  transform: scale(0.97);
-}
-
-.tab[aria-selected="true"] {
-  background-color: var(--v2-blue);
-  box-shadow: inset 0 0 0 1px var(--v2-blue);
-  color: #ffffff;
-  cursor: default;
-}
-
+/* A quiet hover: a thin ring draws in. No scale, mouse only. */
 @media (hover: hover) and (pointer: fine) {
-  .tab[aria-selected="false"]:hover {
-    box-shadow: inset 0 0 0 2px var(--v2-blue);
-    color: var(--v2-blue);
+  .card:hover {
+    box-shadow: inset 0 0 0 1px var(--v2-line-strong);
   }
 }
 
-/* ------------------------------------------------------------------ phone */
+/* --------------------------------------------------------------- sizes */
+
+@media (max-width: 1399px) {
+  .panel {
+    padding: 54px;
+    gap: var(--v2-sp-50);
+  }
+
+  .card {
+    padding: 36px 30px 32px;
+  }
+
+  .featured {
+    padding: 40px 45px;
+    column-gap: var(--v2-sp-50);
+  }
+}
 
 @media (max-width: 1023px) {
-  .top {
+  /* Heading, then the figures, then the buttons. */
+  .panel {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--v2-sp-40);
+    gap: var(--v2-sp-30);
+    padding: 24px;
   }
 
-  /* Heading, then the figures, then the buttons. */
   .intro {
     display: contents;
   }
@@ -294,55 +287,42 @@
 
   .metrics {
     order: 2;
-    column-gap: var(--v2-sp-20);
+    gap: 12px;
   }
 
   .metric {
-    padding-block: var(--v2-sp-20);
+    padding: var(--v2-sp-15) var(--v2-sp-15) var(--v2-sp-20);
   }
 
-  .stage {
-    margin-top: var(--v2-sp-50);
-    padding-block: var(--v2-sp-50);
+  .metricValue {
+    font-size: 19px;
   }
 
-  .pager {
-    gap: var(--v2-sp-35);
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .panel {
+  .card,
+  .featured {
+    display: flex;
+    padding: 28px 24px 24px;
     gap: var(--v2-sp-25);
   }
 
-  .quoteBody {
-    margin-top: 0;
-  }
-
-  .quoteStats {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--v2-sp-5);
-  }
-
-  /* Four pills fit one row at 390px only when cramped: two by two instead. */
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    max-width: 320px;
-    gap: 8px;
+  .quoteText,
+  .featured .quoteText {
+    font-size: 24px;
   }
 
   .avatarCard {
-    width: 70px;
-    height: 70px;
+    width: 52px;
+    height: 52px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .panel[data-active="false"] {
-    transform: none;
+  .card {
     transition: none;
   }
 }
