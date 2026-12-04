@@ -5,9 +5,25 @@ import { BUSYWORK_PINS, HERO_AGENTS, SAMPLE_SITE, type PinBy, type SamplePin } f
 import { AgentCursor, BrowserFrame, CommentBubble, MonoLabel, cursorColor } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
 import { BUSYWORK_LEGEND } from "./busywork.content";
-import { AGENT_BEATS, CLICK_AT, EXTRA_GAP, FALLBACK_SPOT, PIN_SPOTS, TEAM_BEATS, type Beat } from "./layout";
+import {
+  AGENT_BEATS,
+  CLICK_AT,
+  EXIT_BUBBLE_GAP,
+  EXIT_BUBBLE_RUN,
+  EXIT_BUBBLES_AT,
+  EXIT_CURSOR_RUN,
+  EXTRA_GAP,
+  FALLBACK_SPOT,
+  LOOP_HOLD,
+  LOOP_PAUSE,
+  PIN_SPOTS,
+  PLAY_SLACK,
+  TEAM_BEATS,
+  type Beat,
+} from "./layout";
+import { loopStory, type LoopPhases } from "./loopStory";
 import { PersonAvatar, PersonCursor } from "./PersonCursor";
-import { playOnce, sec } from "./playOnce";
+import { sec } from "./playOnce";
 import s from "./Busywork.module.css";
 
 /** The beat of the `rank`-th pin of one kind. */
@@ -23,12 +39,42 @@ function agentColor(who: string) {
   return cursorColor(index < 0 ? 0 : index);
 }
 
+/** The beat of the pin at `index` in BUSYWORK_PINS. */
+function beatAt(index: number): Beat {
+  const pin = BUSYWORK_PINS[index];
+  if (!pin) return { at: 0, run: 0 };
+  const rank = BUSYWORK_PINS.slice(0, index).filter((other) => other.by === pin.by).length;
+  return beatFor(pin.by, rank);
+}
+
+/** Bubble pop length (s): the keyframes in the CSS module agree. */
+const POP_RUN = 0.6;
+
+/**
+ * One loop, in ms: the story's length (the last cursor parked, the last
+ * bubble settled), the hold, the exit (the last comment out) and the pause.
+ */
+const PHASES: LoopPhases = (() => {
+  const played = BUSYWORK_PINS.reduce((longest, _pin, index) => {
+    const { at, run } = beatAt(index);
+    return Math.max(longest, at + run, at + run * CLICK_AT + POP_RUN);
+  }, 0);
+  const exit = Math.max(EXIT_CURSOR_RUN, EXIT_BUBBLES_AT + (BUSYWORK_PINS.length - 1) * EXIT_BUBBLE_GAP + EXIT_BUBBLE_RUN);
+  return {
+    play: Math.round((played + PLAY_SLACK) * 1000),
+    hold: Math.round(LOOP_HOLD * 1000),
+    exit: Math.round((exit + PLAY_SLACK) * 1000),
+    pause: Math.round(LOOP_PAUSE * 1000),
+  };
+})();
+
 /** The custom properties a pin runs on: where it sits, its trip, its timing. */
 function pinVars(pin: SamplePin, index: number): CSSProperties {
   const spot = PIN_SPOTS[pin.who] ?? FALLBACK_SPOT;
-  const rank = BUSYWORK_PINS.slice(0, index).filter((other) => other.by === pin.by).length;
-  const { at, run } = beatFor(pin.by, rank);
+  const { at, run } = beatAt(index);
   const { d, m } = spot;
+  // Comments leave last one first.
+  const exitAt = EXIT_BUBBLES_AT + (BUSYWORK_PINS.length - 1 - index) * EXIT_BUBBLE_GAP;
   return {
     "--dx": `${d.x}%`,
     "--dy": `${d.y}%`,
@@ -45,6 +91,9 @@ function pinVars(pin: SamplePin, index: number): CSSProperties {
     "--start": sec(at),
     "--run": sec(run),
     "--click": sec(at + run * CLICK_AT),
+    "--exit-at": sec(exitAt),
+    "--exit-run": sec(EXIT_BUBBLE_RUN),
+    "--leave-run": sec(EXIT_CURSOR_RUN),
     "--tone": pin.by === "agent" ? `var(--v2-c-${agentColor(pin.who)})` : "var(--v2-ink)",
   } as CSSProperties;
 }
@@ -76,9 +125,11 @@ function SamplePage() {
  * client site on the dotted grid. When it comes into view the agents' cursors
  * fly in, click and drop their findings as comments, fast and overlapping.
  * Then the people (dark cursors with their photos) add theirs, one at a time.
- * Played once; the finished page holds. The comments are a real list, so a
- * screen reader reads each one; the page and the cursors are decorative.
- * Reduced motion and no JavaScript show the finished page.
+ * It loops while on screen: the finished page holds a few seconds, the
+ * cursors glide off and the comments fade out, last first, and after a short
+ * empty pause it plays again (./loopStory). The comments are a real list, so
+ * a screen reader reads each one; the page and the cursors are decorative.
+ * Reduced motion and no JavaScript show the finished page, still.
  */
 export default function BusyworkScene() {
   const ref = useRef<HTMLDivElement>(null);
@@ -86,7 +137,7 @@ export default function BusyworkScene() {
   useEffect(() => {
     const scene = ref.current;
     if (!scene) return undefined;
-    return playOnce(scene, { threshold: 0.4 });
+    return loopStory(scene, PHASES, 0.4);
   }, []);
 
   try {

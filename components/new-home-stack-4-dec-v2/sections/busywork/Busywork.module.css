@@ -386,6 +386,32 @@
     bw-show 0.3s var(--v2-ease-fade) var(--click) backwards;
 }
 
+/* The exit, before the loop plays again: the cursors glide back the way
+   they came while fading, then the comments settle out, last one first.
+   Each starts from the finished picture (the base style) and ends hidden,
+   which is where "waiting" picks up, so nothing jumps. */
+.scene[data-story="exit"] .mover {
+  animation: bw-leave var(--leave-run) cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.scene[data-story="exit"] .bubbleWrap {
+  animation: bw-out var(--exit-run) cubic-bezier(0.23, 1, 0.32, 1) var(--exit-at) forwards;
+}
+
+@keyframes bw-leave {
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--rx) + var(--sx) * 0.35), calc(var(--ry) + var(--sy) * 0.35));
+  }
+}
+
+@keyframes bw-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
 /* Fly in on easeInOutSine, arrive at 58%, click, then drift to rest. */
 @keyframes bw-fly {
   0% {

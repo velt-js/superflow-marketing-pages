@@ -53,6 +53,21 @@
   text-wrap: balance;
 }
 
+.sentence {
+  display: block;
+}
+
+/* One sentence to a line: sized so the longest sentence still fits the
+   screen on one line, down to a floor where phones let it wrap. */
+.stops .statement {
+  max-width: none;
+  font-size: min(var(--v2-fs-display), max(5.6vw, 34px));
+}
+
+.stops .sub {
+  max-width: none;
+}
+
 .word {
   color: var(--v2-ink);
   -webkit-text-stroke: 1px transparent;

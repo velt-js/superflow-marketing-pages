@@ -32,7 +32,15 @@
 }
 
 .headline {
-  font-size: var(--v2-fs-hero);
+  /* Three balanced lines at every width: 8.6em is too narrow for the copy
+     in two lines and wide enough for three. */
+  max-width: 8.6em;
+  margin-inline: auto;
+  font-size: clamp(40px, 6.2vw, 96px);
+}
+
+.headline > span {
+  display: inline;
 }
 
 .subhead {
@@ -198,10 +206,6 @@
     align-items: flex-start;
     min-height: 0;
     padding-block: 268px 236px;
-  }
-
-  .headline > span {
-    display: inline;
   }
 
   .subhead {

@@ -54,16 +54,17 @@ export const SCENE_PIECES: readonly ScenePiece[] = [
 export type SceneCursor = { x: number; y: number; phone: PhonePlace; at: number };
 
 export const SCENE_CURSORS: readonly SceneCursor[] = [
-  // Link Checker, beside its own bubble.
-  { x: 67, y: 23, at: 900, phone: { x: 20, top: 190 } },
+  // Link Checker, under the right end of its own bubble, clear of the words.
+  { x: 83, y: 24, at: 900, phone: { x: 20, top: 190 } },
   // Image Inspector, beside its bubble at the bottom.
   { x: 66, y: 74, at: 1080, phone: { x: 60, bottom: 74 } },
   // Mobile Inspector.
   { x: 9, y: 73, at: 1260, phone: { x: 8, bottom: 120 } },
-  // Accessibility, on the headline's top corner.
-  { x: 27, y: 25, at: 1000, phone: { x: 6, top: 226 } },
-  // AI Visibility, over the first line.
-  { x: 55, y: 40, at: 1180, phone: { x: 72, top: 300 } },
+  // Accessibility, left of the headline.
+  { x: 12, y: 36, at: 1000, phone: { x: 6, top: 226 } },
+  // AI Visibility, above the headline by the Slack tile. On phones, in the
+  // band under the words.
+  { x: 30, y: 12, at: 1180, phone: { x: 56, bottom: 150 } },
   // Proofreader, on the right end of the first line.
   { x: 79, y: 41, at: 1360, phone: null },
   // Consistency Checker, at the right edge.

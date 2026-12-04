@@ -69,3 +69,21 @@ export const TEAM_BEATS: readonly Beat[] = [
 export const EXTRA_GAP = { agent: 0.3, team: 1.3 } as const;
 /** Share of the trip at which the cursor clicks (the keyframes in the CSS agree). */
 export const CLICK_AT = 0.58;
+
+/*
+ * The loop (seconds). After the story plays, the finished page holds so it
+ * can be read, then everything leaves: the cursors glide off toward where
+ * they came from, then the comments fade and settle out, last one first.
+ * The empty page rests a moment and the story plays again.
+ */
+export const LOOP_HOLD = 3.5;
+/** Cursors leave over this long, all together. */
+export const EXIT_CURSOR_RUN = 0.45;
+/** When the first comment leaves, the gap between comments, and each one's fade. */
+export const EXIT_BUBBLES_AT = 0.15;
+export const EXIT_BUBBLE_GAP = 0.08;
+export const EXIT_BUBBLE_RUN = 0.35;
+/** The empty page before the next play. */
+export const LOOP_PAUSE = 0.7;
+/** Played length past the last cursor's trip or bubble pop, for slack. */
+export const PLAY_SLACK = 0.1;

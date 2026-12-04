@@ -31,6 +31,7 @@ export function ScrollFill({
   sub,
   pin = true,
   pinDistance,
+  breakAtStops = false,
   className,
 }: {
   as?: ElementType;
@@ -40,6 +41,8 @@ export function ScrollFill({
   pin?: boolean;
   /** Override the pinned scroll distance in px (desktop and phone alike). */
   pinDistance?: number;
+  /** Start each sentence on its own line, in both the statement and the sub. */
+  breakAtStops?: boolean;
   className?: string;
 }) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -122,16 +125,29 @@ export function ScrollFill({
   }, [pin, pinDistance, text, sub]);
 
   try {
-    const renderWords = (list: string[], part: string) =>
-      list.map((word, position) => (
+    const renderWords = (list: string[], part: string) => {
+      const words = list.map((word, position) => (
         <span key={`${part}-${position}`} data-v2-word="" className={s.word}>
           {word}
           {position < list.length - 1 ? " " : null}
         </span>
       ));
+      if (!breakAtStops) return words;
+      // Group the words into sentences, one block line each.
+      const sentences: (typeof words)[] = [[]];
+      list.forEach((word, position) => {
+        sentences[sentences.length - 1].push(words[position]);
+        if (/[.!?]$/.test(word) && position < list.length - 1) sentences.push([]);
+      });
+      return sentences.map((sentence, index) => (
+        <span key={`${part}-line-${index}`} className={s.sentence}>
+          {sentence}
+        </span>
+      ));
+    };
 
     const block = (
-      <div ref={blockRef} className={s.block}>
+      <div ref={blockRef} className={breakAtStops ? `${s.block} ${s.stops}` : s.block}>
         <Tag id={id} className={s.statement}>
           {renderWords(headWords, "h")}
         </Tag>

@@ -25,7 +25,7 @@ export default function Busywork() {
       <section id="busywork" className={s.section} aria-labelledby="busywork-heading">
         <div className={s.statement}>
           <DotPattern spotlight />
-          <ScrollFill id="busywork-heading" text={BUSYWORK_HEADING} sub={BUSYWORK_SUB} pinDistance={PIN_DISTANCE} className={s.fill} />
+          <ScrollFill id="busywork-heading" text={BUSYWORK_HEADING} sub={BUSYWORK_SUB} pinDistance={PIN_DISTANCE} breakAtStops className={s.fill} />
         </div>
         <div className={s.stage}>
           <DottedGrid trail />
