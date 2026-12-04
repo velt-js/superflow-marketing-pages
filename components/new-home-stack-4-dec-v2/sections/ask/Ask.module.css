@@ -1,0 +1,159 @@
+/*
+ * v2 section 7, the ask with the price: the reference's contact band. A
+ * 525px collage on a dot pattern on the left, the words on the right with
+ * 100px of air before them. Phones stack the collage on top.
+ */
+
+.section {
+  position: relative;
+  padding-block: var(--v2-section-y);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 525px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 50px;
+}
+
+/* ------------------------------------------------------------- the words */
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding-left: 100px;
+}
+
+.heading {
+  position: relative;
+  max-width: 720px;
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-h2);
+  font-weight: 700;
+  line-height: var(--v2-lh-heading);
+  letter-spacing: var(--v2-ls-heading);
+  text-wrap: balance;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.line {
+  display: block;
+}
+
+/* The style's 1px dotted rule at the foot of every line box. */
+.heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1lh - 1px),
+    var(--v2-line) calc(1lh - 1px) 1lh
+  );
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
+  mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
+}
+
+.copy .sub {
+  margin-top: 40px;
+}
+
+.form {
+  width: 100%;
+  max-width: 580px;
+  margin-top: 36px;
+}
+
+.copy .small {
+  margin-top: 16px;
+}
+
+/* ------------------------------------------------------------ the collage */
+
+.collage {
+  position: relative;
+  height: 600px;
+}
+
+/* The pieces are laid out on a fixed 525x560 stage; phones scale it. */
+.stage {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 525px;
+  height: 560px;
+}
+
+.piece {
+  position: absolute;
+}
+
+.outlinePrice {
+  top: 150px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+
+/* Huge outline type, the reference's faint letters: page-colored fill, a
+   1px stroke at 8% ink. */
+.outlineText {
+  display: inline-block;
+  color: var(--v2-bg);
+  font-family: var(--v2-font-sans);
+  font-size: 250px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--v2-ink) 9%, transparent);
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.frame {
+  box-shadow: var(--v2-chip-shadow);
+}
+
+.mover {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 1279px) {
+  .copy {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+
+  .collage {
+    height: 400px;
+  }
+
+  .stage {
+    top: 10px;
+    left: 50%;
+    margin-left: -262.5px;
+    transform: scale(0.66);
+    transform-origin: top center;
+  }
+
+  .copy .sub {
+    margin-top: 24px;
+  }
+
+  .form {
+    max-width: none;
+    margin-top: 28px;
+  }
+}
