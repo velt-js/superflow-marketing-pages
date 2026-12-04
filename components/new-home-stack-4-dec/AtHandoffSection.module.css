@@ -1,0 +1,282 @@
+/* 04 / At handoff, on top of home-new-2026/Sections.module.css. Same tokens:
+   one border color, 8px spacing scale. Every entrance animation has its END
+   state as the base style. `.idle` holds the picture on its first frame
+   until the reader reaches it; reduced motion turns the animations off,
+   which leaves the approved page. */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+}
+
+.copy {
+  max-width: 520px;
+}
+
+/* --------------------------------------------------------------- picture */
+
+.picture {
+  --soft: #f5f6f8;
+  --green: #16a34a;
+  --client: #0f766e;
+
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.idle,
+.idle * {
+  animation-play-state: paused !important;
+}
+
+/* A plain phone: a thick light bezel and a notch, nothing more. */
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-width: 100%;
+  padding: 36px 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 44px;
+  background: #ffffff;
+  box-shadow: 0 0 0 8px var(--soft), 0 24px 56px rgba(17, 17, 17, 0.1);
+}
+
+.notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 84px;
+  height: 14px;
+  border-radius: 999px;
+  background: #e3e5ea;
+  transform: translateX(-50%);
+}
+
+.addressBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.addressBar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The client's page, as grey lines. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 12px 16px;
+}
+
+.headline,
+.headlineShort,
+.line,
+.lineShort,
+.image,
+.pageButton {
+  display: block;
+  border-radius: 5px;
+}
+
+.headline { width: 82%; height: 16px; background: #cfd3da; }
+.headlineShort { width: 56%; height: 16px; background: #cfd3da; }
+.line { width: 90%; height: 8px; margin-top: 6px; background: #e3e5ea; }
+.lineShort { width: 64%; height: 8px; background: #e3e5ea; }
+
+.image {
+  height: 116px;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #eceef2;
+}
+
+/* The button the client comments on, with the pin on its corner and the
+   comment hanging under it. */
+.anchor {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.pageButton {
+  width: 108px;
+  height: 34px;
+  border-radius: 8px;
+  background: #1a3a6b;
+  outline: 2px solid var(--client);
+  outline-offset: 3px;
+  animation: outlineIn 0.3s ease 0.5s both;
+}
+
+.pin {
+  position: absolute;
+  top: -14px;
+  left: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--client);
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.35);
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  animation: popIn 0.3s ease 0.5s both;
+}
+
+.comment {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 14px);
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 230px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 16px 36px rgba(17, 17, 17, 0.12);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  animation: fadeUp 0.4s ease 0.75s both;
+}
+
+.comment b {
+  font-size: 12px;
+  color: var(--client);
+}
+
+/* ----------------------------------------------------- approve and record */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.approve {
+  display: grid;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  animation: press 0.35s ease 2.1s both;
+}
+
+.approveIdle,
+.approveDone {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  color: #ffffff;
+}
+
+.approveIdle {
+  background: #111111;
+  opacity: 0;
+  animation: fadeOut 0.2s ease 2.3s both;
+}
+
+.approveDone {
+  background: var(--green);
+  animation: fadeIn 0.2s ease 2.3s both;
+}
+
+.record {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted);
+  animation: fadeUp 0.4s ease 2.7s both;
+}
+
+/* ------------------------------------------------------------- keyframes */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes outlineIn {
+  from { outline-color: transparent; }
+  to { outline-color: var(--client); }
+}
+
+@keyframes press {
+  0% { transform: none; }
+  50% { transform: scale(0.95); }
+  100% { transform: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1080px) {
+  .grid {
+    gap: 40px;
+  }
+}
+
+/* Stacked on phones: the copy first, then the phone. */
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .copy {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .picture * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

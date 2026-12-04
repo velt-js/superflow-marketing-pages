@@ -1,0 +1,351 @@
+/* 03 / Before handoff, on top of home-new-2026/Sections.module.css. Same
+   tokens: 20px card radius, one border color, 8px spacing scale.
+   Every entrance animation has its END state as the base style. `.idle`
+   holds the picture on its first frame until the reader reaches it; reduced
+   motion turns the animations off, which leaves the decided list. */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 64px;
+}
+
+.copy {
+  max-width: 520px;
+}
+
+/* --------------------------------------------------------------- picture */
+
+.picture {
+  --soft: #f5f6f8;
+  --green: #16a34a;
+  --green-soft: #e9f9ef;
+  --red: #e5484d;
+  --red-soft: #fdecec;
+  --team: #7c3aed;
+
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  justify-self: end;
+}
+
+.idle,
+.idle * {
+  animation-play-state: paused !important;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(17, 17, 17, 0.06);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+  font-size: 15px;
+}
+
+.site {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0 24px;
+  list-style: none;
+}
+
+/* ------------------------------------------------------------------ rows */
+
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  animation: rowIn 0.45s ease var(--arrive, 0s) both;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.agentTile {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.agentTileCustom {
+  border: 1.5px dashed #a8acb6;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowAgent {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rowIssue {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* The rejected finding fades back once the team has made the call. */
+.rowRejected .rowText {
+  opacity: 0.5;
+  animation: dim 0.3s ease calc(var(--decide, 0s) + 0.45s) both;
+}
+
+.rowRejected .rowIssue {
+  text-decoration: line-through;
+  text-decoration-color: rgba(30, 30, 31, 0.45);
+  animation: strike 0.3s ease calc(var(--decide, 0s) + 0.45s) both;
+}
+
+/* The agency's own rule, written in plain words. */
+.customChip {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px dashed #b4b8c2;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* -------------------------------------------------------------- decision */
+
+.decision {
+  display: grid;
+  justify-items: end;
+}
+
+.actions,
+.status {
+  grid-area: 1 / 1;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  animation: actionsOut 0.25s ease calc(var(--decide, 0s) + 0.4s) both;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.buttonChosenAccept {
+  animation: pressAccept 0.35s ease var(--decide, 0s) both;
+}
+
+.buttonChosenReject {
+  animation: pressReject 0.35s ease var(--decide, 0s) both;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: statusIn 0.3s ease calc(var(--decide, 0s) + 0.45s) both;
+}
+
+.statusAccepted {
+  background: var(--green-soft);
+  color: #11733a;
+}
+
+.statusRejected {
+  background: #f0f0f2;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------- team comment */
+
+.comment {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+  max-width: 360px;
+  margin: -16px 24px 0 auto;
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(17, 17, 17, 0.1);
+  animation: rowIn 0.45s ease var(--arrive, 0s) both;
+}
+
+.commentPin {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--team);
+  box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.commentBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.commentBody b {
+  font-size: 12px;
+  color: var(--team);
+}
+
+/* ------------------------------------------------------------- keyframes */
+
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes actionsOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes pressAccept {
+  0% { transform: none; }
+  50% { transform: scale(0.92); }
+  100% { transform: none; border-color: var(--green); background: var(--green); color: #ffffff; }
+}
+
+@keyframes pressReject {
+  0% { transform: none; }
+  50% { transform: scale(0.92); }
+  100% { transform: none; border-color: var(--ink); background: var(--ink); color: #ffffff; }
+}
+
+@keyframes statusIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes strike {
+  from { text-decoration-color: transparent; }
+  to { text-decoration-color: rgba(30, 30, 31, 0.45); }
+}
+
+@keyframes dim {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1080px) {
+  .grid {
+    gap: 40px;
+  }
+}
+
+/* Stacked on phones: the copy first, then the picture. */
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .picture {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 620px) {
+  .cardHead {
+    padding: 14px 16px;
+  }
+
+  .rows {
+    padding: 0 16px;
+  }
+
+  .row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  /* The decision moves under the finding, lined up with its text. */
+  .decision {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .comment {
+    max-width: calc(100% - 32px);
+    margin-right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .picture * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
