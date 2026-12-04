@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { AFTER_TIMELINE, HERO_AGENTS, SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
 import { AgentCursor, SelectionBox, cursorColor } from "../../primitives";
-import { playOnce, type Story } from "../at-handoff/playOnce";
+import { playOnce, type Story } from "./playOnce";
 import {
   AGENCY_MARK,
   CHECKED_LABEL,

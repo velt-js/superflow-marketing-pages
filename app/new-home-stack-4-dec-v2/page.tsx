@@ -14,7 +14,7 @@ import V2Nav from "@/components/new-home-stack-4-dec-v2/nav/V2Nav";
 import V2Hero from "@/components/new-home-stack-4-dec-v2/hero/V2Hero";
 import Busywork from "@/components/new-home-stack-4-dec-v2/sections/Busywork";
 import BeforeHandoff from "@/components/new-home-stack-4-dec-v2/sections/BeforeHandoff";
-import AtHandoff from "@/components/new-home-stack-4-dec-v2/sections/AtHandoff";
+import HumanReview from "@/components/new-home-stack-4-dec-v2/sections/HumanReview";
 import AfterLaunch from "@/components/new-home-stack-4-dec-v2/sections/AfterLaunch";
 import AiAgent from "@/components/new-home-stack-4-dec-v2/sections/AiAgent";
 import Ask from "@/components/new-home-stack-4-dec-v2/sections/Ask";
@@ -43,7 +43,7 @@ export default function NewHomeStackV2Page() {
           components/new-home-stack-4-dec-v2/sections/. */}
       <Busywork />
       <BeforeHandoff />
-      <AtHandoff />
+      <HumanReview />
       <AfterLaunch />
       <AiAgent />
       <Ask />

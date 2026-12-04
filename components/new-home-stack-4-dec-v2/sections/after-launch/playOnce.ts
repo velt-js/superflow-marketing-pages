@@ -1,6 +1,6 @@
 /*
  * Play a picture's short story once, when it scrolls into view, and hold the
- * last frame. Shared by the At handoff and After launch pictures.
+ * last frame. Used by the After launch pictures.
  *
  * The contract with the CSS:
  * - The end frame is the base style. Server HTML, no JS, reduced motion and a

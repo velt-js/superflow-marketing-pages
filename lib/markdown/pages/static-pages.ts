@@ -61,6 +61,11 @@ import {
   buildStackFaq,
 } from "@/components/new-home-stack-4-dec/content";
 import { STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
+import {
+  HUMAN_CARDS,
+  HUMAN_HEADER_SUB,
+  HUMAN_HEADING,
+} from "@/components/new-home-stack-4-dec-v2/sections/human-review/humanReview.content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -299,7 +304,8 @@ function homeDoc(): AgentDoc {
 /**
  * /new-home-stack-4-dec, a draft homepage that follows one client site from
  * the agents' first review to checks after launch, and its restyled twin
- * /new-home-stack-4-dec-v2, which has the same words. Read from the same copy
+ * /new-home-stack-4-dec-v2, which has the same words except that Human review
+ * takes the place of At handoff. Read from the same copy
  * module as both pages. Noindex and out of the sitemap, like the pages.
  * @param path - Which of the two drafts the copy is for.
  */
@@ -321,7 +327,14 @@ function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
         body: [`${BEFORE_HEADING} ${BEFORE_SUB}`],
         bullets: Object.values(BEFORE_CARDS).map((card) => `**${card.title}**: ${card.text}`),
       },
-      { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
+      // v2 replaced At handoff with Human review; v1 still has At handoff.
+      path === STACK_HOME_V2_PATH
+        ? {
+            heading: "Human review",
+            body: [`${HUMAN_HEADING} ${HUMAN_HEADER_SUB}`],
+            bullets: Object.values(HUMAN_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+          }
+        : { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
       {
         heading: "After launch",
         body: [`${AFTER_HEADING} ${AFTER_SUB}`],
