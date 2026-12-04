@@ -3,25 +3,29 @@
 import styles from "@/components/home-new-2026/Sections.module.css";
 import { useInView } from "@/components/monitoring-home-2026/useInView";
 import own from "./AtHandoffSection.module.css";
+import { StackCard, StackGrid, StackHeader } from "./StackLayout";
 import {
   HANDOFF_APPROVED_AT,
+  HANDOFF_CARDS,
   HANDOFF_CLIENT_COMMENT,
   HANDOFF_EYEBROW,
+  HANDOFF_HEADER_SUB,
   HANDOFF_HEADING,
-  HANDOFF_POINTS,
-  HANDOFF_SUB,
   SAMPLE_AGENCY,
   SAMPLE_CLIENT_PERSON,
+  SAMPLE_SITE,
 } from "./content";
 
 /*
- * 04 / At handoff. On the left, the client's phone open on the review link
- * the agency sent; on the right, the copy and what the client does not need.
- * It sits the other way round from section 3, so the two alternate.
+ * 04 / At handoff. A centered header, then two cards: the client's phone
+ * open on the review link with a comment pinned to the page, and the
+ * client's approvals, the newest one pressed and saved as the reader
+ * arrives.
  *
- * Timing runs in CSS, paused on its first frame until the reader reaches the
- * picture. Each animated part has its END state as the base style, so
- * reduced motion (which turns the animations off) shows the approved page.
+ * Timing runs in CSS, each picture paused on its first frame until the
+ * reader reaches it. Each animated part has its END state as the base style,
+ * so reduced motion (which turns the animations off) shows the finished
+ * picture.
  */
 
 /** The review link the agency sends, built from the agency's name. */
@@ -33,7 +37,7 @@ const REVIEW_LINK = (() => {
   }
 })();
 
-/** The client's initials, for the comment pin. */
+/** The client's initials, for the comment pin and the approvals. */
 const CLIENT_INITIALS = (() => {
   try {
     return SAMPLE_CLIENT_PERSON.split(/\s+/)
@@ -46,28 +50,36 @@ const CLIENT_INITIALS = (() => {
   }
 })();
 
-function Tick() {
+/** Pages the client approved earlier, under the one approved on screen. */
+const EARLIER_APPROVALS: readonly { page: string; at: string }[] = [
+  { page: "Services", at: "13 Oct, 10:40 am" },
+  { page: "Contact", at: "12 Oct, 3:05 pm" },
+];
+
+function TickGlyph({ size = 10 }: { size?: number }) {
   return (
-    <span className={styles.tick} aria-hidden="true">
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    </span>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
   );
 }
 
+/** A picture that waits on its first frame until the reader reaches it. */
+function usePicture(extra = "") {
+  const { ref, inView } = useInView<HTMLDivElement>({ once: true, threshold: 0.4 });
+  return { ref, className: [own.picture, extra, inView ? "" : own.idle].filter(Boolean).join(" ") };
+}
+
 /**
- * The picture: a phone open on the agency's review link, showing the client
- * page as grey lines. The client's comment pops up pinned to the page's
- * button, the Approve button is pressed, and the approval is saved with the
- * client's name and the time. The button is drawn, not real; the comment and
- * the approval record are real text.
+ * The client's phone, open on the agency's review link and showing the
+ * client page as grey lines. The client's comment pops up pinned to the
+ * page's button. The phone runs off the bottom of the card.
  */
 function PhonePicture() {
-  const { ref, inView } = useInView<HTMLDivElement>({ once: true, threshold: 0.4 });
+  const { ref, className } = usePicture(own.phonePicture);
 
   return (
-    <div ref={ref} className={`${own.picture} ${inView ? "" : own.idle}`}>
+    <div ref={ref} className={className}>
       <div className={own.phone}>
         <span className={own.notch} aria-hidden="true" />
         <div className={own.addressBar}>
@@ -94,24 +106,65 @@ function PhonePicture() {
             </p>
           </div>
           <span className={own.image} aria-hidden="true" />
-          <span className={own.line} aria-hidden="true" />
-          <span className={own.lineShort} aria-hidden="true" />
         </div>
+      </div>
+    </div>
+  );
+}
 
-        <div className={own.footer}>
-          <span className={own.approve} aria-hidden="true">
-            <span className={own.approveIdle}>Approve</span>
-            <span className={own.approveDone}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              Approved
-            </span>
-          </span>
-          <p className={own.record}>
-            Approved by {SAMPLE_CLIENT_PERSON} · {HANDOFF_APPROVED_AT}
-          </p>
+/**
+ * The client's approvals on the sample site. The top page's Approve button
+ * is pressed, turns into Approved, and the record with the client's name and
+ * the time is written under it. The button is drawn, not real; the record is
+ * real text.
+ */
+function RecordPicture() {
+  const { ref, className } = usePicture();
+
+  return (
+    <div ref={ref} className={className}>
+      <div className={own.panel}>
+        <div className={own.panelHead}>
+          <b>Approvals</b>
+          <span className={own.site}>{SAMPLE_SITE}</span>
         </div>
+        <ul className={own.approvals}>
+          <li className={`${own.approval} ${own.approvalNew}`}>
+            <span className={own.avatar} aria-hidden="true">
+              {CLIENT_INITIALS}
+            </span>
+            <span className={own.approvalText}>
+              <b>Home</b>
+              <span className={own.record}>
+                Approved by {SAMPLE_CLIENT_PERSON} · {HANDOFF_APPROVED_AT}
+              </span>
+            </span>
+            <span className={own.approve} aria-hidden="true">
+              <span className={own.approveIdle}>Approve</span>
+              <span className={own.approveDone}>
+                <TickGlyph />
+                Approved
+              </span>
+            </span>
+          </li>
+          {EARLIER_APPROVALS.map((approval) => (
+            <li key={approval.page} className={own.approval}>
+              <span className={own.avatar} aria-hidden="true">
+                {CLIENT_INITIALS}
+              </span>
+              <span className={own.approvalText}>
+                <b>{approval.page}</b>
+                <span>
+                  Approved by {SAMPLE_CLIENT_PERSON} · {approval.at}
+                </span>
+              </span>
+              <span className={own.approvedPill} aria-hidden="true">
+                <TickGlyph />
+                Approved
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -120,22 +173,17 @@ function PhonePicture() {
 /** 04 / At handoff: the client signs off from one link. */
 export default function AtHandoffSection() {
   return (
-    <section className={styles.section} id="at-handoff">
-      <div className={`${styles.inner} ${own.grid}`}>
-        <PhonePicture />
-        <div className={own.copy}>
-          <div className={styles.eyebrow}>{HANDOFF_EYEBROW}</div>
-          <h2 className={styles.h2}>{HANDOFF_HEADING}</h2>
-          <p className={styles.sub}>{HANDOFF_SUB}</p>
-          <ul className={styles.checkList}>
-            {HANDOFF_POINTS.map((point) => (
-              <li key={point}>
-                <Tick />
-                {point}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className={styles.section} id="at-handoff" aria-labelledby="at-handoff-heading">
+      <div className={styles.inner}>
+        <StackHeader id="at-handoff-heading" eyebrow={HANDOFF_EYEBROW} heading={HANDOFF_HEADING} sub={HANDOFF_HEADER_SUB} />
+        <StackGrid>
+          <StackCard title={HANDOFF_CARDS.comment.title} text={HANDOFF_CARDS.comment.text}>
+            <PhonePicture />
+          </StackCard>
+          <StackCard title={HANDOFF_CARDS.record.title} text={HANDOFF_CARDS.record.text}>
+            <RecordPicture />
+          </StackCard>
+        </StackGrid>
       </div>
     </section>
   );
