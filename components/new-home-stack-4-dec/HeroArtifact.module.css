@@ -1,24 +1,31 @@
-/* Hero visual for /new-home-stack-4-dec. Fixed 1120x460 stage, scaled down
-   with container queries (the same steps as the homepage HeroWatchArtifact).
-   Colors are set explicitly because the hero's text color is white.
+/* Hero visual for /new-home-stack-4-dec: the URL going in. Fixed 1120x460
+   stage, scaled down with container queries (the same steps as the homepage
+   HeroWatchArtifact), stacked into one column on phones. Colors are set
+   explicitly because the hero's text color is white.
 
-   One 14s loop, every part keyed to the same clock:
-      6% Link Checker pins     14% Image Inspector   22% Proofreader
-     34% the copywriter's note                       50% the link comes back fixed
-     64% the client stamps the page Approved         92% everything fades, then
-     the loop starts again.
+   One clock, played once when the picture is reached, then held. The moments
+   come from HeroArtifact.tsx as custom properties (--at, --press, --run,
+   --done, --scan, --summary):
+     0.45s to 1.37s  brightsmile.com is typed, a character at a time
+     1.67s           Start scan is pressed
+     1.89s to 2.37s  the agents light up and start, in a quickening wave
+     2.04s to 3.54s  the pages are scanned, one after another
+     3.01s to 4.29s  each agent lands on its result, out of order
+     4.64s           the summary: ready for your team's review, then hold
    Every animated element's base style is its END state, so reduced motion
-   (animations off) shows the finished, approved page. */
+   (animations off) shows the finished scan. `.idle` holds the first frame
+   until the reader reaches the picture. Only opacity and transform move. */
 
 .root {
   --ink: #111111;
   --muted: #6b6b70;
+  --faint: #a1a1a8;
   --line: #e7e7eb;
   --soft: #f5f6f8;
-  --agent: #1a78e0;
-  --team: #7c3aed;
+  --block: #e3e5ea;
+  --block-dark: #cfd3da;
   --green: #16a34a;
-  --loop: 14s;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --s: 1;
 
   container-type: inline-size;
@@ -34,6 +41,12 @@
   box-sizing: border-box;
 }
 
+/* Hold the first frame until the picture is on screen. */
+.idle *,
+.idle *::after {
+  animation-play-state: paused !important;
+}
+
 .frame {
   position: relative;
   width: 100%;
@@ -47,9 +60,6 @@
   width: 1120px;
   height: 460px;
   margin-left: -560px;
-  display: grid;
-  grid-template-columns: 660px 1fr;
-  gap: 28px;
   transform: scale(var(--s));
   transform-origin: top center;
 }
@@ -60,14 +70,14 @@
 @container (max-width: 800px) { .frame, .stage { --s: 0.6; } }
 @container (max-width: 680px) { .frame, .stage { --s: 0.49; } }
 
-/* Phones: shrunk whole, the list's text would be 4px tall. Stack it instead
-   in a 432px column: the page shrunk to fit on top, the list at full size
-   below it, and the column scaled in finer steps. */
+/* Phones: shrunk whole, the agent names would be 6px tall. Stack the window
+   into a 432px column instead (URL, agents, pages, summary) and scale the
+   column in finer steps. */
 @container (max-width: 560px) {
   .frame,
   .stage {
     --s: 1;
-    --h: 697px;
+    --h: 752px;
   }
 
   .frame {
@@ -78,26 +88,33 @@
     width: 432px;
     height: var(--h);
     margin-left: -216px;
-    grid-template-columns: 432px;
-    grid-template-rows: 301px 380px;
-    gap: 16px;
-  }
-
-  /* 660x460 shown at 432x301. */
-  .browser {
-    width: 660px;
-    height: 460px;
-    transform: scale(0.6545);
-    transform-origin: top left;
   }
 
   /* Scoped to .stage so they win over the base rules further down. */
-  .stage .row {
-    height: 56px;
+  .stage .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "url"
+      "agents"
+      "pages";
+    gap: 18px;
+    padding: 18px;
   }
 
-  .stage .approval {
-    margin-top: 12px;
+  .stage .button {
+    padding: 0 18px;
+  }
+
+  .stage .pageGrid {
+    flex: none;
+    grid-template-rows: auto;
+    gap: 12px 10px;
+  }
+
+  .stage .thumb {
+    flex: none;
+    height: 62px;
   }
 }
 
@@ -109,9 +126,12 @@
 @container (max-width: 276px) { .frame, .stage { --s: 0.58; } }
 @container (max-width: 250px) { .frame, .stage { --s: 0.53; } }
 
-.browser,
-.panel {
-  position: relative;
+/* -------------------------------------------------------------- window */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #ffffff;
@@ -119,18 +139,11 @@
   overflow: hidden;
 }
 
-/* ------------------------------------------------------------- browser */
-
-.browser {
-  display: flex;
-  flex-direction: column;
-}
-
 .chrome {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 16px;
-  height: 44px;
+  height: 40px;
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
   background: var(--soft);
@@ -148,346 +161,323 @@
   background: #d9d9de;
 }
 
-.url {
-  padding: 5px 12px;
-  border-radius: 7px;
-  background: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.page {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-}
-
-.nav {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  padding: 0 28px;
-  border-bottom: 1px solid #f0f0f2;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-size: 15px;
-}
-
-.nav b {
-  font-weight: 400;
-}
-
-.navLinks {
-  display: flex;
-  gap: 16px;
-}
-
-.navLinks i {
-  width: 40px;
-  height: 7px;
-  border-radius: 4px;
-  background: #e3e5ea;
-}
-
-.headline,
-.headlineShort,
-.copyLine,
-.copyLineShort,
-.image,
-.button {
-  position: absolute;
-  left: 28px;
-  border-radius: 5px;
-}
-
-.headline { top: 88px; width: 300px; height: 20px; background: #cfd3da; }
-.headlineShort { top: 118px; width: 220px; height: 20px; background: #cfd3da; }
-.copyLine { top: 158px; width: 290px; height: 8px; background: #e3e5ea; }
-.copyLineShort { top: 174px; width: 210px; height: 8px; background: #e3e5ea; }
-
-.button {
-  top: 202px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 128px;
-  height: 38px;
-  border-radius: 8px;
-  background: #1a3a6b;
-}
-
-.button i {
-  width: 72px;
-  height: 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.image {
-  top: 88px;
-  left: 368px;
-  width: 262px;
-  height: 152px;
-  border-radius: 12px;
-  background: #eceef2;
-}
-
-.cards {
-  position: absolute;
-  top: 268px;
-  left: 28px;
-  right: 28px;
+.body {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  flex: 1;
+  grid-template-columns: 520px 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "url url"
+    "agents pages";
+  gap: 20px 24px;
+  min-height: 0;
+  padding: 22px 24px 24px;
 }
 
-.card {
+.heading {
+  display: block;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 20px;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ---------------------------------------------------- the URL, the lead */
+
+.urlRow {
+  grid-area: url;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 120px;
-  padding: 10px;
-  border: 1px solid #f0f0f2;
-  border-radius: 10px;
+  gap: 12px;
+  height: 50px;
 }
 
-.cardImage {
-  height: 56px;
-  border-radius: 6px;
-  background: #eceef2;
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0 16px;
+  border: 1px solid #d9dbe1;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.card i {
-  width: 80%;
-  height: 7px;
-  border-radius: 4px;
-  background: #e3e5ea;
+.scheme {
+  color: var(--faint);
+  font-weight: 500;
 }
 
-.card i:last-child {
-  width: 55%;
-}
-
-/* A numbered pin in the color of whoever left it. */
-.pin {
-  position: absolute;
+.typed {
+  position: relative;
   display: inline-flex;
+}
+
+.char {
+  position: relative;
+  animation: charIn 10ms linear var(--at) both;
+}
+
+/* The caret rides on the newest character: shown when it lands, hidden
+   when the next one does. Its base style is hidden, the end state. */
+.char::after,
+.caretStart {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: -2px;
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0;
+}
+
+.char::after {
+  animation: caretOn var(--caret) linear var(--at) forwards;
+}
+
+/* The caret in the empty field, before the first character. */
+.caretStart {
+  left: 0;
+  right: auto;
+  animation: caretOn var(--type-at) linear forwards;
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  animation: press 180ms var(--ease-out) var(--press) both;
+}
+
+/* ------------------------------------------------------------- agents */
+
+.agents {
+  grid-area: agents;
+  min-width: 0;
+}
+
+.agentList,
+.pageGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  border-top: 1px solid #f0f0f2;
+}
+
+.agent:first-child {
+  border-top: 0;
+}
+
+.agentTile {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 2px solid #ffffff;
-  border-radius: 50% 50% 50% 4px;
-  background: var(--tone);
-  box-shadow: 0 3px 10px rgba(17, 17, 17, 0.22);
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffffff;
+  border-radius: 7px;
+  background: var(--t);
 }
 
-.pinButton { top: 190px; left: 144px; }
-.pinCards { top: 258px; left: 206px; }
-.pinCopy { top: 150px; left: 310px; }
-.pinHeadline { top: 78px; left: 320px; }
-
-.pinFixed {
-  background: var(--green);
-}
-
-.pin1 { animation: pin1 var(--loop) ease infinite; }
-.pin2 { animation: pin2 var(--loop) ease infinite; }
-.pin3 { animation: pin3 var(--loop) ease infinite; }
-.pin4 { animation: pin4 var(--loop) ease infinite; }
-.pinFixed { animation: fixedIn var(--loop) ease infinite; }
-
-/* The team's note: a comment card beside its pin. */
-.note {
+/* A grey wash over the icon until the agent starts: lifting it is the
+   "light up". */
+.agentCover {
   position: absolute;
-  top: 70px;
-  left: 356px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 222px;
-  padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--tone) 30%, #ffffff);
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--ink);
-  animation: note var(--loop) ease infinite;
+  inset: 0;
+  border-radius: inherit;
+  background: #eef0f3;
+  opacity: 0;
+  animation: lift 300ms var(--ease-out) var(--run) both;
 }
 
-.note b {
-  font-size: 12px;
-  color: var(--tone);
-}
-
-/* The client's stamp, set at a slant over the cards. */
-.stamp {
-  position: absolute;
-  top: 286px;
-  left: 404px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 22px;
-  border: 3px solid var(--green);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--green);
-  transform: rotate(-8deg);
-  animation: stamp var(--loop) ease infinite;
-}
-
-.stamp b {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.stamp span {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* --------------------------------------------------------------- panel */
-
-.panel {
-  display: flex;
-  flex-direction: column;
-}
-
-.panelHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 52px;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-}
-
-.legend {
-  display: inline-flex;
-  gap: 14px;
-  font-size: 12px;
+.agentName {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
   font-weight: 600;
-  color: var(--muted);
 }
 
-.legendItem {
+/* Three chips stacked in one cell, so the status changes in place. */
+.status {
+  display: grid;
+  justify-items: end;
+}
+
+.chip {
+  grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.legendItem::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--tone);
-}
-
-.list {
-  margin: 0;
-  padding: 4px 8px;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 64px;
-  padding: 0 12px;
-  border-bottom: 1px solid #f0f0f2;
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
-.row1 { animation: row1 var(--loop) ease infinite; }
-.row2 { animation: row2 var(--loop) ease infinite; }
-.row3 { animation: row3 var(--loop) ease infinite; }
-.row4 { animation: row4 var(--loop) ease infinite; }
-
-.rowDot {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--tone);
-  font-size: 11px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 700;
-  color: #ffffff;
+  white-space: nowrap;
 }
 
-.rowText {
+.waiting {
+  color: var(--faint);
+  opacity: 0;
+  animation: lift 200ms var(--ease-out) var(--run) both;
+}
+
+.waiting::before,
+.running::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.running {
+  background: var(--t);
+  color: var(--c);
+  opacity: 0;
+  animation:
+    show 200ms var(--ease-out) var(--run) both,
+    lift 200ms var(--ease-out) var(--done) forwards;
+}
+
+.running::before {
+  background: currentColor;
+}
+
+.result {
+  background: var(--t);
+  color: var(--c);
+  animation: land 260ms var(--ease-out) var(--done) both;
+}
+
+.clear {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+  background: #e9f9ef;
+  color: var(--green);
+}
+
+/* -------------------------------------------------------------- pages */
+
+.pages {
+  grid-area: pages;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
 }
 
-.rowText b {
-  font-size: 14.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.pageGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 12px 14px;
 }
 
-.rowText span {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  flex: 1;
+  border: 1px solid #e4e5ea;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.thumb i {
+  position: absolute;
+  left: 8%;
+  border-radius: 3px;
+  background: var(--block);
+}
+
+.thumbNav { top: 9%; width: 84%; height: 6px; }
+.thumbHero { top: 24%; width: 84%; height: 38%; background: #eceef2 !important; }
+.thumbLine { top: 70%; width: 70%; height: 6px; background: var(--block-dark) !important; }
+.thumbLineShort { top: 82%; width: 46%; height: 6px; }
+
+/* A white veil over the page until it is scanned. */
+.thumbVeil {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.78);
+  opacity: 0;
+  animation: lift 400ms var(--ease-out) var(--scan) both;
+}
+
+/* What was found on the page, landing as the veil lifts. */
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  animation: land 260ms var(--ease-out) calc(var(--scan) + 120ms) both;
+}
+
+.path {
   font-size: 12px;
   font-weight: 600;
-  color: var(--tone);
+  line-height: 16px;
+  color: var(--muted);
 }
 
-.fixed {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #e9f9ef;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--green);
-  animation: fixedIn var(--loop) ease infinite;
-}
+/* ---------------------------------------------------- the summary, the end */
 
-.approval {
+.summary {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  margin: auto 16px 16px;
+  margin-top: 16px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: #111111;
+  background: var(--ink);
   color: #ffffff;
-  animation: approval var(--loop) ease infinite;
+  animation: rise 500ms var(--ease-out) var(--summary) both;
 }
 
-.approvalIcon {
+.summaryIcon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 30px;
@@ -496,100 +486,60 @@
   background: var(--green);
 }
 
-.approvalText {
+.summaryText {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.approvalText b {
-  font-size: 13.5px;
+.summaryText b {
+  font-size: 14px;
   color: #ffffff;
 }
 
-.approvalText span {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+.summaryText span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* ----------------------------------------------------------- keyframes */
 
-@keyframes pin1 {
-  0%, 6% { opacity: 0; transform: translateY(-14px); }
-  8.5%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes charIn {
+  from { opacity: 0; }
 }
 
-@keyframes pin2 {
-  0%, 14% { opacity: 0; transform: translateY(-14px); }
-  16.5%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+/* On for as long as the animation runs, then off again: the last frame
+   matches the hidden base style, so filling forwards leaves no caret. */
+@keyframes caretOn {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-@keyframes pin3 {
-  0%, 22% { opacity: 0; transform: translateY(-14px); }
-  24.5%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes show {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes pin4 {
-  0%, 34% { opacity: 0; transform: translateY(-14px); }
-  36.5%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes lift {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
-@keyframes row1 {
-  0%, 8% { opacity: 0; transform: translateY(8px); }
-  11%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes land {
+  from { opacity: 0; transform: scale(0.9); }
 }
 
-@keyframes row2 {
-  0%, 16% { opacity: 0; transform: translateY(8px); }
-  19%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
-@keyframes row3 {
-  0%, 24% { opacity: 0; transform: translateY(8px); }
-  27%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
-}
-
-@keyframes row4 {
-  0%, 37% { opacity: 0; transform: translateY(8px); }
-  40%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
-}
-
-@keyframes note {
-  0%, 36% { opacity: 0; transform: translateY(8px) scale(0.96); }
-  39%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
-}
-
-@keyframes fixedIn {
-  0%, 50% { opacity: 0; transform: scale(0.8); }
-  53%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
-}
-
-/* Lands big and settles, like a rubber stamp. */
-@keyframes stamp {
-  0%, 64% { opacity: 0; transform: rotate(-8deg) scale(1.6); }
-  66.5% { opacity: 1; transform: rotate(-8deg) scale(0.96); }
-  68%, 92% { opacity: 1; transform: rotate(-8deg) scale(1); }
-  96%, 100% { opacity: 0; transform: rotate(-8deg) scale(1); }
-}
-
-@keyframes approval {
-  0%, 66% { opacity: 0; transform: translateY(14px); }
-  69%, 92% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes press {
+  50% { transform: scale(0.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root * {
+  .root *,
+  .root *::after {
     animation: none !important;
   }
 }
