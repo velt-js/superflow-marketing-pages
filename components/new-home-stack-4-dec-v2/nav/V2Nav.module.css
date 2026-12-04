@@ -1,0 +1,65 @@
+/* V2Nav: in-flow logo over the hero, one fixed pill. */
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: var(--v2-nav-h);
+  pointer-events: none;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: calc(var(--v2-w-wide) + 2 * var(--v2-gutter));
+  height: var(--v2-nav-h);
+  margin-inline: auto;
+  padding-inline: var(--v2-gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.mark {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.fixed .inner {
+  justify-content: flex-end;
+}
+
+.cta {
+  pointer-events: auto;
+}

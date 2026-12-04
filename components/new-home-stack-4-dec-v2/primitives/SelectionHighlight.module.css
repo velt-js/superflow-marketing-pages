@@ -1,0 +1,79 @@
+/* SelectionHighlight. Base = fully selected. data-state="empty" then "grow". */
+
+.mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  padding-inline: 0.04em;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--v2-selection);
+  clip-path: inset(0 0 0 0);
+}
+
+.text {
+  position: relative;
+  color: var(--v2-selected-ink);
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--v2-blue);
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background-color: var(--v2-blue);
+}
+
+.start {
+  left: -1.5px;
+}
+
+.start::after {
+  top: -10px;
+}
+
+.end {
+  right: -1.5px;
+}
+
+.end::after {
+  bottom: -10px;
+}
+
+.mark[data-state="empty"] .fill {
+  clip-path: inset(0 100% 0 0);
+}
+
+.mark[data-state="empty"] .text {
+  color: inherit;
+}
+
+.mark[data-state="empty"] .end {
+  transform: translateX(calc(-1 * var(--v2-sel-w, 0px)));
+}
+
+.mark[data-state="grow"] .fill {
+  transition: clip-path var(--v2-d-highlight) var(--v2-ease-rise);
+}
+
+.mark[data-state="grow"] .end {
+  transition: transform var(--v2-d-highlight) var(--v2-ease-rise);
+}
+
+.mark[data-state="grow"] .text {
+  transition: color var(--v2-d-highlight) var(--v2-ease-rise);
+}

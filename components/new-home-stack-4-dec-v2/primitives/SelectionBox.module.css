@@ -1,0 +1,77 @@
+/* SelectionBox: dashed frame, six square handles. */
+
+.box {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-sm {
+  padding: 8px 12px;
+}
+
+.pad-md {
+  padding: 18px 24px;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--v2-line-strong);
+  pointer-events: none;
+  transition: border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  background-color: var(--v2-handle-fill);
+  border: 1px solid var(--v2-line-strong);
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.tl,
+.tm,
+.tr {
+  top: -6px;
+}
+
+.bl,
+.bm,
+.br {
+  bottom: -6px;
+}
+
+.tl,
+.bl {
+  left: -6px;
+}
+
+.tr,
+.br {
+  right: -6px;
+}
+
+.tm,
+.bm {
+  left: calc(50% - 5px);
+}
+
+.box[data-draggable] {
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.box[data-dragging] .frame {
+  border-color: rgba(8, 89, 212, 0.8);
+  background-color: rgba(8, 89, 212, 0.06);
+}

@@ -1,0 +1,77 @@
+/* ScrollFill: ghost words inking in with scroll. */
+
+.inline,
+.pinned {
+  position: relative;
+}
+
+/* JS adds data-armed: the block grows a screen plus the pin distance, and
+   the statement holds still in the middle while it fills. */
+.pinned[data-armed] {
+  height: calc(100svh + var(--v2-pin, 0px));
+}
+
+.pinned[data-armed] .sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100svh;
+  box-sizing: border-box;
+  padding-block: var(--v2-sp-120);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v2-sp-40);
+  text-align: center;
+}
+
+.statement {
+  max-width: 950px;
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--v2-ls-display);
+  text-wrap: balance;
+}
+
+.sub {
+  max-width: 640px;
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-sub);
+  font-weight: 700;
+  line-height: var(--v2-lh-snug);
+  text-wrap: balance;
+}
+
+.word {
+  color: var(--v2-ink);
+  -webkit-text-stroke: 1px transparent;
+  transition:
+    color var(--v2-d-word) ease,
+    -webkit-text-stroke-color var(--v2-d-word) ease;
+}
+
+.block[data-armed] .word:not([data-on]) {
+  color: var(--v2-ghost);
+  -webkit-text-stroke-color: var(--v2-ghost-stroke);
+}
+
+@media (max-width: 1023px) {
+  .block {
+    gap: var(--v2-sp-25);
+  }
+
+  .pinned[data-armed] .sticky {
+    padding-block: 70px 60px;
+  }
+}

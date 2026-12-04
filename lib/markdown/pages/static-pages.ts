@@ -60,6 +60,7 @@ import {
   STACK_HOME_PATH,
   buildStackFaq,
 } from "@/components/new-home-stack-4-dec/content";
+import { STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -297,14 +298,16 @@ function homeDoc(): AgentDoc {
 
 /**
  * /new-home-stack-4-dec, a draft homepage that follows one client site from
- * the agents' first review to checks after launch. Read from the same copy
- * module as the page. Noindex and out of the sitemap, like the page.
+ * the agents' first review to checks after launch, and its restyled twin
+ * /new-home-stack-4-dec-v2, which has the same words. Read from the same copy
+ * module as both pages. Noindex and out of the sitemap, like the pages.
+ * @param path - Which of the two drafts the copy is for.
  */
-function stackHomeDoc(): AgentDoc {
+function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
   return {
     title: `Superflow: ${STACK_HOME_TITLE}`,
     summary: STACK_HOME_DESCRIPTION,
-    path: STACK_HOME_PATH,
+    path,
     kind: "Homepage (draft)",
     facts: [
       { label: "Code on the site", value: "None for the agents and monitoring. Add a site by its URL." },
@@ -659,7 +662,8 @@ function surveyReportDoc(): AgentDoc {
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [MONITORING_HOME_PATH]: homeDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
-  [STACK_HOME_PATH]: stackHomeDoc,
+  [STACK_HOME_PATH]: () => stackHomeDoc(STACK_HOME_PATH),
+  [STACK_HOME_V2_PATH]: () => stackHomeDoc(STACK_HOME_V2_PATH),
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,

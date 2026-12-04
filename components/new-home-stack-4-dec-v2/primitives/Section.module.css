@@ -1,0 +1,58 @@
+/* V2Section and V2Container. Tokens from theme.module.css. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.space-default {
+  padding-block: var(--v2-section-y);
+}
+
+.space-tight {
+  padding-block: calc(var(--v2-section-y) / 2);
+}
+
+.space-none {
+  padding-block: 0;
+}
+
+.tone-plain {
+  background-color: transparent;
+}
+
+.tone-warm {
+  background-color: var(--v2-warm);
+}
+
+.tone-footer {
+  background-color: var(--v2-footer-bg);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--v2-gutter);
+  box-sizing: border-box;
+}
+
+.wide {
+  max-width: calc(var(--v2-w-wide) + 2 * var(--v2-gutter));
+}
+
+.narrow {
+  max-width: calc(var(--v2-w-narrow) + 2 * var(--v2-gutter));
+}
+
+.prose {
+  max-width: calc(var(--v2-w-prose) + 2 * var(--v2-gutter));
+}
+
+.full {
+  position: relative;
+  z-index: 1;
+}

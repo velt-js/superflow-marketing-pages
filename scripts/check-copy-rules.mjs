@@ -29,6 +29,8 @@ const DEFAULT_TARGETS = [
   "components/home-2026/AgentsCatchSection.module.css",
   "components/new-home-stack-4-dec",
   "app/new-home-stack-4-dec",
+  "components/new-home-stack-4-dec-v2",
+  "app/new-home-stack-4-dec-v2",
   "lib/solutions",
   "app/solutions",
   "sanity/schemas/solutionPage.ts",

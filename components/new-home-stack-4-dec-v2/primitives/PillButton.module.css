@@ -1,0 +1,112 @@
+/* PillButton. Color swaps on hover (mouse only), a small press on :active. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--v2-r-pill);
+  font-family: var(--v2-font-sans);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--v2-d-button) var(--v2-ease-button),
+    color var(--v2-d-button) var(--v2-ease-button),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme),
+    transform var(--v2-d-press) var(--v2-ease-press);
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+/* ----------------------------------------------------------------- sizes */
+
+.lg {
+  min-height: 50px;
+  padding: 14px 54px;
+  font-size: var(--v2-fs-btn);
+}
+
+.sm {
+  min-height: 31px;
+  padding: 7px 15px;
+  font-size: var(--v2-fs-btn-sm);
+}
+
+@media (max-width: 1023px) {
+  .lg {
+    min-height: 46px;
+    padding: 12px 40px;
+  }
+
+  .block {
+    display: flex;
+    width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------- variants */
+
+.primary {
+  background-color: var(--v2-blue);
+  color: #ffffff;
+}
+
+.dark {
+  background-color: var(--v2-pill-dark);
+  color: #ffffff;
+}
+
+/* The ring is an inset shadow, so filling it changes no layout. */
+.outline {
+  background-color: transparent;
+  color: var(--v2-blue);
+  box-shadow: inset 0 0 0 2px var(--v2-blue);
+}
+
+.outline-light {
+  background-color: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.outline.sm,
+.outline-light.sm {
+  min-height: 34px;
+  padding: 7px 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background-color: var(--v2-blue-hover);
+  }
+
+  .dark:hover {
+    background-color: var(--v2-pill-dark-hover);
+    color: var(--v2-pill-dark-hover-ink);
+  }
+
+  .outline:hover,
+  [data-v2-hover-fill]:hover .outline {
+    background-color: var(--v2-blue);
+    color: #ffffff;
+  }
+
+  .outline-light:hover,
+  [data-v2-hover-fill]:hover .outline-light {
+    background-color: #ffffff;
+    color: var(--v2-blue);
+  }
+}
