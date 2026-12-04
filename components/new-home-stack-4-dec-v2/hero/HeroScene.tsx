@@ -240,7 +240,7 @@ export default function HeroScene({ layer }: { layer: "back" | "front" }) {
       <div ref={rootRef} className={s.sceneFront} aria-hidden="true">
         {SCENE_CURSORS.map((cursor, index) => {
           const name = HERO_AGENTS[index];
-          if (!name) return null;
+          if (!name || cursor.off) return null;
           return (
             <div
               key={name}
