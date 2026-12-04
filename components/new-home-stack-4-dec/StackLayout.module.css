@@ -40,7 +40,7 @@
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: center;
+  align-items: start;
   gap: 40px;
 }
 
@@ -82,11 +82,11 @@
 
 @media (max-width: 560px) {
   .card {
-    padding: 20px;
+    padding: 16px;
   }
 
   .visual {
-    padding: 16px;
+    padding: 10px;
     min-height: 180px;
   }
 }

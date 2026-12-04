@@ -2,15 +2,18 @@ import Link from "next/link";
 import styles from "@/components/home-new-2026/Sections.module.css";
 import ReportCard from "@/components/monitoring-home-2026/ReportCard";
 import own from "./AfterLaunch.module.css";
+import AfterLaunchSchedule from "./AfterLaunchSchedule";
 import AfterLaunchTimeline from "./AfterLaunchTimeline";
-import { AFTER_CTA, AFTER_EYEBROW, AFTER_HEADING, AFTER_SUB } from "./content";
+import { StackCard, StackGrid, StackHeader } from "./StackLayout";
+import { AFTER_CARDS, AFTER_CTA, AFTER_EYEBROW, AFTER_HEADER_SUB, AFTER_HEADING } from "./content";
 
 /*
- * 5 / After launch. Copy on the left: the heading, a four-stop timeline that
- * fills as it comes into view, and a link to a sample report. On the right,
- * the monitoring homepage's client report card (Northwind Studio's October
- * report for Bright Smile Dental, the same sample client this page follows):
- * its score ring fills, its numbers count up and the "sent" line lands last.
+ * 5 / After launch. A centered header, then three cards: the checks on a
+ * schedule (a week ticking on, the uptime pulse), the checks after a deploy
+ * (the page changes, the checks run again, the alert lands in Slack), and a
+ * wide card with the monitoring homepage's client report (Northwind Studio's
+ * October report for Bright Smile Dental, the same sample client this page
+ * follows) beside a link to a sample report.
  */
 
 /**
@@ -20,20 +23,36 @@ import { AFTER_CTA, AFTER_EYEBROW, AFTER_HEADING, AFTER_SUB } from "./content";
  */
 const SAMPLE_REPORT_HREF = "/monitoring#report";
 
+const HEADING_ID = "after-launch-heading";
+
 export default function AfterLaunchSection() {
   return (
-    <section className={`${styles.section} ${styles.tinted}`} id="after-launch">
-      <div className={`${styles.inner} ${own.split}`}>
-        <div>
-          <p className={`${styles.eyebrow} ${own.eyebrow}`}>{AFTER_EYEBROW}</p>
-          <h2 className={styles.h2}>{AFTER_HEADING}</h2>
-          <p className={styles.sub}>{AFTER_SUB}</p>
-          <AfterLaunchTimeline />
-          <Link href={SAMPLE_REPORT_HREF} className={own.cta}>
-            {AFTER_CTA}
-          </Link>
-        </div>
-        <ReportCard />
+    <section className={`${styles.section} ${styles.tinted}`} id="after-launch" aria-labelledby={HEADING_ID}>
+      <div className={styles.inner}>
+        <StackHeader id={HEADING_ID} eyebrow={AFTER_EYEBROW} heading={AFTER_HEADING} sub={AFTER_HEADER_SUB} />
+        <StackGrid>
+          <StackCard title={AFTER_CARDS.schedule.title} text={AFTER_CARDS.schedule.text}>
+            <AfterLaunchSchedule />
+          </StackCard>
+          <StackCard title={AFTER_CARDS.deploy.title} text={AFTER_CARDS.deploy.text}>
+            <AfterLaunchTimeline />
+          </StackCard>
+          <StackCard
+            wide
+            split
+            title={AFTER_CARDS.report.title}
+            text={AFTER_CARDS.report.text}
+            action={
+              <Link href={SAMPLE_REPORT_HREF} className={own.cta}>
+                {AFTER_CTA}
+              </Link>
+            }
+          >
+            <div className={own.reportFit}>
+              <ReportCard />
+            </div>
+          </StackCard>
+        </StackGrid>
       </div>
     </section>
   );
