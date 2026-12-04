@@ -302,13 +302,14 @@
 .column {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
 /* The style's mono eyebrow: JetBrains Mono, 10px, uppercase. */
 .groupHeading {
   margin: 0;
-  padding: 8px 10px 6px;
+  padding: 8px 10px 10px;
   color: var(--v2-muted);
   font-family: var(--v2-font-code);
   font-size: var(--v2-fs-mono);
@@ -321,7 +322,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
+  padding: 10px;
   border-radius: 6px;
   color: var(--v2-ink);
   font-size: var(--v2-fs-btn-sm);
