@@ -7,3 +7,6 @@ export const CHAT_SOURCE = "Superflow MCP";
 
 /** Name tag on the person's cursor that presses Approve. */
 export const APPROVER_NAME = "You";
+
+/** Label over the row of AI tool logos under the lead line. */
+export const AGENT_LOGOS_LABEL = "Works with any MCP client";

@@ -58,6 +58,110 @@
   min-width: 0;
 }
 
+/* ------------------------------------------------------- agent logos */
+
+/* "Works with any MCP client": a mono label on a dotted rule, then six
+   small app tiles with their names under them. */
+.agents {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 48px;
+}
+
+.agentsLabel {
+  padding-bottom: 10px;
+  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+.agentRow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* AppTile's glass vanishes on the dark panel, so the tile gets its own fill
+   (a step lighter than the panel) and a hairline edge. */
+.agents .agentTile {
+  --agent-tile: #ffffff;
+  background-color: var(--agent-tile);
+  box-shadow:
+    0 0 0 1px var(--v2-line),
+    var(--v2-chip-shadow);
+  transition:
+    transform var(--v2-d-hover) var(--v2-ease-theme),
+    background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+:global([data-v2-theme="dark"]) .agents .agentTile {
+  --agent-tile: #1a1a1a;
+}
+
+/* Black marks draw in the ink token; Claude and Gemini keep their brand
+   color, which reads on both the light and the dark panel. */
+.agentMark {
+  display: block;
+  color: var(--agent-brand, var(--v2-ink));
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.agentName {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--v2-muted);
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+/* As on the integrations wall: gray at rest, in color with a 1.03 lift
+   under the mouse. Touch screens keep the colors above. */
+@media (hover: hover) and (pointer: fine) {
+  .agentMark {
+    color: var(--v2-muted);
+  }
+
+  .agent:hover .agentMark {
+    color: var(--agent-brand, var(--v2-ink));
+    transition-duration: var(--v2-d-hover);
+  }
+
+  .agent:hover .agentName {
+    color: var(--v2-ink);
+    transition-duration: var(--v2-d-hover);
+  }
+
+  .agent:hover .agentTile {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents .agentTile {
+    transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+  }
+
+  .agent:hover .agentTile {
+    transform: none;
+  }
+}
+
 /* ----------------------------------------------------------------- chat */
 
 .chat {
@@ -414,6 +518,25 @@
 
   .copy .lead {
     margin-top: 24px;
+  }
+
+  .agents {
+    max-width: none;
+    margin-top: 32px;
+  }
+
+  .agentRow {
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .agents .agentTile {
+    width: 40px;
+    height: 40px;
+  }
+
+  .agentName {
+    font-size: 10px;
   }
 
   .chatHead {
