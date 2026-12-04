@@ -1,0 +1,92 @@
+/* Shared layout for /new-home-stack-4-dec: a centered header over full-width
+   cards, as in the Figma frame. Same tokens as home-new-2026: 20px card
+   radius, one border color, 8px spacing scale. */
+
+.header {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.headerSub {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1120px;
+  margin: 56px auto 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.words {
+  min-width: 0;
+}
+
+.action {
+  margin-top: 20px;
+}
+
+/* Where each card's picture sits: a tinted stage so the picture reads as a
+   picture on both white and tinted sections. */
+.visual {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 14px;
+  background: #f7f8fa;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 20px;
+  }
+
+  .visual {
+    padding: 16px;
+    min-height: 180px;
+  }
+}

@@ -34,7 +34,7 @@ const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ??
 
 /* ------------------------------------------------------------- 1. Hero */
 
-export const HERO_HEADLINE_LINES: readonly string[] = ["Catch issues before", "your client does."];
+export const HERO_HEADLINE_LINES: readonly string[] = ["Your first round of QA,", "done before you start."];
 export const HERO_SUBHEAD =
   "AI agents check every page of your client sites, before handoff and after launch. Your team keeps the final say. Add a site by its URL. Nothing to install.";
 export const HERO_CTA = "Scan a site free";
@@ -76,6 +76,17 @@ export const BEFORE_SUB =
   "Seven agents check links, images, mobile layout, accessibility, AI search, spelling and consistency. Add your own checks in plain words. Accept or reject each finding, then pin your own comments to the page.";
 export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number.";
 
+/** One card under a section's centered header, as laid out in the Figma frame. */
+export type StackCardCopy = { title: string; text: string };
+
+/** Header line for the section, shorter than BEFORE_SUB (which the .md keeps). */
+export const BEFORE_HEADER_SUB = "Agents check every page first. Your team reviews what they found.";
+export const BEFORE_CARDS = {
+  agents: { title: "Seven agents run first", text: "Links, images, mobile layout, accessibility, AI search, spelling and consistency." },
+  custom: { title: "Add your own checks", text: "Write a rule in plain words. Every page gets checked for it." },
+  decide: { title: "Accept or reject each finding", text: "Then pin your own comments to the page. You choose what your client sees." },
+} as const satisfies Record<string, StackCardCopy>;
+
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
 export const BEFORE_FINDINGS: readonly Finding[] = [
   { agent: "Image Inspector", text: "6 images with no alt text", decision: "accept" },
@@ -96,6 +107,11 @@ export const HANDOFF_POINTS: readonly string[] = [
   "Comments from a phone or a laptop",
   "Each approval saved with a name and a time",
 ];
+export const HANDOFF_HEADER_SUB = "Send a link. Your client comments and approves, with no account to make.";
+export const HANDOFF_CARDS = {
+  comment: { title: "Comments from a phone or a laptop", text: "Your client clicks the spot and types. No account, no app." },
+  record: { title: "Every approval, on record", text: "Saved with a name and a time, so no one asks who signed off." },
+} as const satisfies Record<string, StackCardCopy>;
 export const HANDOFF_CLIENT_COMMENT = "Can the button say Book now?";
 export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 
@@ -105,6 +121,12 @@ export const AFTER_EYEBROW = "After launch";
 export const AFTER_HEADING = "Launch day isn't the last check.";
 export const AFTER_SUB =
   "Superflow checks every page daily or weekly, and again after each deploy. What it finds goes to Slack or email. Each month your client gets a report with your logo on it.";
+export const AFTER_HEADER_SUB = "Once the site is live, Superflow keeps checking every page.";
+export const AFTER_CARDS = {
+  schedule: { title: "Daily or weekly checks", text: "Every page, on the schedule you pick. Uptime every 5 minutes." },
+  deploy: { title: "Checked again after each deploy", text: "When a page changes, the checks run again. What they find goes to Slack or email." },
+  report: { title: "A monthly report for your client", text: "One score, what changed and what got fixed, with your logo on it." },
+} as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
 export const AFTER_CTA = "See a sample report";
 
@@ -114,6 +136,7 @@ export const AI_EYEBROW = "Your AI agent";
 export const AI_HEADING = "Hand the fix to your AI agent. Approve it before it ships.";
 export const AI_SUB =
   "Claude or Cursor reads each finding over MCP, with the page, the screenshot and the steps. The agent drafts the fix in your code, you approve it, and Superflow checks the page again.";
+export const AI_HEADER_SUB = "Claude or Cursor reads each finding over MCP. You approve the fix before it ships.";
 export const AI_CHAT = {
   tool: "Claude",
   ask: `Fix the open Superflow issues on ${SAMPLE_SITE}`,
