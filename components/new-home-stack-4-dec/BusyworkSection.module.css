@@ -3,24 +3,17 @@
    border color, 8px spacing scale. Agent pins are blue, the team's purple,
    the same two colors as the hero picture. */
 
-.grid {
+.tokens {
   --agent: #1a78e0;
   --team: #7c3aed;
   --soft: #f5f6f8;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 64px;
-}
-
-.copy {
-  max-width: 520px;
 }
 
 /* ------------------------------------------------------------- picture */
 
+/* Fills the card's stage, so the page is as wide as the card. */
 .picture {
+  width: 100%;
   min-width: 0;
 }
 
@@ -79,35 +72,37 @@
 .phHeadlineShort,
 .phLine,
 .phLineShort,
+.phButton,
 .phImage,
 .phCards {
   position: absolute;
-  left: 24px;
+  left: 4%;
   border-radius: 5px;
 }
 
-.phNav { top: 20px; right: 24px; height: 8px; background: #eef0f3; }
-.phHeadline { top: 56px; width: 46%; height: 18px; background: #dfe2e7; }
-.phHeadlineShort { top: 82px; width: 34%; height: 18px; background: #dfe2e7; }
-.phLine { top: 120px; width: 44%; height: 8px; background: #eceef2; }
-.phLineShort { top: 136px; width: 32%; height: 8px; background: #eceef2; }
+.phNav { top: 20px; right: 4%; height: 8px; background: #eef0f3; }
+.phHeadline { top: 60px; width: 40%; height: 20px; background: #dfe2e7; }
+.phHeadlineShort { top: 90px; width: 30%; height: 20px; background: #dfe2e7; }
+.phLine { top: 132px; width: 38%; height: 8px; background: #eceef2; }
+.phLineShort { top: 148px; width: 28%; height: 8px; background: #eceef2; }
+.phButton { top: 176px; width: 120px; height: 28px; border-radius: 8px; background: #e4e7ec; }
 
 .phImage {
-  top: 56px;
+  top: 60px;
   left: auto;
-  right: 24px;
-  width: 36%;
-  height: 128px;
+  right: 4%;
+  width: 44%;
+  height: 160px;
   border-radius: 12px;
   background: #f1f2f5;
 }
 
 .phCards {
-  top: 212px;
-  right: 24px;
+  top: 256px;
+  right: 4%;
   bottom: 24px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
 }
 
@@ -116,29 +111,29 @@
   background: #f4f5f7;
 }
 
-/* The pins: a real list laid over the page, each one nudged in from the
-   left so they scatter rather than line up. */
+/* The pins: a real list laid over the page. On the wide card each pin
+   sits at its own spot (--left, --top) so they spread over the whole page;
+   on narrow screens they stack, each nudged in from the left (--x). */
 .pins {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
+  height: 400px;
   margin: 0;
-  padding: 48px 24px;
+  padding: 0;
   list-style: none;
 }
 
 .pin {
   --tone: var(--agent);
 
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 8px;
   row-gap: 2px;
-  max-width: calc(100% - var(--x));
-  margin-left: var(--x);
+  max-width: calc(100% - var(--left) - 12px);
   padding: 8px 14px 8px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -233,39 +228,30 @@
 
 /* ------------------------------------------------------------ responsive */
 
-@media (max-width: 1080px) {
-  .grid {
-    gap: 40px;
-  }
-}
-
-@media (max-width: 860px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .copy {
-    max-width: 640px;
-  }
-}
-
-/* Phones: the pins sit closer to the left edge so each fits on a line or
-   two. */
-@media (max-width: 620px) {
+/* Too narrow to scatter: the pins stack down the page, each nudged in from
+   the left so they still read as pins rather than a list. */
+@media (max-width: 720px) {
   .pins {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
+    height: auto;
     padding: 28px 16px;
   }
 
   .pin {
     --x-phone: calc(var(--x) * 0.4);
 
+    position: static;
     max-width: calc(100% - var(--x-phone));
     margin-left: var(--x-phone);
     font-size: 13.5px;
   }
 
-  .phImage {
+  .phImage,
+  .phButton,
+  .phCards {
     display: none;
   }
 
