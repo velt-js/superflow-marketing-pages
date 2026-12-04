@@ -431,7 +431,7 @@
   inset: 0;
   background: rgba(255, 255, 255, 0.78);
   opacity: 0;
-  animation: lift 400ms var(--ease-out) var(--scan) both;
+  animation: lift 300ms var(--ease-out) var(--scan) both;
 }
 
 /* What was found on the page, landing as the veil lifts. */
@@ -472,7 +472,7 @@
   border-radius: 12px;
   background: var(--ink);
   color: #ffffff;
-  animation: rise 500ms var(--ease-out) var(--summary) both;
+  animation: rise 300ms var(--ease-out) var(--summary) both;
 }
 
 .summaryIcon {
