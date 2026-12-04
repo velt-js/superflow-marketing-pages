@@ -1,0 +1,549 @@
+/*
+ * Before handoff: header, then three tall light cards with a caption under
+ * each. Picture motion: the base style is the finished picture; JS sets
+ * data-story="waiting" (start frame) and then "play" (transitions with
+ * per-part delays). Only transform, opacity and colors move.
+ */
+
+/* ------------------------------------------------------------ header */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--v2-sp-40);
+  margin-bottom: var(--v2-sp-80);
+}
+
+.headerMain {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--v2-sp-20);
+}
+
+.headerSub {
+  flex: 0 1 380px;
+  padding-bottom: 6px;
+}
+
+/* ------------------------------------------------------------- cards */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-20);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item > .cardBox {
+  display: flex;
+  flex: 1;
+}
+
+/* The hover selection: a dashed frame with handles, just outside the card. */
+.cardBox .hoverFrame {
+  inset: -8px;
+  opacity: 0;
+  transition: opacity var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 520px;
+  padding: var(--v2-sp-54);
+  overflow: hidden;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.card .cardTitle {
+  transition: color var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.cardText {
+  margin: var(--v2-sp-25) 0 0;
+  max-width: 360px;
+  color: var(--v2-text);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-card-body);
+  line-height: var(--v2-lh-body);
+  opacity: 0.8;
+}
+
+/* The picture sits at the foot of the card. */
+.slot {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: var(--v2-sp-40);
+}
+
+.caption {
+  margin-top: var(--v2-sp-25);
+  max-width: 420px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .hoverFrame {
+    opacity: 1;
+  }
+
+  .item:hover .cardTitle {
+    --v2-rule: var(--v2-line-strong);
+    color: var(--v2-blue);
+  }
+}
+
+/* ------------------------------------------------------- shared bits */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.customAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--v2-blue);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------- 1. agents */
+
+.agents {
+  width: 100%;
+  max-width: 320px;
+}
+
+.agentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 40px;
+  box-sizing: border-box;
+  padding-top: 4px;
+  background-image: linear-gradient(to right, var(--v2-line-strong) 50%, transparent 50%);
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+  background-size: 4px 1px;
+}
+
+.agentRow:last-child {
+  background-image: none;
+}
+
+.agentCursor {
+  display: block;
+  width: 15px;
+  height: 34px;
+}
+
+.status {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 8px;
+}
+
+.waitRing,
+.doneTick {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+
+.waitRing {
+  border: 1.5px dashed var(--v2-line-strong);
+  opacity: 0;
+}
+
+.doneTick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--v2-blue);
+  color: #ffffff;
+}
+
+/* Delays only while playing: entering "waiting" must be instant. */
+.agents[data-story="play"] .agentCursor,
+.agents[data-story="play"] .waitRing,
+.agents[data-story="play"] .doneTick {
+  transition-property: opacity, transform;
+  transition-delay: var(--done);
+}
+
+.agents[data-story="waiting"] .agentCursor {
+  opacity: 0.35;
+}
+
+.agents[data-story="waiting"] .waitRing {
+  opacity: 1;
+}
+
+.agents[data-story="waiting"] .doneTick {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.agents[data-story="play"] .agentCursor {
+  transition-duration: 0.3s;
+  transition-timing-function: var(--v2-ease-fade);
+}
+
+.agents[data-story="play"] .waitRing {
+  transition-duration: 0.2s;
+}
+
+.agents[data-story="play"] .doneTick {
+  transition-duration: 0.5s;
+  transition-timing-function: var(--v2-ease-pop);
+}
+
+/* ---------------------------------------------------- 2. custom check */
+
+.check {
+  width: 100%;
+  max-width: 330px;
+}
+
+.checkBox {
+  background-color: transparent;
+}
+
+.checkLabel {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.field {
+  margin: 0;
+  min-height: 74px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-r-field);
+  background-color: var(--v2-bg);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.char {
+  position: relative;
+}
+
+/* The caret rides the last typed character. */
+.char::after {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  right: -1px;
+  bottom: 0.05em;
+  width: 1.5px;
+  background-color: var(--v2-blue);
+  opacity: 0;
+}
+
+.found {
+  margin-top: var(--v2-sp-30);
+  margin-left: var(--v2-sp-20);
+  rotate: -2deg;
+}
+
+.check[data-story="waiting"] .char {
+  opacity: 0;
+}
+
+.check[data-story="waiting"] .found {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.check[data-story="play"] .char {
+  transition: opacity 0s linear var(--at);
+}
+
+/* Each character's caret shows for its own beat; the last one blinks. */
+.check[data-story="play"] .char::after {
+  animation: bh-caret var(--gap) step-end var(--at);
+}
+
+.check[data-story="play"] .word:last-child .char:last-child::after {
+  animation: bh-blink 0.8s step-end var(--at) 3;
+}
+
+/* The field is focused (blue edge) while the rule is written. */
+.check[data-story="play"] .field {
+  animation: bh-focus var(--typed) linear;
+}
+
+.check[data-story="play"] .found {
+  transition:
+    opacity 0.5s var(--v2-ease-fade) var(--found),
+    transform 0.6s var(--v2-ease-rise) var(--found);
+}
+
+@keyframes bh-caret {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes bh-blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bh-focus {
+  0%,
+  100% {
+    border-color: var(--v2-blue);
+  }
+}
+
+/* -------------------------------------------------------- 3. decisions */
+
+.decide {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding-bottom: 46px;
+}
+
+.findings {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  border-radius: var(--v2-r-tile);
+  background-color: var(--v2-bg);
+  box-shadow: var(--v2-chip-shadow);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-bubble);
+  line-height: 1.35;
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.findingAvatar {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.findingText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.findingAgent {
+  color: var(--v2-ink);
+  font-weight: 600;
+}
+
+.findingIssue {
+  color: var(--v2-text);
+  font-weight: 500;
+}
+
+.finding[data-decision="reject"] .findingText {
+  opacity: 0.45;
+}
+
+.pills {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--v2-r-pill);
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  color: var(--v2-text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillAccept.chosen {
+  background-color: var(--v2-blue);
+  box-shadow: inset 0 0 0 1px var(--v2-blue);
+  color: #ffffff;
+}
+
+.pillReject.chosen {
+  background-color: var(--v2-ink);
+  box-shadow: inset 0 0 0 1px var(--v2-ink);
+  color: var(--v2-bg);
+}
+
+.other {
+  opacity: 0.35;
+}
+
+/* The note hangs off the foot of the list, slightly turned. */
+.note {
+  position: absolute;
+  right: -14px;
+  bottom: 0;
+  rotate: 2deg;
+}
+
+.notePhoto {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+}
+
+.decide[data-story="waiting"] .finding {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.decide[data-story="waiting"] .pill {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  color: var(--v2-text);
+  opacity: 1;
+}
+
+.decide[data-story="waiting"] .finding[data-decision="reject"] .findingText {
+  opacity: 1;
+}
+
+.decide[data-story="waiting"] .note {
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+}
+
+.decide[data-story="play"] .finding {
+  transition:
+    opacity 0.5s var(--v2-ease-fade) var(--arrive),
+    transform 0.6s var(--v2-ease-rise) var(--arrive);
+}
+
+.decide[data-story="play"] .pill,
+.decide[data-story="play"] .findingText {
+  transition:
+    background-color 0.25s var(--v2-ease-theme) var(--decide),
+    box-shadow 0.25s var(--v2-ease-theme) var(--decide),
+    color 0.25s var(--v2-ease-theme) var(--decide),
+    opacity 0.3s var(--v2-ease-theme) var(--decide);
+}
+
+.decide[data-story="play"] .note {
+  transition:
+    opacity 0.5s var(--v2-ease-fade) var(--note),
+    transform 0.6s var(--v2-ease-pop) var(--note);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check .char::after,
+  .check .field {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------ sizes */
+
+@media (max-width: 1399px) {
+  .card {
+    min-height: 470px;
+    padding: 45px 30px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--v2-sp-20);
+    margin-bottom: var(--v2-sp-40);
+  }
+
+  .headerSub {
+    flex: none;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 45px;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 36px 28px;
+  }
+
+  .slot {
+    padding-top: var(--v2-sp-35);
+  }
+
+  .note {
+    right: -6px;
+  }
+}

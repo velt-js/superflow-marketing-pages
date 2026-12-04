@@ -1,0 +1,613 @@
+/*
+ * Busywork: the pinned statement, then the sample page with its comments.
+ * Every moving part's base style is its end state; JS only adds
+ * data-story="waiting" (hidden) and then "play" (the keyframes, each holding
+ * its first frame through its delay with `backwards`).
+ */
+
+.section {
+  position: relative;
+}
+
+/* ------------------------------------------------------- the statement */
+
+.statement {
+  position: relative;
+  isolation: isolate;
+  padding-inline: var(--v2-gutter);
+}
+
+/* Not pinned (no JS, reduced motion): give the words the room the pin
+   would have. */
+.fill:not([data-armed]) {
+  padding-block: var(--v2-sp-150) var(--v2-sp-80);
+}
+
+/* ---------------------------------------------------------- the stage */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--v2-sp-80) var(--v2-sp-150);
+}
+
+.scene {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: calc(var(--v2-w-narrow) + 2 * var(--v2-gutter));
+  margin-inline: auto;
+  padding-inline: var(--v2-gutter);
+}
+
+.canvas {
+  position: relative;
+  width: min(820px, 100% - 240px);
+}
+
+.frame {
+  box-shadow: var(--v2-chip-shadow);
+}
+
+/* The address, over the browser's bar (1px frame + 20px bar). */
+.url {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------- the sample page */
+
+.page {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.wire {
+  position: absolute;
+  border-radius: 3px;
+  background-color: var(--v2-wire);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.wLogo {
+  left: 4%;
+  top: 5%;
+  width: 10%;
+  height: 3.5%;
+}
+
+.wLink {
+  top: 6.2%;
+  width: 6%;
+  height: 1.8%;
+}
+
+.wLink1 {
+  left: 56%;
+}
+
+.wLink2 {
+  left: 65%;
+}
+
+.wLink3 {
+  left: 74%;
+}
+
+.wNavBtn {
+  left: 84%;
+  top: 4.3%;
+  width: 11%;
+  height: 5.5%;
+  border-radius: var(--v2-r-pill);
+}
+
+.wHead1 {
+  left: 5%;
+  top: 15%;
+  width: 42%;
+  height: 7%;
+}
+
+.wHead2 {
+  left: 5%;
+  top: 24.5%;
+  width: 30%;
+  height: 7%;
+}
+
+.wText1 {
+  left: 5%;
+  top: 37%;
+  width: 38%;
+  height: 2.4%;
+}
+
+.wText2 {
+  left: 5%;
+  top: 42%;
+  width: 32%;
+  height: 2.4%;
+}
+
+.wButton {
+  left: 5%;
+  top: 51%;
+  width: 15%;
+  height: 7.5%;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-frame);
+}
+
+.wImage {
+  left: 54%;
+  top: 15%;
+  width: 41%;
+  height: 46%;
+  border-radius: 6px;
+}
+
+.wCard {
+  top: 68%;
+  width: 28%;
+  height: 26%;
+  border-radius: 6px;
+}
+
+.wCard1 {
+  left: 5%;
+}
+
+.wCard2 {
+  left: 36%;
+}
+
+.wCard3 {
+  left: 67%;
+}
+
+/* ------------------------------------------------------------ pins */
+
+/* The pins share the page's box: below the 22px of frame and bar. */
+.pins {
+  position: absolute;
+  top: 22px;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pin {
+  --x: var(--dx);
+  --y: var(--dy);
+  --sx: var(--d-sx);
+  --sy: var(--d-sy);
+  --rx: var(--d-rx);
+  --ry: var(--d-ry);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0;
+  height: 0;
+}
+
+/* The bubble opens from the pin: its tail corner sits on it. */
+.bubbleAnchor {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  width: max-content;
+}
+
+.pin[data-side="left"] .bubbleAnchor {
+  right: 3px;
+  left: auto;
+}
+
+.bubbleWrap {
+  transform-origin: 0 100%;
+}
+
+.pin[data-side="left"] .bubbleWrap {
+  transform-origin: 100% 100%;
+}
+
+.pin[data-side="left"] .bubble {
+  border-radius: 20px 20px 1px 20px;
+}
+
+.bubble {
+  white-space: nowrap;
+}
+
+.bubblePhoto {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+}
+
+/* The cursor's tip sits on the pin, then parks at its rest offset. */
+.mover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  line-height: 0;
+  transform: translate(var(--rx), var(--ry));
+}
+
+/* The click: a ring opening at the tip. Hidden at rest. */
+.ring {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 2px solid var(--tone, var(--v2-blue));
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------ the people */
+
+.person {
+  position: relative;
+  display: inline-block;
+  width: 15px;
+  height: 17px;
+  color: var(--v2-ink);
+  pointer-events: none;
+}
+
+.personArrow {
+  display: block;
+  transform-origin: 1px 1px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
+
+.personTag {
+  position: absolute;
+  top: 16px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 2px;
+  border-radius: 0 8px 8px 8px;
+  background-color: var(--v2-ink);
+  color: var(--v2-bg);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-chip);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.personPhoto {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------- legend */
+
+.legend {
+  display: flex;
+  gap: var(--v2-sp-30);
+  margin: var(--v2-sp-50) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The arrow glyph, drawn with a clip so it takes the cursor's color. */
+.legendArrow {
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  clip-path: polygon(0 0, 100% 52%, 52% 62%, 30% 100%);
+}
+
+.legendAgent {
+  background-color: var(--v2-c-sky);
+}
+
+.legendTeam {
+  background-color: var(--v2-ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------- motion */
+
+.scene[data-story="waiting"] .mover,
+.scene[data-story="waiting"] .bubbleWrap {
+  opacity: 0;
+}
+
+.scene[data-story="play"] .mover {
+  animation:
+    bw-fly var(--run) linear var(--start) backwards,
+    bw-show 0.35s var(--v2-ease-fade) var(--start) backwards;
+}
+
+.scene[data-story="play"] .mover svg {
+  animation: bw-click 240ms ease var(--click);
+}
+
+.scene[data-story="play"] .ring {
+  animation: bw-ring 0.6s var(--v2-ease-rise) var(--click);
+}
+
+.scene[data-story="play"] .bubbleWrap {
+  animation:
+    bw-pop 0.6s var(--v2-ease-pop) var(--click) backwards,
+    bw-show 0.3s var(--v2-ease-fade) var(--click) backwards;
+}
+
+/* Fly in on easeInOutSine, arrive at 58%, click, then drift to rest. */
+@keyframes bw-fly {
+  0% {
+    transform: translate(var(--sx), var(--sy));
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+
+  58% {
+    transform: translate(0, 0);
+  }
+
+  74% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+
+  100% {
+    transform: translate(var(--rx), var(--ry));
+  }
+}
+
+@keyframes bw-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bw-click {
+  40% {
+    transform: scale(0.86);
+  }
+}
+
+@keyframes bw-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes bw-pop {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+@keyframes bw-visit {
+  0% {
+    opacity: 0;
+  }
+
+  8%,
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .mover,
+  .scene .mover svg,
+  .scene .ring,
+  .scene .bubbleWrap {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------- phones */
+
+@media (max-width: 1023px) {
+  .stage {
+    padding-block: var(--v2-sp-40) var(--v2-sp-80);
+  }
+
+  .canvas {
+    width: 100%;
+  }
+
+  .page {
+    aspect-ratio: 3 / 4;
+  }
+
+  .pin {
+    --x: var(--mx);
+    --y: var(--my);
+    --sx: var(--m-sx);
+    --sy: var(--m-sy);
+    --rx: var(--m-rx);
+    --ry: var(--m-ry);
+  }
+
+  .pin[data-m-side="right"] .bubbleAnchor {
+    right: auto;
+    left: 3px;
+  }
+
+  .pin[data-m-side="right"] .bubbleWrap {
+    transform-origin: 0 100%;
+  }
+
+  .pin[data-m-side="right"] .bubble {
+    border-radius: var(--v2-r-bubble);
+  }
+
+  .pin[data-m-side="left"] .bubbleAnchor {
+    right: 3px;
+    left: auto;
+  }
+
+  .pin[data-m-side="left"] .bubbleWrap {
+    transform-origin: 100% 100%;
+  }
+
+  .pin[data-m-side="left"] .bubble {
+    border-radius: 20px 20px 1px 20px;
+  }
+
+  .bubbleWrap {
+    scale: 0.78;
+  }
+
+  .mover > * {
+    scale: 0.85;
+    transform-origin: 0 0;
+  }
+
+  /* Phones keep it simple: each cursor visits, clicks and leaves, so the
+     finished page is just the comments. */
+  .mover {
+    opacity: 0;
+  }
+
+  .scene[data-story="play"] .mover {
+    animation:
+      bw-fly var(--run) linear var(--start) backwards,
+      bw-visit var(--run) linear var(--start) backwards;
+  }
+
+  .wLogo {
+    left: 6%;
+    top: 4%;
+    width: 22%;
+    height: 3%;
+  }
+
+  .wLink,
+  .wCard3 {
+    display: none;
+  }
+
+  .wNavBtn {
+    left: 70%;
+    top: 3.5%;
+    width: 24%;
+    height: 4.5%;
+  }
+
+  .wHead1 {
+    left: 6%;
+    top: 11%;
+    width: 80%;
+    height: 5.5%;
+  }
+
+  .wHead2 {
+    left: 6%;
+    top: 18%;
+    width: 58%;
+    height: 5.5%;
+  }
+
+  .wText1 {
+    left: 6%;
+    top: 27%;
+    width: 84%;
+    height: 2%;
+  }
+
+  .wText2 {
+    left: 6%;
+    top: 31%;
+    width: 68%;
+    height: 2%;
+  }
+
+  .wButton {
+    left: 6%;
+    top: 36.5%;
+    width: 32%;
+    height: 5.5%;
+  }
+
+  .wImage {
+    left: 6%;
+    top: 46%;
+    width: 88%;
+    height: 27%;
+  }
+
+  .wCard {
+    top: 77%;
+    width: 42%;
+    height: 18%;
+  }
+
+  .wCard1 {
+    left: 6%;
+  }
+
+  .wCard2 {
+    left: 52%;
+  }
+
+  .legend {
+    margin-top: var(--v2-sp-30);
+  }
+}
