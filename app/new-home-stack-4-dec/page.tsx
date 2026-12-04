@@ -22,6 +22,7 @@ import AskSection from "@/components/new-home-stack-4-dec/AskSection";
 import {
   HERO_AGENTS,
   HERO_HEADLINE_LINES,
+  HERO_PROOF_LINE,
   HERO_SUBHEAD,
   LAST_ASK_HEADING,
   LAST_ASK_SUB,
@@ -52,6 +53,7 @@ export default function NewHomeStackPage() {
         staticArtifactLight
         compactHeadline
         agentLabels={HERO_AGENTS}
+        trustedLabel={HERO_PROOF_LINE}
       />
       <BusyworkSection />
       <BeforeHandoffSection />

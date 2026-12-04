@@ -135,6 +135,8 @@ export interface HeroProps {
   agentLabels?: readonly string[];
   /** Hide the "Trusted by" logo strip (pages that carry their own logo strip). */
   hideTrusted?: boolean;
+  /** Replaces the "Trusted by" line over the logo strip. Omit for the default. */
+  trustedLabel?: string;
 }
 
 /** A customer/partner logo shown in the trust strip. */
@@ -197,6 +199,7 @@ export default function Hero({
   compactHeadline = false,
   agentLabels,
   hideTrusted = false,
+  trustedLabel,
 }: HeroProps = {}) {
   const resolvedHeadlineLines =
     headlineLines && headlineLines.length > 0 ? headlineLines : HEADLINE_LINES;
@@ -287,12 +290,16 @@ export default function Hero({
 
         {!hideTrusted && (
         <div className={styles.trusted}>
+          {trustedLabel ? (
+            <p className={styles.trustedLabel}>{trustedLabel}</p>
+          ) : (
           <p className={styles.trustedLabel}>
             {"Trusted by "}
             <span className={styles.trustedAccent}>web</span>
             {" and "}
             <span className={styles.trustedAccent}>marketing agencies</span>.
           </p>
+          )}
           <div className={styles.logoCarousel}>
             <div className={styles.logoTrack}>
               {CAROUSEL_LOGOS.map((logo, index) => {

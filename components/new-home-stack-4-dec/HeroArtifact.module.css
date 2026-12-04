@@ -1,0 +1,595 @@
+/* Hero visual for /new-home-stack-4-dec. Fixed 1120x460 stage, scaled down
+   with container queries (the same steps as the homepage HeroWatchArtifact).
+   Colors are set explicitly because the hero's text color is white.
+
+   One 14s loop, every part keyed to the same clock:
+      6% Link Checker pins     14% Image Inspector   22% Proofreader
+     34% the copywriter's note                       50% the link comes back fixed
+     64% the client stamps the page Approved         92% everything fades, then
+     the loop starts again.
+   Every animated element's base style is its END state, so reduced motion
+   (animations off) shows the finished, approved page. */
+
+.root {
+  --ink: #111111;
+  --muted: #6b6b70;
+  --line: #e7e7eb;
+  --soft: #f5f6f8;
+  --agent: #1a78e0;
+  --team: #7c3aed;
+  --green: #16a34a;
+  --loop: 14s;
+  --s: 1;
+
+  container-type: inline-size;
+  width: 100%;
+  padding-block: 28px;
+  color: var(--ink);
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: calc(460px * var(--s));
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1120px;
+  height: 460px;
+  margin-left: -560px;
+  display: grid;
+  grid-template-columns: 660px 1fr;
+  gap: 28px;
+  transform: scale(var(--s));
+  transform-origin: top center;
+}
+
+@container (max-width: 1160px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 1040px) { .frame, .stage { --s: 0.82; } }
+@container (max-width: 920px) { .frame, .stage { --s: 0.71; } }
+@container (max-width: 800px) { .frame, .stage { --s: 0.6; } }
+@container (max-width: 680px) { .frame, .stage { --s: 0.49; } }
+
+/* Phones: shrunk whole, the list's text would be 4px tall. Stack it instead
+   in a 432px column: the page shrunk to fit on top, the list at full size
+   below it, and the column scaled in finer steps. */
+@container (max-width: 560px) {
+  .frame,
+  .stage {
+    --s: 1;
+    --h: 697px;
+  }
+
+  .frame {
+    height: calc(var(--h) * var(--s));
+  }
+
+  .stage {
+    width: 432px;
+    height: var(--h);
+    margin-left: -216px;
+    grid-template-columns: 432px;
+    grid-template-rows: 301px 380px;
+    gap: 16px;
+  }
+
+  /* 660x460 shown at 432x301. */
+  .browser {
+    width: 660px;
+    height: 460px;
+    transform: scale(0.6545);
+    transform-origin: top left;
+  }
+
+  /* Scoped to .stage so they win over the base rules further down. */
+  .stage .row {
+    height: 56px;
+  }
+
+  .stage .approval {
+    margin-top: 12px;
+  }
+}
+
+@container (max-width: 440px) { .frame, .stage { --s: 0.92; } }
+@container (max-width: 400px) { .frame, .stage { --s: 0.84; } }
+@container (max-width: 364px) { .frame, .stage { --s: 0.76; } }
+@container (max-width: 328px) { .frame, .stage { --s: 0.7; } }
+@container (max-width: 302px) { .frame, .stage { --s: 0.64; } }
+@container (max-width: 276px) { .frame, .stage { --s: 0.58; } }
+@container (max-width: 250px) { .frame, .stage { --s: 0.53; } }
+
+.browser,
+.panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(17, 17, 17, 0.06);
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------- browser */
+
+.browser {
+  display: flex;
+  flex-direction: column;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.lights {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9d9de;
+}
+
+.url {
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.page {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 28px;
+  border-bottom: 1px solid #f0f0f2;
+  font-family: var(--font-adamina), Georgia, serif;
+  font-size: 15px;
+}
+
+.nav b {
+  font-weight: 400;
+}
+
+.navLinks {
+  display: flex;
+  gap: 16px;
+}
+
+.navLinks i {
+  width: 40px;
+  height: 7px;
+  border-radius: 4px;
+  background: #e3e5ea;
+}
+
+.headline,
+.headlineShort,
+.copyLine,
+.copyLineShort,
+.image,
+.button {
+  position: absolute;
+  left: 28px;
+  border-radius: 5px;
+}
+
+.headline { top: 88px; width: 300px; height: 20px; background: #cfd3da; }
+.headlineShort { top: 118px; width: 220px; height: 20px; background: #cfd3da; }
+.copyLine { top: 158px; width: 290px; height: 8px; background: #e3e5ea; }
+.copyLineShort { top: 174px; width: 210px; height: 8px; background: #e3e5ea; }
+
+.button {
+  top: 202px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 38px;
+  border-radius: 8px;
+  background: #1a3a6b;
+}
+
+.button i {
+  width: 72px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.image {
+  top: 88px;
+  left: 368px;
+  width: 262px;
+  height: 152px;
+  border-radius: 12px;
+  background: #eceef2;
+}
+
+.cards {
+  position: absolute;
+  top: 268px;
+  left: 28px;
+  right: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 120px;
+  padding: 10px;
+  border: 1px solid #f0f0f2;
+  border-radius: 10px;
+}
+
+.cardImage {
+  height: 56px;
+  border-radius: 6px;
+  background: #eceef2;
+}
+
+.card i {
+  width: 80%;
+  height: 7px;
+  border-radius: 4px;
+  background: #e3e5ea;
+}
+
+.card i:last-child {
+  width: 55%;
+}
+
+/* A numbered pin in the color of whoever left it. */
+.pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--tone);
+  box-shadow: 0 3px 10px rgba(17, 17, 17, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pinButton { top: 190px; left: 144px; }
+.pinCards { top: 258px; left: 206px; }
+.pinCopy { top: 150px; left: 310px; }
+.pinHeadline { top: 78px; left: 320px; }
+
+.pinFixed {
+  background: var(--green);
+}
+
+.pin1 { animation: pin1 var(--loop) ease infinite; }
+.pin2 { animation: pin2 var(--loop) ease infinite; }
+.pin3 { animation: pin3 var(--loop) ease infinite; }
+.pin4 { animation: pin4 var(--loop) ease infinite; }
+.pinFixed { animation: fixedIn var(--loop) ease infinite; }
+
+/* The team's note: a comment card beside its pin. */
+.note {
+  position: absolute;
+  top: 70px;
+  left: 356px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 222px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, #ffffff);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  animation: note var(--loop) ease infinite;
+}
+
+.note b {
+  font-size: 12px;
+  color: var(--tone);
+}
+
+/* The client's stamp, set at a slant over the cards. */
+.stamp {
+  position: absolute;
+  top: 286px;
+  left: 404px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 22px;
+  border: 3px solid var(--green);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--green);
+  transform: rotate(-8deg);
+  animation: stamp var(--loop) ease infinite;
+}
+
+.stamp b {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.stamp span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------- panel */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.legend {
+  display: inline-flex;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendItem::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.list {
+  margin: 0;
+  padding: 4px 8px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 12px;
+  border-bottom: 1px solid #f0f0f2;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row1 { animation: row1 var(--loop) ease infinite; }
+.row2 { animation: row2 var(--loop) ease infinite; }
+.row3 { animation: row3 var(--loop) ease infinite; }
+.row4 { animation: row4 var(--loop) ease infinite; }
+
+.rowDot {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tone);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowText b {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowText span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tone);
+}
+
+.fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e9f9ef;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  animation: fixedIn var(--loop) ease infinite;
+}
+
+.approval {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: auto 16px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #111111;
+  color: #ffffff;
+  animation: approval var(--loop) ease infinite;
+}
+
+.approvalIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--green);
+}
+
+.approvalText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.approvalText b {
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.approvalText span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ----------------------------------------------------------- keyframes */
+
+@keyframes pin1 {
+  0%, 6% { opacity: 0; transform: translateY(-14px); }
+  8.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes pin2 {
+  0%, 14% { opacity: 0; transform: translateY(-14px); }
+  16.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes pin3 {
+  0%, 22% { opacity: 0; transform: translateY(-14px); }
+  24.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes pin4 {
+  0%, 34% { opacity: 0; transform: translateY(-14px); }
+  36.5%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes row1 {
+  0%, 8% { opacity: 0; transform: translateY(8px); }
+  11%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes row2 {
+  0%, 16% { opacity: 0; transform: translateY(8px); }
+  19%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes row3 {
+  0%, 24% { opacity: 0; transform: translateY(8px); }
+  27%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes row4 {
+  0%, 37% { opacity: 0; transform: translateY(8px); }
+  40%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes note {
+  0%, 36% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  39%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes fixedIn {
+  0%, 50% { opacity: 0; transform: scale(0.8); }
+  53%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+/* Lands big and settles, like a rubber stamp. */
+@keyframes stamp {
+  0%, 64% { opacity: 0; transform: rotate(-8deg) scale(1.6); }
+  66.5% { opacity: 1; transform: rotate(-8deg) scale(0.96); }
+  68%, 92% { opacity: 1; transform: rotate(-8deg) scale(1); }
+  96%, 100% { opacity: 0; transform: rotate(-8deg) scale(1); }
+}
+
+@keyframes approval {
+  0%, 66% { opacity: 0; transform: translateY(14px); }
+  69%, 92% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+  }
+}
