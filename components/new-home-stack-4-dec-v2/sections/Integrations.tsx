@@ -38,7 +38,7 @@ export default function Integrations() {
       <V2Section labelledBy={HEADING_ID} texture="grid" className={s.section}>
         <header className={s.header}>
           <Reveal>
-            <RuledHeading id={HEADING_ID} size="h2">
+            <RuledHeading id={HEADING_ID} size="h2" align="center" rules={false} className={s.heading}>
               {INTEGRATIONS_TITLE}
             </RuledHeading>
           </Reveal>
