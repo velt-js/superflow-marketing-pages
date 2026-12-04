@@ -38,6 +38,26 @@ function markdownCell(cell: CellValue): string {
   }
 }
 import { SECURITY_EMAIL, SECURITY_SCOPE } from "@/components/security/security-contact";
+import {
+  AFTER_HEADING,
+  AFTER_SUB,
+  AI_HEADING,
+  AI_SUB,
+  ASK_HEADING,
+  ASK_SUB,
+  BEFORE_HEADING,
+  BEFORE_SUB,
+  BUSYWORK_HEADING,
+  BUSYWORK_SUB,
+  HANDOFF_HEADING,
+  HANDOFF_POINTS,
+  HANDOFF_SUB,
+  HERO_SUBHEAD as STACK_HERO_SUBHEAD,
+  PAGE_DESCRIPTION as STACK_HOME_DESCRIPTION,
+  PAGE_TITLE as STACK_HOME_TITLE,
+  STACK_HOME_PATH,
+  buildStackFaq,
+} from "@/components/new-home-stack-4-dec/content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -270,6 +290,36 @@ function homeDoc(): AgentDoc {
       nextStepsSection(),
     ],
     faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
+  };
+}
+
+/**
+ * /new-home-stack-4-dec, a draft homepage that follows one client site from
+ * the agents' first review to checks after launch. Read from the same copy
+ * module as the page. Noindex and out of the sitemap, like the page.
+ */
+function stackHomeDoc(): AgentDoc {
+  return {
+    title: `Superflow: ${STACK_HOME_TITLE}`,
+    summary: STACK_HOME_DESCRIPTION,
+    path: STACK_HOME_PATH,
+    kind: "Homepage (draft)",
+    facts: [
+      { label: "Code on the site", value: "None for the agents and monitoring. Add a site by its URL." },
+      ...placingFacts(),
+    ],
+    sections: [
+      { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
+      { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
+      { heading: "Before handoff", body: [`${BEFORE_HEADING} ${BEFORE_SUB}`] },
+      { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
+      { heading: "After launch", body: [`${AFTER_HEADING} ${AFTER_SUB}`] },
+      { heading: "Your AI agent", body: [`${AI_HEADING} ${AI_SUB}`] },
+      { heading: "Price", body: [`${ASK_HEADING} ${ASK_SUB}`] },
+      agentsSection(),
+      nextStepsSection(),
+    ],
+    faq: buildStackFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 
@@ -599,6 +649,7 @@ function surveyReportDoc(): AgentDoc {
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [MONITORING_HOME_PATH]: homeDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
+  [STACK_HOME_PATH]: stackHomeDoc,
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,
