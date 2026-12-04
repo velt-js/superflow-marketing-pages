@@ -9,24 +9,27 @@ import {
   HERO_AGENTS,
   type Finding,
 } from "@/components/new-home-stack-4-dec/content";
-import { AgentCursor, CommentBubble, MonoLabel, SelectionBox, cursorColor } from "@/components/new-home-stack-4-dec-v2/primitives";
+import { CommentBubble, MonoLabel, SelectionBox } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
 import { PersonAvatar } from "../busywork/PersonCursor";
-import { playOnce, sec } from "../busywork/playOnce";
+import { sec } from "../busywork/playOnce";
+import { playStory } from "./story";
 import {
   BEFORE_ACCEPT,
-  BEFORE_AGENT_DONE,
+  BEFORE_AGENT_PASS,
+  BEFORE_AGENT_RESULTS,
   BEFORE_CHECK_LABEL,
   BEFORE_DECIDED,
   BEFORE_REJECT,
+  beforeAgentFound,
 } from "./beforeHandoff.content";
 import s from "./BeforeHandoff.module.css";
 
 /*
  * The three pictures of Before handoff, one idea each. Each plays its short
- * story once when it is on screen and holds the last frame (see
- * ../busywork/playOnce). `delay` lets a picture wait for its card to finish
- * rising. The finished picture is the base style: no JS and reduced motion
+ * story once when it is on screen, holds the last frame, and replays from the
+ * start when a mouse hovers its card (see ./story). `delay` lets a picture
+ * wait for its card to finish rising. The finished picture is the base style: no JS and reduced motion
  * show it.
  */
 
@@ -34,19 +37,27 @@ import s from "./BeforeHandoff.module.css";
 const CUSTOM_AGENT = "Your check";
 const CUSTOM_FINDING = BEFORE_FINDINGS.find((finding) => finding.agent === CUSTOM_AGENT);
 
-/** A picture element that plays once, after `delay` ms. */
-function Story({ delay, className, children }: { delay: number; className: string; children: ReactNode }) {
+/**
+ * A picture that plays once in view and replays when a mouse hovers its card
+ * (the nearest `[data-replay-host]`). `duration` is one play, in seconds.
+ */
+function Story({ delay, duration, className, children }: { delay: number; duration: number; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
-    return playOnce(element, { threshold: 0.45, delay });
-  }, [delay]);
-  return (
-    <div ref={ref} className={className}>
-      {children}
-    </div>
-  );
+    const host = element.closest<HTMLElement>("[data-replay-host]");
+    return playStory(element, { threshold: 0.45, delay, duration: Math.round(duration * 1000), host });
+  }, [delay, duration]);
+  try {
+    return (
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+    );
+  } catch {
+    return null;
+  }
 }
 
 function TickGlyph() {
@@ -59,29 +70,75 @@ function TickGlyph() {
 
 /* ------------------------------------------------------------ 1. agents */
 
-/** Seconds between agents finishing. */
-const AGENT_GAP = 0.32;
+/** When the first agent starts, and the gap between starts (s). */
+const AGENT_START = 0.25;
+const AGENT_GAP = 0.15;
+/** Each agent runs this share of its v1 run time, so the card plays briskly. */
+const RUN_SCALE = 0.8;
+/** One spinner turn (s); the CSS keyframes agree. */
+const SPIN = 0.7;
+/** Result pop length (s). */
+const RESULT_POP = 0.5;
+
+const AGENT_ROWS = HERO_AGENTS.map((agent, index) => {
+  const result = BEFORE_AGENT_RESULTS[agent] ?? { found: 0, runs: 1200 };
+  const start = AGENT_START + index * AGENT_GAP;
+  const done = start + (result.runs / 1000) * RUN_SCALE;
+  return { agent, found: result.found, start, done };
+});
+const AGENTS_LENGTH = Math.max(...AGENT_ROWS.map((row) => row.done)) + RESULT_POP;
+
+function DoubleTickGlyph() {
+  return (
+    <svg width="16" height="12" viewBox="0 0 26 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M1.5 9.5l5 5L17 4" />
+      <path d="M11 13.5l1 1L23.5 4" />
+    </svg>
+  );
+}
 
 /**
- * The seven first-scan agents as a stack of their cursors, each with a status
- * at the end of its row. They start dim and waiting, and finish one by one.
+ * The seven first-scan agents, each its icon and name, as in the hero's
+ * comment bubbles. They start waiting, run (a small spinner) and land on a
+ * result out of order, as agents in parallel do: a green double tick when the
+ * agent passes, or a caution mark and its count.
  */
 export function AgentsPicture({ delay = 0 }: { delay?: number }) {
   try {
     return (
-      <Story delay={delay} className={s.agents}>
+      <Story delay={delay} duration={AGENTS_LENGTH} className={s.agents}>
         <ul className={s.agentList}>
-          {HERO_AGENTS.map((agent, index) => (
-            <li key={agent} className={s.agentRow} style={{ "--done": sec(0.35 + index * AGENT_GAP) } as CSSProperties}>
-              <span className={s.agentCursor}>
-                <AgentCursor name={agent} color={cursorColor(index)} />
+          {AGENT_ROWS.map((row) => (
+            <li
+              key={row.agent}
+              className={s.agentRow}
+              style={
+                {
+                  "--start": sec(row.start),
+                  "--running": sec(row.done - row.start),
+                  "--done": sec(row.done),
+                  "--spins": ((row.done - row.start) / SPIN).toFixed(2),
+                } as CSSProperties
+              }
+            >
+              <span className={s.agentIcon} style={{ backgroundColor: agentColors(row.agent).tint }} aria-hidden="true">
+                <AgentIcon name={row.agent} size={14} />
               </span>
-              <span className={s.srOnly}>{`${agent}: ${BEFORE_AGENT_DONE}`}</span>
+              <span className={s.agentName}>{row.agent}</span>
+              <span className={s.srOnly}>{`: ${row.found ? beforeAgentFound(row.found) : BEFORE_AGENT_PASS}`}</span>
               <span className={s.status} aria-hidden="true">
                 <span className={s.waitRing} />
-                <span className={s.doneTick}>
-                  <TickGlyph />
-                </span>
+                <span className={s.spinner} />
+                {row.found ? (
+                  <span className={`${s.result} ${s.issues}`}>
+                    <span className={s.caution}>!</span>
+                    {row.found}
+                  </span>
+                ) : (
+                  <span className={`${s.result} ${s.pass}`}>
+                    <DoubleTickGlyph />
+                  </span>
+                )}
               </span>
             </li>
           ))}
@@ -131,7 +188,7 @@ const FOUND_AT = TYPED_AT + 0.6;
 export function CheckPicture({ delay = 0 }: { delay?: number }) {
   try {
     return (
-      <Story delay={delay} className={s.check}>
+      <Story delay={delay} duration={FOUND_AT + 0.6} className={s.check}>
         <div style={{ "--typed": sec(TYPED_AT), "--gap": sec(TYPE_GAP), "--found": sec(FOUND_AT) } as CSSProperties}>
           <SelectionBox pad="sm" className={s.checkBox}>
             <MonoLabel as="span" className={s.checkLabel}>
@@ -233,7 +290,7 @@ function FindingRow({ finding, index }: { finding: Finding; index: number }) {
 export function DecidePicture({ delay = 0 }: { delay?: number }) {
   try {
     return (
-      <Story delay={delay} className={s.decide}>
+      <Story delay={delay} duration={NOTE_AT + 0.6} className={s.decide}>
         <ul className={s.findings}>
           {BEFORE_FINDINGS.map((finding, index) => (
             <FindingRow key={finding.text} finding={finding} index={index} />

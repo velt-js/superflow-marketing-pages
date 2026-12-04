@@ -86,7 +86,7 @@ export const BEFORE_CARDS = {
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
 export const BEFORE_FINDINGS: readonly Finding[] = [
-  { agent: "Image Inspector", text: "6 images with no alt text", decision: "accept" },
+  { agent: "Image Inspector", text: "3 images with no alt text", decision: "accept" },
   { agent: "Mobile Inspector", text: "Menu covers the logo below 380px", decision: "accept" },
   { agent: "Consistency Checker", text: "“Bright Smile” and “BrightSmile”", decision: "reject" },
   { agent: "Your check", text: "No phone number on /blog", decision: "accept" },

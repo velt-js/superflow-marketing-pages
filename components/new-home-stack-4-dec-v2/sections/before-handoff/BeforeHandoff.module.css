@@ -101,7 +101,6 @@
   }
 
   .item:hover .cardTitle {
-    --v2-rule: var(--v2-line-strong);
     color: var(--v2-blue);
   }
 }
@@ -145,13 +144,10 @@
 }
 
 .agentRow {
-  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   height: 40px;
-  box-sizing: border-box;
-  padding-top: 4px;
   background-image: linear-gradient(to right, var(--v2-line-strong) 50%, transparent 50%);
   background-position: 0 100%;
   background-repeat: repeat-x;
@@ -162,73 +158,161 @@
   background-image: none;
 }
 
-.agentCursor {
-  display: block;
-  width: 15px;
-  height: 34px;
+.agentIcon {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.agentName {
+  flex: 1;
+  min-width: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
 .status {
   position: relative;
-  width: 18px;
-  height: 18px;
-  margin-top: 8px;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  height: 22px;
 }
 
 .waitRing,
-.doneTick {
+.spinner {
   position: absolute;
-  inset: 0;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
   box-sizing: border-box;
   border-radius: 50%;
+  opacity: 0;
 }
 
 .waitRing {
   border: 1.5px dashed var(--v2-line-strong);
-  opacity: 0;
 }
 
-.doneTick {
-  display: flex;
+.spinner {
+  border: 2px solid var(--v2-line);
+  border-top-color: var(--v2-blue);
+}
+
+/* The result: a caution mark and count on soft amber, or a green double tick. */
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: var(--v2-r-pill);
+  font-family: var(--v2-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.issues {
+  padding: 0 9px 0 3px;
+  background-color: #fdf1dc;
+  color: #8a5300;
+}
+
+.caution {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--v2-blue);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #f59e0b;
   color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-/* Delays only while playing: entering "waiting" must be instant. */
-.agents[data-story="play"] .agentCursor,
-.agents[data-story="play"] .waitRing,
-.agents[data-story="play"] .doneTick {
-  transition-property: opacity, transform;
-  transition-delay: var(--done);
+.pass {
+  padding: 0 8px;
+  background-color: #e3f7ef;
+  color: #0e9f6e;
 }
 
-.agents[data-story="waiting"] .agentCursor {
-  opacity: 0.35;
+/* Waiting: dim, a dashed ring. Running: a small spinner. Then the result. */
+.agents[data-story="waiting"] .agentIcon,
+.agents[data-story="waiting"] .agentName {
+  opacity: 0.45;
 }
 
 .agents[data-story="waiting"] .waitRing {
   opacity: 1;
 }
 
-.agents[data-story="waiting"] .doneTick {
+.agents[data-story="waiting"] .result {
   opacity: 0;
-  transform: scale(0.5);
 }
 
-.agents[data-story="play"] .agentCursor {
-  transition-duration: 0.3s;
-  transition-timing-function: var(--v2-ease-fade);
+.agents[data-story="play"] .agentIcon,
+.agents[data-story="play"] .agentName {
+  animation: bh-dim var(--start) step-end;
 }
 
 .agents[data-story="play"] .waitRing {
-  transition-duration: 0.2s;
+  animation: bh-on var(--start) step-end;
 }
 
-.agents[data-story="play"] .doneTick {
-  transition-duration: 0.5s;
-  transition-timing-function: var(--v2-ease-pop);
+.agents[data-story="play"] .spinner {
+  animation:
+    bh-on var(--running) step-end var(--start),
+    bh-spin 0.7s linear var(--start) var(--spins);
+}
+
+.agents[data-story="play"] .result {
+  animation:
+    bh-result 0.5s var(--v2-ease-pop) var(--done) backwards,
+    bh-fade 0.3s var(--v2-ease-fade) var(--done) backwards;
+}
+
+@keyframes bh-on {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes bh-dim {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@keyframes bh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bh-result {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes bh-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---------------------------------------------------- 2. custom check */
@@ -503,7 +587,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .check .char::after,
-  .check .field {
+  .check .field,
+  .agents .agentIcon,
+  .agents .agentName,
+  .agents .waitRing,
+  .agents .spinner,
+  .agents .result {
     animation: none;
   }
 }
