@@ -39,12 +39,14 @@ function markdownCell(cell: CellValue): string {
 }
 import { SECURITY_EMAIL, SECURITY_SCOPE } from "@/components/security/security-contact";
 import {
+  AFTER_CARDS,
   AFTER_HEADING,
   AFTER_SUB,
   AI_HEADING,
   AI_SUB,
   ASK_HEADING,
   ASK_SUB,
+  BEFORE_CARDS,
   BEFORE_HEADING,
   BEFORE_SUB,
   BUSYWORK_HEADING,
@@ -311,9 +313,17 @@ function stackHomeDoc(): AgentDoc {
     sections: [
       { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
       { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
-      { heading: "Before handoff", body: [`${BEFORE_HEADING} ${BEFORE_SUB}`] },
+      {
+        heading: "Before handoff",
+        body: [`${BEFORE_HEADING} ${BEFORE_SUB}`],
+        bullets: Object.values(BEFORE_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
       { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
-      { heading: "After launch", body: [`${AFTER_HEADING} ${AFTER_SUB}`] },
+      {
+        heading: "After launch",
+        body: [`${AFTER_HEADING} ${AFTER_SUB}`],
+        bullets: Object.values(AFTER_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
       { heading: "Your AI agent", body: [`${AI_HEADING} ${AI_SUB}`] },
       { heading: "Price", body: [`${ASK_HEADING} ${ASK_SUB}`] },
       agentsSection(),
