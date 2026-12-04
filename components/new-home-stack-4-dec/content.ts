@@ -114,7 +114,7 @@ export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 /* ----------------------------------------------------- 5. After launch */
 
 export const AFTER_EYEBROW = "After launch";
-export const AFTER_HEADING = "Launch day isn't the last check.";
+export const AFTER_HEADING = "Maintain website after launch day.";
 export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Your client gets a monthly report.";
 export const AFTER_HEADER_SUB = "Superflow keeps checking every page.";
 export const AFTER_CARDS = {
