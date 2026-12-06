@@ -42,8 +42,9 @@ export const STORY_PINS: readonly StoryPin[] = (Object.keys(COMMENT_AT) as PinId
   .filter((item): item is StoryPin => Boolean(item.pin));
 
 /**
- * hidden: not left yet. open: a fresh comment. fixed: the AI agent fixed it.
- * team: left for a person. passed: the recheck confirmed the fix.
+ * hidden: not left yet. open: a fresh comment. fixed: the AI agent fixed it,
+ * so it shrinks to a Fixed chip. team: left for a person. passed: the
+ * recheck confirmed the fix, and the chip turns green.
  */
 export type PinStage = "hidden" | "open" | "fixed" | "team" | "passed";
 export type CursorState = { on: boolean; at: Placed };
@@ -81,9 +82,9 @@ function onPin(id: PinId): Placed {
 }
 
 /**
- * The state of the whole picture at scroll progress `p` (0 to 1). On phones
- * (`layout` "m") each reviewer's cursor leaves once the next comment lands,
- * so the small page never holds more than one.
+ * The state of the whole picture at scroll progress `p` (0 to 1). Each
+ * reviewer's cursor leaves once the next comment lands, so the page never
+ * holds more than one.
  */
 export function storyAt(p: number, layout: Layout = "d"): Story {
   const step = p >= STEP_STARTS[2] ? 3 : p >= STEP_STARTS[1] ? 2 : 1;
@@ -108,7 +109,7 @@ export function storyAt(p: number, layout: Layout = "d"): Story {
   order.forEach((id, index) => {
     const who = PIN_AUTHOR[id];
     const next = order[index + 1];
-    const leaves = layout === "m" && next ? COMMENT_AT[next] : STEP_STARTS[1];
+    const leaves = next ? COMMENT_AT[next] : STEP_STARTS[1];
     const on = p >= COMMENT_AT[id] && p < leaves;
     cursors[who] = on ? { on, at: onPin(id) } : { on, at: CURSOR_HOMES[who] };
   });
@@ -122,7 +123,7 @@ export function storyAt(p: number, layout: Layout = "d"): Story {
     step,
     pins,
     fixed,
-    panel: p >= PANEL_AT,
+    panel: p >= PANEL_AT && step === 2,
     lines,
     approved: p >= APPROVE_AT,
     sweep,

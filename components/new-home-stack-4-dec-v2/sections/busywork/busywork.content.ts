@@ -28,13 +28,14 @@ export const BUSYWORK_TYPO_FIXED = "“receive”";
 /** The small tag each image gets once it has alt text. */
 export const BUSYWORK_ALT_TAG = "alt";
 
-/** The badges a comment wears as the story moves on. */
-export const BUSYWORK_BADGES = { fixed: "Fixed", team: "For your team", passed: "Passed" } as const;
+/** The chip a fixed comment shrinks to: Fixed, then Passed once rechecked. */
+export const BUSYWORK_CHIPS = { fixed: "Fixed", passed: "Passed" } as const;
 
-/** The button your team presses in the panel. */
+/** The button your team presses in the panel, before and after the press. */
 export function busyworkApprove(count: number): string {
   return `Approve ${count} fixes`;
 }
+export const BUSYWORK_APPROVED = "Approved";
 
 /** The end beat, on the frame once the recheck has run. */
 export function busyworkSummary(count: number): string {

@@ -424,7 +424,8 @@
   transition-delay: 0ms;
 }
 
-/* Rechecked: the comment shrinks into its Passed chip. */
+/* Fixed: the comment shrinks into its chip, so the page stays clear. */
+.pin[data-stage="fixed"] .bubbleWrap,
 .pin[data-stage="passed"] .bubbleWrap {
   opacity: 0;
   transform: scale(0.9);
@@ -469,68 +470,20 @@
   opacity: 0;
 }
 
-/* The badge on the comment's corner: green once fixed, ink once handed to a person. */
-.badge {
-  position: absolute;
-  top: -9px;
-  right: -8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 18px;
-  padding: 0 7px 0 5px;
-  border-radius: var(--v2-r-pill);
-  background-color: var(--bw-ok);
-  box-shadow: var(--v2-chip-shadow);
-  color: #ffffff;
-  font-family: var(--v2-font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  transform-origin: 100% 50%;
-  transition:
-    opacity 220ms var(--bw-ease),
-    transform 260ms var(--bw-ease);
-}
-
-.badge[data-kind="team"] {
-  background-color: var(--v2-ink);
-  color: var(--v2-bg);
-}
-
-.pin[data-side="left"] .badge {
-  right: auto;
-  left: -8px;
-  transform-origin: 0 50%;
-}
-
-.badge svg,
-.passed svg {
-  display: block;
-  flex: 0 0 auto;
-}
-
-.pin[data-stage="hidden"] .badge,
-.pin[data-stage="open"] .badge {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-/* What a fix shrinks to once the recheck confirms it. */
-.passed {
+/* What a fix shrinks to: a white Fixed chip, green Passed once rechecked. */
+.chip {
   position: absolute;
   bottom: 0;
   left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 20px;
-  padding: 0 8px 0 6px;
-  border-radius: 10px 10px 10px 1px;
-  background-color: var(--bw-ok);
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px 0 6px;
+  border-radius: 11px 11px 11px 1px;
+  background-color: #ffffff;
   box-shadow: var(--v2-chip-shadow);
-  color: #ffffff;
+  color: var(--v2-ink);
   font-family: var(--v2-font-sans);
   font-size: 11px;
   font-weight: 600;
@@ -539,20 +492,55 @@
   transform-origin: 0 100%;
   transition:
     opacity 220ms var(--bw-ease) 120ms,
-    transform 260ms var(--bw-ease) 120ms;
+    transform 260ms var(--bw-ease) 120ms,
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
-.pin[data-side="left"] .passed {
+.chip svg {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--bw-ok);
+  transition: color 200ms ease;
+}
+
+.pin[data-side="left"] .chip {
   right: 0;
   left: auto;
-  border-radius: 10px 10px 1px 10px;
+  border-radius: 11px 11px 1px 11px;
   transform-origin: 100% 100%;
 }
 
-.pin:not([data-stage="passed"]) .passed {
+.pin[data-stage="hidden"] .chip,
+.pin[data-stage="open"] .chip {
   opacity: 0;
   transform: scale(0.85);
   transition-delay: 0ms;
+}
+
+.pin[data-stage="passed"] .chip {
+  background-color: var(--bw-ok);
+  color: #ffffff;
+}
+
+.pin[data-stage="passed"] .chip svg {
+  color: #ffffff;
+}
+
+/* The chip's word: Fixed gives way to Passed. */
+.chipSwap {
+  display: inline-grid;
+}
+
+.chipFixed,
+.chipPassed {
+  grid-area: 1 / 1;
+  transition: opacity 180ms var(--bw-ease);
+}
+
+.pin[data-stage="passed"] .chipFixed,
+.pin:not([data-stage="passed"]) .chipPassed {
+  opacity: 0;
 }
 
 /* The click: a ring opening at the pin as its comment lands. */
@@ -743,17 +731,6 @@
   line-height: 1.4;
 }
 
-.ask {
-  align-self: flex-end;
-  max-width: 90%;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 16px 16px 1px 16px;
-  background-color: #f5f5f7;
-  font-weight: 500;
-  text-wrap: pretty;
-}
-
 .fixList {
   display: flex;
   flex-direction: column;
@@ -833,6 +810,25 @@
   transition-delay: 0ms;
 }
 
+/* The label: Approve 3 fixes, then Approved once pressed. The grid keeps
+   the wider label's width, so the button does not jump. */
+.approveSwap {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.approveTo,
+.approveDone {
+  grid-area: 1 / 1;
+  transition: opacity 180ms ease 420ms;
+}
+
+.approve:not([data-wait]) .approveTo,
+.approve[data-wait] .approveDone {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
 .panelCursors {
   position: absolute;
   inset: 0;
@@ -897,8 +893,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cursor,
   .bubbleWrap,
-  .badge,
-  .passed,
+  .chip,
+  .chip svg,
+  .chipFixed,
+  .chipPassed,
   .wordOld,
   .wordNew,
   .altTag,
@@ -908,6 +906,8 @@
   .fixLine,
   .approve,
   .approveIcon,
+  .approveTo,
+  .approveDone,
   .stepButton {
     transition: none;
   }
@@ -983,16 +983,10 @@
     border-radius: var(--v2-r-bubble);
   }
 
-  .pin[data-m-side="right"] .badge {
-    right: -8px;
-    left: auto;
-    transform-origin: 100% 50%;
-  }
-
-  .pin[data-m-side="right"] .passed {
+  .pin[data-m-side="right"] .chip {
     right: auto;
     left: 0;
-    border-radius: 10px 10px 10px 1px;
+    border-radius: 11px 11px 11px 1px;
     transform-origin: 0 100%;
   }
 
@@ -1010,16 +1004,10 @@
     border-radius: 20px 20px 1px 20px;
   }
 
-  .pin[data-m-side="left"] .badge {
-    right: auto;
-    left: -8px;
-    transform-origin: 0 50%;
-  }
-
-  .pin[data-m-side="left"] .passed {
+  .pin[data-m-side="left"] .chip {
     right: 0;
     left: auto;
-    border-radius: 10px 10px 1px 10px;
+    border-radius: 11px 11px 1px 11px;
     transform-origin: 100% 100%;
   }
 
@@ -1056,10 +1044,6 @@
     gap: 10px;
     padding: 12px 14px 14px;
     font-size: 12px;
-  }
-
-  .ask {
-    display: none;
   }
 
   .approve {

@@ -16,7 +16,8 @@ import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
 import { APPROVER_NAME, CHAT_SOURCE } from "../ai-agent/ai-agent.content";
 import {
   BUSYWORK_ALT_TAG,
-  BUSYWORK_BADGES,
+  BUSYWORK_APPROVED,
+  BUSYWORK_CHIPS,
   BUSYWORK_FIX_LINES,
   BUSYWORK_STEPS,
   BUSYWORK_TEAM_LINE,
@@ -96,9 +97,9 @@ function SamplePage() {
 }
 
 /**
- * One comment on the page: the click ring, the bubble with its badge (Fixed
- * or For your team), and for a finding the Passed chip it shrinks to once
- * the recheck confirms the fix.
+ * One comment on the page: the click ring, the bubble, and for a finding the
+ * chip it shrinks to once fixed: Fixed, then Passed once the recheck
+ * confirms it. A team comment stays a bubble; the panel says it went to people.
  */
 function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: string; children: ReactNode }) {
   const spot = PIN_SPOTS[id];
@@ -114,17 +115,14 @@ function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: str
     >
       <span className={s.ring} aria-hidden="true" />
       <div className={s.bubbleAnchor}>
-        <div className={s.bubbleWrap}>
-          {children}
-          <span className={s.badge} data-kind={team ? "team" : "fixed"}>
-            {team ? <HandOn /> : <Check />}
-            {team ? BUSYWORK_BADGES.team : BUSYWORK_BADGES.fixed}
-          </span>
-        </div>
+        <div className={s.bubbleWrap}>{children}</div>
         {team ? null : (
-          <span className={s.passed}>
+          <span className={s.chip}>
             <Check />
-            {BUSYWORK_BADGES.passed}
+            <span className={s.chipSwap}>
+              <span className={s.chipFixed}>{BUSYWORK_CHIPS.fixed}</span>
+              <span className={s.chipPassed}>{BUSYWORK_CHIPS.passed}</span>
+            </span>
           </span>
         )}
       </div>
@@ -150,11 +148,11 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
  *      frame, taking turns. One list of comments, two kinds of reviewer.
  *   2. Get it fixed with Superflow MCP: an AI agent's panel slides in, reads
  *      the comments and fixes the agents' findings one by one. Each comment
- *      turns Fixed as its line lands and the page changes with it (the
+ *      shrinks to a Fixed chip as its line lands and the page changes with it (the
  *      button links, the typo is spelled right, the images get alt tags).
  *      Tone and design go to people. Your cursor presses Approve.
- *   3. Recheck: a line sweeps down the page, each fix shrinks to a Passed
- *      chip as the line reaches it, and the summary lands on the frame.
+ *   3. Recheck: the panel leaves, a line sweeps down the page, each Fixed
+ *      chip turns Passed as the line reaches it, and the summary lands.
  * The progress bar above says which step you are on, and each step scrolls
  * to itself when clicked. Scrolling back up plays it backward.
  *
@@ -403,7 +401,6 @@ export default function BusyworkScene() {
                   <span className={s.toolSource}>{CHAT_SOURCE}</span>
                 </div>
                 <div className={s.panelBody}>
-                  <p className={s.ask}>{AI_CHAT.ask}</p>
                   <ul className={s.fixList}>
                     {FINDING_IDS.map((id) => (
                       <li key={id} className={s.fixLine} data-line={id}>
@@ -424,7 +421,10 @@ export default function BusyworkScene() {
                     <span className={s.approveIcon}>
                       <Check size={11} />
                     </span>
-                    {busyworkApprove(FIX_COUNT)}
+                    <span className={s.approveSwap}>
+                      <span className={s.approveTo}>{busyworkApprove(FIX_COUNT)}</span>
+                      <span className={s.approveDone}>{BUSYWORK_APPROVED}</span>
+                    </span>
                   </span>
                 </div>
                 <div className={s.panelCursors} aria-hidden="true">
