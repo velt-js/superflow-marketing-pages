@@ -37,6 +37,9 @@ export const HERO_FINDINGS: readonly SamplePin[] = [
 /* ---------------------------------------------------------------- URL form */
 
 /** Placeholder and accessible name of the URL field. Same words as HeroUrlForm. */
+/** The label over the hero's list of agents: the same words as the live homepage. */
+export const HERO_AGENTS_LABEL = (count: number) => `${count} agents will run`;
+
 export const URL_PLACEHOLDER = "Enter your website URL";
 /** Shown when the form is sent empty. Same words as HeroUrlForm. */
 export const URL_EMPTY_MESSAGE = "Please enter your website URL.";

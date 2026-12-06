@@ -8,6 +8,7 @@ import {
 import { DottedGrid } from "../primitives/Textures";
 import { SelectionBox } from "../primitives/SelectionBox";
 import { MonoLabel, RuledHeading, V2Text } from "../primitives/Type";
+import HeroAgents from "./HeroAgents";
 import HeroForm from "./HeroForm";
 import HeroScene from "./HeroScene";
 import s from "./Hero.module.css";
@@ -15,7 +16,7 @@ import s from "./Hero.module.css";
 /**
  * The v2 hero: the headline at a huge, tight size inside a draggable
  * selection box, the subhead, the URL form with its small print, and the
- * proof line, on a dotted grid that lights under the pointer. Around it,
+ * list of agents a scan runs, and the proof line, on a dotted grid that lights under the pointer. Around it,
  * HeroScene draws the seven agents as multiplayer cursors, their findings as
  * comment bubbles, app tiles and wireframe browsers.
  *
@@ -42,6 +43,7 @@ export default function V2Hero() {
           <MonoLabel tone="faint" className={s.small}>
             {HERO_SMALL_PRINT}
           </MonoLabel>
+          <HeroAgents />
           <V2Text variant="small" align="center" className={s.proof}>
             {HERO_PROOF_LINE}
           </V2Text>
