@@ -3,7 +3,8 @@
  *
  * A place is a point on the page box (below the browser bar): `x`/`y` in %
  * of the page, plus `ox`/`oy` in px. Desktop (`d`) and phones (`m`) each have
- * their own, since the phone page is taller and the bubbles smaller.
+ * their own, since the phone page is taller, the bubbles smaller and the AI
+ * agent's panel covers the bottom of the page there.
  *
  * `side` is which way a bubble opens from its pin: "right" puts its tail
  * corner on the pin and the bubble up and to the right, "left" mirrors it.
@@ -12,78 +13,91 @@
  * steps take a third each, so the progress bar's line and the story agree.
  */
 
+export type Layout = "d" | "m";
 export type PinSide = "left" | "right";
 export type Place = { x: number; y: number; ox?: number; oy?: number };
-export type Placed = { d: Place; m: Place };
-export type PinSpot = { d: Place & { side: PinSide }; m: Place & { side: PinSide } };
+export type Placed = Record<Layout, Place>;
+export type PinSpot = Record<Layout, { x: number; y: number; side: PinSide }>;
 
-/** The pins: the agents' findings, then the client's comment. */
-export type PinId = "link" | "typo" | "alt" | "brand" | "client";
-export type Verdict = "accept" | "reject" | "approve";
+/** The agents' findings, which the AI agent fixes. */
+export type FindingId = "link" | "typo" | "alt";
+/** The team's comments, which stay with people. */
+export type TeamId = "copy" | "design";
+export type PinId = FindingId | TeamId;
 
 export const PIN_SPOTS: Readonly<Record<PinId, PinSpot>> = {
-  link: { d: { x: 20, y: 56, side: "right" }, m: { x: 12, y: 47, side: "right" } },
-  typo: { d: { x: 46, y: 40, side: "right" }, m: { x: 52, y: 27, side: "right" } },
-  alt: { d: { x: 62, y: 77, side: "right" }, m: { x: 10, y: 70, side: "right" } },
-  brand: { d: { x: 30, y: 19, side: "right" }, m: { x: 8, y: 17, side: "right" } },
-  client: { d: { x: 93, y: 53, side: "left" }, m: { x: 93, y: 89, side: "left" } },
+  link: { d: { x: 14, y: 58, side: "right" }, m: { x: 6, y: 38, side: "right" } },
+  copy: { d: { x: 8, y: 21, side: "right" }, m: { x: 6, y: 13, side: "right" } },
+  typo: { d: { x: 30, y: 38, side: "right" }, m: { x: 94, y: 50, side: "left" } },
+  design: { d: { x: 55, y: 30, side: "right" }, m: { x: 94, y: 25, side: "left" } },
+  alt: { d: { x: 44, y: 76, side: "right" }, m: { x: 6, y: 62, side: "right" } },
 };
 
-/** The cursors: three agents, two people on the team, and the client. */
-export type CursorId = "Link Checker" | "Proofreader" | "Image Inspector" | "Copywriter" | "Designer" | "client";
+/** The cursors: three agents, two people on the team, and you in the panel. */
+export type CursorId = "Link Checker" | "Proofreader" | "Image Inspector" | "Copywriter" | "Designer" | "You";
 
-/** Where each cursor waits, off the page, before it comes in and after it leaves. */
-export const CURSOR_HOMES: Readonly<Record<CursorId, Placed>> = {
-  "Link Checker": { d: { x: 20, y: 56, ox: -300, oy: 170 }, m: { x: 12, y: 47, ox: -120, oy: 90 } },
-  Proofreader: { d: { x: 46, y: 40, ox: -440, oy: -40 }, m: { x: 52, y: 27, ox: -250, oy: -60 } },
-  "Image Inspector": { d: { x: 62, y: 77, ox: 200, oy: 200 }, m: { x: 10, y: 70, ox: 260, oy: 160 } },
-  Copywriter: { d: { x: 0, y: 100, ox: -180, oy: 90 }, m: { x: 0, y: 100, ox: -80, oy: 70 } },
-  Designer: { d: { x: 100, y: 100, ox: 160, oy: 90 }, m: { x: 100, y: 100, ox: 60, oy: 70 } },
-  client: { d: { x: 100, y: 100, ox: 160, oy: 140 }, m: { x: 100, y: 100, ox: 60, oy: 90 } },
+/** Who leaves each comment. Keyed like BUSYWORK_PINS's `who`. */
+export const PIN_AUTHOR: Readonly<Record<PinId, Exclude<CursorId, "You">>> = {
+  link: "Link Checker",
+  copy: "Copywriter",
+  typo: "Proofreader",
+  design: "Designer",
+  alt: "Image Inspector",
+};
+
+/** Where each page cursor waits, off the page, before it comes in and after it leaves. */
+export const CURSOR_HOMES: Readonly<Record<Exclude<CursorId, "You">, Placed>> = {
+  "Link Checker": { d: { x: 14, y: 58, ox: -300, oy: 170 }, m: { x: 6, y: 38, ox: -120, oy: 90 } },
+  Copywriter: { d: { x: 8, y: 21, ox: -260, oy: -120 }, m: { x: 6, y: 13, ox: -110, oy: -60 } },
+  Proofreader: { d: { x: 30, y: 38, ox: -420, oy: -40 }, m: { x: 94, y: 50, ox: 120, oy: -40 } },
+  Designer: { d: { x: 55, y: 30, ox: 120, oy: -260 }, m: { x: 94, y: 25, ox: 110, oy: -70 } },
+  "Image Inspector": { d: { x: 44, y: 76, ox: 200, oy: 220 }, m: { x: 6, y: 62, ox: -110, oy: 120 } },
 };
 
 /**
- * Where a cursor's tip goes when it works on a pin, from the pin (px). The
- * agents drop the comment right on its tail corner; the people point at it
- * from just below, so their tags never cover the words. The client's bubble
- * opens left, so its cursor sits under the bubble and its tag stays on the page.
+ * Where a cursor's tip sits on a pin, from the pin (px). On a bubble that
+ * opens right the tip is on its tail corner; on one that opens left it sits
+ * under the bubble, so the name tag stays on the page.
  */
-export const TIP_OFFSET = {
-  agent: { d: { ox: 0, oy: 0 }, m: { ox: 0, oy: 0 } },
-  person: { d: { ox: 8, oy: 6 }, m: { ox: 6, oy: 5 } },
-  client: { d: { ox: -90, oy: 6 }, m: { ox: -72, oy: 5 } },
-} as const;
+export const TIP_OFFSET: Readonly<Record<PinSide, { ox: number; oy: number }>> = {
+  right: { ox: 4, oy: 4 },
+  left: { ox: -96, oy: 4 },
+};
+
+/**
+ * Your cursor, in the panel: % and px of the panel's box. It comes in from
+ * below right and presses the Approve button on the panel's last row.
+ */
+export const YOU_HOME: Placed = { d: { x: 100, y: 100, ox: 40, oy: 60 }, m: { x: 100, y: 100, ox: 20, oy: 50 } };
+export const YOU_PRESS: Placed = { d: { x: 0, y: 100, ox: 96, oy: -26 }, m: { x: 0, y: 100, ox: 84, oy: -22 } };
 
 /** Where each step starts, as scroll progress. */
 export const STEP_STARTS = [0, 1 / 3, 2 / 3] as const;
 
-/**
- * Step 1: when each agent finding lands. The Proofreader drops two, so its
- * cursor glides from one to the next.
- */
-export const FINDING_AT: Readonly<Record<Exclude<PinId, "client">, number>> = {
-  link: 0.04,
-  typo: 0.11,
-  alt: 0.18,
-  brand: 0.25,
+/** Step 1: when each comment lands. Agents and people take turns. */
+export const COMMENT_AT: Readonly<Record<PinId, number>> = {
+  link: 0.03,
+  copy: 0.08,
+  typo: 0.13,
+  design: 0.18,
+  alt: 0.23,
 };
 
-/** Step 2: who on the team decides each finding, what they decide and when. */
-export const DECISIONS: readonly { pin: Exclude<PinId, "client">; by: "Copywriter" | "Designer"; verdict: "accept" | "reject"; at: number }[] = [
-  { pin: "typo", by: "Copywriter", verdict: "accept", at: 0.37 },
-  { pin: "link", by: "Designer", verdict: "accept", at: 0.43 },
-  { pin: "brand", by: "Copywriter", verdict: "reject", at: 0.5 },
-  { pin: "alt", by: "Designer", verdict: "accept", at: 0.57 },
-];
-
-/** Step 3: when the client comes in and approves. */
-export const CLIENT_AT = 0.71;
+/** Step 2: the panel slides in, each fix lands, the rest goes to people, you approve. */
+export const PANEL_AT = 0.35;
+export const FIX_AT: Readonly<Record<FindingId, number>> = { link: 0.39, typo: 0.44, alt: 0.49 };
+export const TEAM_AT = 0.54;
+export const APPROVE_AT = 0.59;
 
 /**
- * Where each step button scrolls to: late in its step, so the step shows
- * whole.
+ * Step 3: the recheck sweeps down the page between these two points. Each
+ * fixed comment passes as the line reaches it, then the summary lands.
  */
-export const STEP_TARGETS = [0.3, 0.63, 0.86] as const;
+export const SWEEP = { from: 0.69, to: 0.85 } as const;
+export const SUMMARY_AT = 0.88;
+
+/** Where each step button scrolls to: late in its step, so the step shows whole. */
+export const STEP_TARGETS = [0.28, 0.63, 0.95] as const;
 
 /** Pinned scroll, in screens: how long the picture holds while the story plays. */
-export const PIN_SCREENS = 2.25;
+export const PIN_SCREENS = 2.5;

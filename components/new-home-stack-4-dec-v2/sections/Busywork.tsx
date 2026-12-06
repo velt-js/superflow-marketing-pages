@@ -4,9 +4,9 @@ import s from "./busywork/Busywork.module.css";
 
 /**
  * 2. The busywork picture, told by scrolling: the sample client site in a
- * browser on the dotted grid pins while the agents flag, the team accepts or
- * rejects and the client approves, with a progress bar for the three steps
- * (./busywork/BusyworkScene).
+ * browser on the dotted grid pins while agents and people review it, an AI
+ * agent fixes the findings over Superflow MCP and the agents recheck, with a
+ * progress bar for the three steps (./busywork/BusyworkScene).
  *
  * The big scroll-filled statement that used to open the section is gone. Its
  * words stay as the section's heading for screen readers and the page

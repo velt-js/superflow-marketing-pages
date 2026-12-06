@@ -1,128 +1,149 @@
 import { BUSYWORK_PINS, type SamplePin } from "@/components/new-home-stack-4-dec/content";
-import { BUSYWORK_FALSE_FLAG } from "./busywork.content";
 import {
-  CLIENT_AT,
+  APPROVE_AT,
+  COMMENT_AT,
   CURSOR_HOMES,
-  DECISIONS,
-  FINDING_AT,
+  FIX_AT,
+  PANEL_AT,
+  PIN_AUTHOR,
   PIN_SPOTS,
   STEP_STARTS,
+  SUMMARY_AT,
+  SWEEP,
+  TEAM_AT,
   TIP_OFFSET,
+  YOU_HOME,
+  YOU_PRESS,
   type CursorId,
+  type FindingId,
+  type Layout,
   type PinId,
-  type Place,
   type Placed,
-  type Verdict,
+  type TeamId,
 } from "./layout";
 
 /*
  * The story as a pure function of scroll progress. The server renders
  * storyAt(1), the finished picture, and the scroll listener applies
- * storyAt(p) to the DOM whenever its `key` changes, so a state can never
- * depend on how the reader got there: scrolling back up undoes it exactly.
+ * storyAt(p) to the DOM whenever its `key` changes, so a state never depends
+ * on how the reader got there: scrolling back up undoes it exactly.
  */
 
-/** An agent finding on the sample page. */
-export type Finding = { id: Exclude<PinId, "client">; pin: SamplePin };
+export const FINDING_IDS: readonly FindingId[] = ["link", "typo", "alt"];
+export const TEAM_IDS: readonly TeamId[] = ["copy", "design"];
 
-/** The agents' own pins from v1's copy, by who left them. */
-function agentPin(who: string): SamplePin | undefined {
-  return BUSYWORK_PINS.find((pin) => pin.by === "agent" && pin.who === who);
-}
+/** A comment on the sample page, from v1's BUSYWORK_PINS. */
+export type StoryPin = { id: PinId; pin: SamplePin };
 
-/** The findings in the order they land. */
-export const FINDINGS: readonly Finding[] = (
-  [
-    { id: "link", pin: agentPin("Link Checker") },
-    { id: "typo", pin: agentPin("Proofreader") },
-    { id: "alt", pin: agentPin("Image Inspector") },
-    { id: "brand", pin: BUSYWORK_FALSE_FLAG },
-  ] as const
-).filter((finding): finding is Finding => Boolean(finding.pin));
+/** The comments in the order they land, each matched to v1's copy by who left it. */
+export const STORY_PINS: readonly StoryPin[] = (Object.keys(COMMENT_AT) as PinId[])
+  .sort((a, b) => COMMENT_AT[a] - COMMENT_AT[b])
+  .map((id) => ({ id, pin: BUSYWORK_PINS.find((pin) => pin.who === PIN_AUTHOR[id]) }))
+  .filter((item): item is StoryPin => Boolean(item.pin));
 
-/** The verdict each pin ends with. */
-export const FINAL_VERDICT: Readonly<Record<PinId, Verdict>> = {
-  ...(Object.fromEntries(DECISIONS.map((decision) => [decision.pin, decision.verdict])) as Record<Exclude<PinId, "client">, Verdict>),
-  client: "approve",
-};
-
-export type PinState = { shown: boolean; decided: boolean };
+/**
+ * hidden: not left yet. open: a fresh comment. fixed: the AI agent fixed it.
+ * team: left for a person. passed: the recheck confirmed the fix.
+ */
+export type PinStage = "hidden" | "open" | "fixed" | "team" | "passed";
 export type CursorState = { on: boolean; at: Placed };
 export type Story = {
   /** 1, 2 or 3. */
   step: number;
-  pins: Record<PinId, PinState>;
+  pins: Record<PinId, PinStage>;
+  /** Findings whose fix is on the page. */
+  fixed: FindingId[];
+  panel: boolean;
+  /** Panel lines shown: one per fix, then the line about your team. */
+  lines: Record<FindingId | "team", boolean>;
+  approved: boolean;
+  /** Where the recheck line is, 0 (top) to 1 (bottom). Not part of `key`. */
+  sweep: number;
+  scanning: boolean;
+  summary: boolean;
   cursors: Record<CursorId, CursorState>;
-  /** Changes only when something on screen should change. */
+  /** Changes only when something on screen should flip. */
   key: string;
 };
 
-/** A pin's point plus a tip offset, for both layouts. */
-function onPin(id: PinId, tip: (typeof TIP_OFFSET)[keyof typeof TIP_OFFSET]): Placed {
-  const spot = PIN_SPOTS[id];
-  return {
-    d: { x: spot.d.x, y: spot.d.y, ox: tip.d.ox, oy: tip.d.oy },
-    m: { x: spot.m.x, y: spot.m.y, ox: tip.m.ox, oy: tip.m.oy },
+/** When the recheck line reaches a pin, in this layout. */
+function passAt(id: PinId, layout: Layout): number {
+  return SWEEP.from + (PIN_SPOTS[id][layout].y / 100) * (SWEEP.to - SWEEP.from);
+}
+
+/** A cursor's tip on a pin, in both layouts. */
+function onPin(id: PinId): Placed {
+  const at = (layout: Layout) => {
+    const spot = PIN_SPOTS[id][layout];
+    return { x: spot.x, y: spot.y, ...TIP_OFFSET[spot.side] };
   };
+  return { d: at("d"), m: at("m") };
 }
 
-/** The last of a cursor's stops that has started by `p`, if any. */
-function lastStop<T extends { at: number }>(stops: readonly T[], p: number): T | undefined {
-  let found: T | undefined;
-  for (const stop of stops) if (stop.at <= p) found = stop;
-  return found;
-}
-
-const AGENTS = ["Link Checker", "Proofreader", "Image Inspector"] as const;
-const PEOPLE = ["Copywriter", "Designer"] as const;
-
-/** The state of the whole picture at scroll progress `p` (0 to 1). */
-export function storyAt(p: number): Story {
+/**
+ * The state of the whole picture at scroll progress `p` (0 to 1). On phones
+ * (`layout` "m") each reviewer's cursor leaves once the next comment lands,
+ * so the small page never holds more than one.
+ */
+export function storyAt(p: number, layout: Layout = "d"): Story {
   const step = p >= STEP_STARTS[2] ? 3 : p >= STEP_STARTS[1] ? 2 : 1;
+
+  const pins = {} as Record<PinId, PinStage>;
+  for (const id of FINDING_IDS) {
+    pins[id] =
+      p < COMMENT_AT[id] ? "hidden" : p < FIX_AT[id] ? "open" : p < passAt(id, layout) || step < 3 ? "fixed" : "passed";
+  }
+  for (const id of TEAM_IDS) pins[id] = p < COMMENT_AT[id] ? "hidden" : p < TEAM_AT ? "open" : "team";
+
+  const fixed = FINDING_IDS.filter((id) => p >= FIX_AT[id]);
+  const lines = {
+    link: p >= FIX_AT.link,
+    typo: p >= FIX_AT.typo,
+    alt: p >= FIX_AT.alt,
+    team: p >= TEAM_AT,
+  };
+
+  const order = STORY_PINS.map((item) => item.id);
   const cursors = {} as Record<CursorId, CursorState>;
-  const pins = {} as Record<PinId, PinState>;
+  order.forEach((id, index) => {
+    const who = PIN_AUTHOR[id];
+    const next = order[index + 1];
+    const leaves = layout === "m" && next ? COMMENT_AT[next] : STEP_STARTS[1];
+    const on = p >= COMMENT_AT[id] && p < leaves;
+    cursors[who] = on ? { on, at: onPin(id) } : { on, at: CURSOR_HOMES[who] };
+  });
+  const youOn = p >= APPROVE_AT && step === 2;
+  cursors.You = { on: youOn, at: youOn ? YOU_PRESS : YOU_HOME };
 
-  for (const finding of FINDINGS) {
-    const decision = DECISIONS.find((item) => item.pin === finding.id);
-    pins[finding.id] = { shown: p >= FINDING_AT[finding.id], decided: Boolean(decision && p >= decision.at) };
-  }
-  pins.client = { shown: p >= CLIENT_AT, decided: p >= CLIENT_AT };
+  const sweep = Math.min(1, Math.max(0, (p - SWEEP.from) / (SWEEP.to - SWEEP.from)));
+  const scanning = p > SWEEP.from && p < SWEEP.to;
 
-  // Step 1: each agent goes to its latest finding. They leave when step 2 starts.
-  for (const agent of AGENTS) {
-    const stops = FINDINGS.filter((finding) => finding.pin.who === agent).map((finding) => ({
-      id: finding.id,
-      at: FINDING_AT[finding.id],
-    }));
-    const stop = step === 1 ? lastStop(stops, p) : undefined;
-    cursors[agent] = stop ? { on: true, at: onPin(stop.id, TIP_OFFSET.agent) } : { on: false, at: CURSOR_HOMES[agent] };
-  }
-
-  // Step 2: each person goes to the finding they decide. They leave when step 3 starts.
-  for (const person of PEOPLE) {
-    const stop = step === 2 ? lastStop(DECISIONS.filter((decision) => decision.by === person), p) : undefined;
-    cursors[person] = stop ? { on: true, at: onPin(stop.pin, TIP_OFFSET.person) } : { on: false, at: CURSOR_HOMES[person] };
-  }
-
-  // Step 3: the client comes in and stays.
-  cursors.client = p >= CLIENT_AT ? { on: true, at: onPin("client", TIP_OFFSET.client) } : { on: false, at: CURSOR_HOMES.client };
-
-  const key = [
+  const story = {
     step,
-    ...Object.values(pins).map((pin) => `${Number(pin.shown)}${Number(pin.decided)}`),
-    ...Object.values(cursors).map((cursor) => `${Number(cursor.on)}${cursor.at.d.x},${cursor.at.d.y}`),
-  ].join("|");
-
-  return { step, pins, cursors, key };
+    pins,
+    fixed,
+    panel: p >= PANEL_AT,
+    lines,
+    approved: p >= APPROVE_AT,
+    sweep,
+    scanning,
+    summary: p >= SUMMARY_AT,
+    cursors,
+  };
+  const key = JSON.stringify({ ...story, sweep: undefined });
+  return { ...story, key };
 }
 
 /** A place as the custom properties a cursor's transform reads. */
 export function placeVars({ d, m }: Placed): Record<string, string> {
-  const one = (place: Place, prefix: string) => ({
-    [`--${prefix}x`]: `${place.x}%`,
-    [`--${prefix}y`]: `${place.y}%`,
-    [`--${prefix}ox`]: `${place.ox ?? 0}px`,
-    [`--${prefix}oy`]: `${place.oy ?? 0}px`,
-  });
-  return { ...one(d, "d"), ...one(m, "m") };
+  return {
+    "--dx": `${d.x}%`,
+    "--dy": `${d.y}%`,
+    "--dox": `${d.ox ?? 0}px`,
+    "--doy": `${d.oy ?? 0}px`,
+    "--mx": `${m.x}%`,
+    "--my": `${m.y}%`,
+    "--mox": `${m.ox ?? 0}px`,
+    "--moy": `${m.oy ?? 0}px`,
+  };
 }

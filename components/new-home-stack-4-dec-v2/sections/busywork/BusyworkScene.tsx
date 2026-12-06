@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { HERO_AGENTS, SAMPLE_CLIENT_PERSON, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
+import { AI_CHAT, HERO_AGENTS, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
 import {
   AgentCursor,
   BrowserFrame,
@@ -13,10 +13,20 @@ import {
   watchVisibility,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
-import { BUSYWORK_CLIENT, BUSYWORK_CLIENT_SAYS, BUSYWORK_STEPS, BUSYWORK_VERDICTS } from "./busywork.content";
-import { PIN_SCREENS, PIN_SPOTS, STEP_TARGETS, type CursorId, type PinId, type Verdict } from "./layout";
-import { ClientCursor, PersonCursor } from "./PersonCursor";
-import { FINAL_VERDICT, FINDINGS, placeVars, storyAt, type Story } from "./story";
+import { APPROVER_NAME, CHAT_SOURCE } from "../ai-agent/ai-agent.content";
+import {
+  BUSYWORK_ALT_TAG,
+  BUSYWORK_BADGES,
+  BUSYWORK_FIX_LINES,
+  BUSYWORK_STEPS,
+  BUSYWORK_TEAM_LINE,
+  BUSYWORK_TYPO_FIXED,
+  busyworkApprove,
+  busyworkSummary,
+} from "./busywork.content";
+import { PIN_SCREENS, PIN_SPOTS, STEP_TARGETS, type CursorId, type Layout, type PinId } from "./layout";
+import { PersonAvatar, PersonCursor } from "./PersonCursor";
+import { FINDING_IDS, placeVars, STORY_PINS, storyAt, type Story } from "./story";
 import s from "./Busywork.module.css";
 
 /** The agent's cursor color: the same one it wears in the hero. */
@@ -25,28 +35,42 @@ function agentColor(who: string) {
   return cursorColor(index < 0 ? 0 : index);
 }
 
-/** "Dana Wells" as "DW", for the client's avatar. */
-const CLIENT_INITIALS = SAMPLE_CLIENT_PERSON.split(/\s+/)
-  .map((word) => word.charAt(0))
-  .join("")
-  .slice(0, 2);
+/** How many fixes the AI agent makes: the numbers on the page all read this. */
+const FIX_COUNT = FINDING_IDS.length;
 
 /** The finished picture: what the server renders and reduced motion keeps. */
 const FINAL = storyAt(1);
 
-/** Where a pin sits and which way its bubble opens, as custom properties. */
-function pinStyle(id: PinId, tone: string): CSSProperties {
-  const spot = PIN_SPOTS[id];
-  return {
-    "--dx": `${spot.d.x}%`,
-    "--dy": `${spot.d.y}%`,
-    "--mx": `${spot.m.x}%`,
-    "--my": `${spot.m.y}%`,
-    "--tone": tone,
-  } as CSSProperties;
+/** The phone layout's media query: the style's one breakpoint. */
+const PHONE_QUERY = "(max-width: 1023px)";
+
+function Check({ size = 10 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none" aria-hidden="true">
+      <path d="M2 5.2l2 2L8 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
-/** The sample client page, as gray wireframe blocks. Decorative. */
+/** A small arrow: handed on to a person. */
+function HandOn({ size = 10 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none" aria-hidden="true">
+      <path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A plain eight-point spark, standing in for the AI tool's mark (as in the AI agent section). */
+function Spark({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+    </svg>
+  );
+}
+
+/** The sample client page, as gray wireframe blocks, with the alt tags the fix adds. Decorative. */
 function SamplePage() {
   return (
     <div className={s.page} aria-hidden="true">
@@ -64,50 +88,51 @@ function SamplePage() {
       <span className={`${s.wire} ${s.wCard} ${s.wCard1}`} />
       <span className={`${s.wire} ${s.wCard} ${s.wCard2}`} />
       <span className={`${s.wire} ${s.wCard} ${s.wCard3}`} />
+      <span className={`${s.altTag} ${s.alt1}`}>{BUSYWORK_ALT_TAG}</span>
+      <span className={`${s.altTag} ${s.alt2}`}>{BUSYWORK_ALT_TAG}</span>
+      <span className={`${s.altTag} ${s.alt3}`}>{BUSYWORK_ALT_TAG}</span>
     </div>
   );
 }
 
-/** The badge a decided comment wears: a check or a cross and the word. */
-function VerdictBadge({ verdict }: { verdict: Verdict }) {
-  return (
-    <span className={s.badge} data-kind={verdict}>
-      <svg className={s.badgeIcon} width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-        {verdict === "reject" ? (
-          <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        ) : (
-          <path d="M2 5.2l2 2L8 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        )}
-      </svg>
-      {BUSYWORK_VERDICTS[verdict]}
-    </span>
-  );
-}
-
-/** One pin: the click ring, the comment and, once decided, its badge. */
-function Pin({ id, tone, children }: { id: PinId; tone: string; children: ReactNode }) {
+/**
+ * One comment on the page: the click ring, the bubble with its badge (Fixed
+ * or For your team), and for a finding the Passed chip it shrinks to once
+ * the recheck confirms the fix.
+ */
+function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: string; children: ReactNode }) {
   const spot = PIN_SPOTS[id];
   return (
     <li
       className={s.pin}
       data-pin={id}
+      data-kind={team ? "team" : "finding"}
       data-side={spot.d.side}
       data-m-side={spot.m.side}
-      data-verdict={FINAL_VERDICT[id]}
-      style={pinStyle(id, tone)}
+      data-stage={FINAL.pins[id]}
+      style={{ "--dx": `${spot.d.x}%`, "--dy": `${spot.d.y}%`, "--mx": `${spot.m.x}%`, "--my": `${spot.m.y}%`, "--tone": tone } as CSSProperties}
     >
       <span className={s.ring} aria-hidden="true" />
       <div className={s.bubbleAnchor}>
         <div className={s.bubbleWrap}>
           {children}
-          <VerdictBadge verdict={FINAL_VERDICT[id]} />
+          <span className={s.badge} data-kind={team ? "team" : "fixed"}>
+            {team ? <HandOn /> : <Check />}
+            {team ? BUSYWORK_BADGES.team : BUSYWORK_BADGES.fixed}
+          </span>
         </div>
+        {team ? null : (
+          <span className={s.passed}>
+            <Check />
+            {BUSYWORK_BADGES.passed}
+          </span>
+        )}
       </div>
     </li>
   );
 }
 
-/** One cursor's layer: the size of the page, moved by its place (see the CSS). */
+/** One cursor's layer: the size of its box (the page or the panel), moved by its place (see the CSS). */
 function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
   const state = FINAL.cursors[id];
   return (
@@ -118,26 +143,30 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
 }
 
 /**
- * The Busywork picture, told by scrolling. The stage pins
- * (position: sticky, never a scroll lock) for about two and a quarter screens
- * while the story plays over the sample client site:
- *   1. Agents flag: the agents' cursors come in and drop their findings.
- *   2. Team decides: two people visit the findings and accept most; the
- *      Copywriter rejects the one where the Proofreader flagged the clinic's
- *      own name.
- *   3. Client approves: the client's cursor comes in and leaves the last
- *      comment, approved.
- * The progress bar above says which step you are on, and each step scrolls to
- * itself when clicked. Scrolling back up plays it backward.
+ * The Busywork picture, told by scrolling. The stage pins (position: sticky,
+ * never a scroll lock) for two and a half screens while three steps play
+ * over the sample client site:
+ *   1. Human + agent review: agents and people leave comments in the same
+ *      frame, taking turns. One list of comments, two kinds of reviewer.
+ *   2. Get it fixed with Superflow MCP: an AI agent's panel slides in, reads
+ *      the comments and fixes the agents' findings one by one. Each comment
+ *      turns Fixed as its line lands and the page changes with it (the
+ *      button links, the typo is spelled right, the images get alt tags).
+ *      Tone and design go to people. Your cursor presses Approve.
+ *   3. Recheck: a line sweeps down the page, each fix shrinks to a Passed
+ *      chip as the line reaches it, and the summary lands on the frame.
+ * The progress bar above says which step you are on, and each step scrolls
+ * to itself when clicked. Scrolling back up plays it backward.
  *
  * Every state is a pure function of scroll progress (./story). A passive,
  * rAF-throttled scroll listener, bound only while the stage is on screen,
- * writes `--p` on the bar and flips data attributes when the state changes;
- * CSS transitions do the moving. Never React state.
+ * writes `--p` on the bar and the recheck line's transform, and flips data
+ * attributes when the state changes; CSS transitions do the moving. Never
+ * React state.
  *
  * The server renders the finished picture with nothing pinned, which is
- * also what reduced motion and no JavaScript keep. The comments are a real
- * list, so a screen reader reads each one with its badge.
+ * also what reduced motion and no JavaScript keep. The comments and the
+ * panel are real text, so a screen reader reads the whole story.
  */
 export default function BusyworkScene() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -148,13 +177,21 @@ export default function BusyworkScene() {
     const sticky = stickyRef.current;
     if (!track || !sticky || prefersReducedMotion()) return undefined;
 
-    const scene = track.querySelector<HTMLElement>("[data-scene]");
-    const bar = track.querySelector<HTMLElement>("[data-steps]");
-    if (!scene || !bar) return undefined;
-    const pins = Array.from(track.querySelectorAll<HTMLElement>("[data-pin]"));
-    const cursors = Array.from(track.querySelectorAll<HTMLElement>("[data-cursor]"));
-    const steps = Array.from(bar.querySelectorAll<HTMLElement>("[data-step-item]"));
+    const one = <T extends HTMLElement>(selector: string) => track.querySelector<T>(selector);
+    const all = (selector: string) => Array.from(track.querySelectorAll<HTMLElement>(selector));
+    const scene = one("[data-scene]");
+    const bar = one("[data-steps]");
+    const panel = one("[data-panel]");
+    const approve = one("[data-approve]");
+    const scan = one("[data-scan]");
+    const summary = one("[data-summary]");
+    if (!scene || !bar || !panel || !approve || !scan || !summary) return undefined;
+    const pins = all("[data-pin]");
+    const lines = all("[data-line]");
+    const cursors = all("[data-cursor]");
+    const steps = all("[data-step-item]");
     const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>("button[data-goto]"));
+    const phone = window.matchMedia(PHONE_QUERY);
 
     let lastKey = "";
     let frame = 0;
@@ -162,6 +199,7 @@ export default function BusyworkScene() {
 
     const apply = (story: Story) => {
       scene.dataset.step = String(story.step);
+      scene.dataset.fixed = story.fixed.join(" ");
       steps.forEach((item, index) => {
         const n = index + 1;
         item.dataset.state = n < story.step ? "done" : n === story.step ? "current" : "next";
@@ -169,12 +207,15 @@ export default function BusyworkScene() {
         else item.removeAttribute("aria-current");
       });
       for (const pin of pins) {
-        const id = pin.dataset.pin as PinId;
-        const state = story.pins[id];
-        if (!state) continue;
-        pin.toggleAttribute("data-hidden", !state.shown);
-        pin.dataset.verdict = state.decided ? FINAL_VERDICT[id] : "none";
+        const stage = story.pins[pin.dataset.pin as PinId];
+        if (stage) pin.dataset.stage = stage;
       }
+      panel.toggleAttribute("data-off", !story.panel);
+      for (const line of lines) line.toggleAttribute("data-off", !story.lines[line.dataset.line as keyof Story["lines"]]);
+      approve.toggleAttribute("data-wait", !story.approved);
+      scan.toggleAttribute("data-on", story.scanning);
+      summary.toggleAttribute("data-off", !story.summary);
+      scene.toggleAttribute("data-done", story.summary);
       for (const cursor of cursors) {
         const state = story.cursors[cursor.dataset.cursor as CursorId];
         if (!state) continue;
@@ -189,8 +230,10 @@ export default function BusyworkScene() {
     const update = () => {
       frame = 0;
       const p = clamp(-track.getBoundingClientRect().top / range(), 0, 1);
+      const layout: Layout = phone.matches ? "m" : "d";
+      const story = storyAt(p, layout);
       bar.style.setProperty("--p", p.toFixed(4));
-      const story = storyAt(p);
+      scan.style.transform = `translateY(${((story.sweep - 1) * 100).toFixed(2)}%)`;
       if (story.key === lastKey) return;
       lastKey = story.key;
       apply(story);
@@ -200,8 +243,7 @@ export default function BusyworkScene() {
     };
 
     const goTo = (event: MouseEvent) => {
-      const index = Number((event.currentTarget as HTMLElement).dataset.goto);
-      const target = STEP_TARGETS[index];
+      const target = STEP_TARGETS[Number((event.currentTarget as HTMLElement).dataset.goto)];
       if (target === undefined) return;
       const top = window.scrollY + track.getBoundingClientRect().top + target * range();
       window.scrollTo({ top: Math.round(top), behavior: "smooth" });
@@ -222,6 +264,12 @@ export default function BusyworkScene() {
       button.disabled = false;
       button.addEventListener("click", goTo);
     }
+
+    const onLayout = () => {
+      lastKey = "";
+      schedule();
+    };
+    phone.addEventListener("change", onLayout);
 
     const listen = (on: boolean) => {
       if (on === listening) return;
@@ -244,6 +292,7 @@ export default function BusyworkScene() {
     return () => {
       stopWatching();
       listen(false);
+      phone.removeEventListener("change", onLayout);
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(settle);
       for (const button of buttons) {
@@ -253,6 +302,7 @@ export default function BusyworkScene() {
       delete track.dataset.armed;
       delete scene.dataset.instant;
       track.style.removeProperty("--bw-pin");
+      scan.style.removeProperty("transform");
     };
   }, []);
 
@@ -261,14 +311,14 @@ export default function BusyworkScene() {
       <div ref={trackRef} className={s.track}>
         <div ref={stickyRef} className={s.sticky}>
           <DottedGrid trail />
-          <div className={s.scene} data-scene="" data-step={FINAL.step}>
+          <div className={s.scene} data-scene="" data-step={FINAL.step} data-fixed={FINAL.fixed.join(" ")} data-done="">
             <ol className={s.steps} data-steps="" style={{ "--p": 1 } as CSSProperties}>
               {BUSYWORK_STEPS.map((label, index) => {
                 const n = index + 1;
                 const state = n < FINAL.step ? "done" : n === FINAL.step ? "current" : "next";
                 return (
                   <li
-                    key={label}
+                    key={label.full}
                     className={s.step}
                     data-step-item=""
                     data-state={state}
@@ -277,7 +327,10 @@ export default function BusyworkScene() {
                   >
                     <button type="button" className={s.stepButton} data-goto={index} disabled>
                       <span className={s.stepNum}>{String(n).padStart(2, "0")}</span>
-                      <span className={s.stepLabel}>{label}</span>
+                      <span className={s.stepFull}>{label.full}</span>
+                      <span className={s.stepShort} aria-hidden="true">
+                        {label.short}
+                      </span>
                     </button>
                     <span className={s.stepLine} aria-hidden="true">
                       <span className={s.stepFill} />
@@ -295,47 +348,96 @@ export default function BusyworkScene() {
                 {SAMPLE_SITE}
               </span>
 
+              <div className={s.scanClip} aria-hidden="true">
+                <span className={s.scan} data-scan="" />
+              </div>
+
               <ul className={s.pins} aria-label={SAMPLE_SITE}>
-                {FINDINGS.map(({ id, pin }) => (
-                  <Pin key={id} id={id} tone={`var(--v2-c-${agentColor(pin.who)})`}>
-                    <CommentBubble author={pin.who} agent={pin.who} time={BUBBLE_TIME_NOW} width="auto" className={s.bubble}>
-                      {pin.text}
-                    </CommentBubble>
-                  </Pin>
-                ))}
-                <Pin id="client" tone="var(--v2-blue)">
-                  <CommentBubble
-                    author={SAMPLE_CLIENT_PERSON}
-                    avatar={<span className={s.clientAvatar}>{CLIENT_INITIALS}</span>}
-                    time={BUSYWORK_CLIENT}
-                    width="auto"
-                    className={s.bubble}
-                  >
-                    {BUSYWORK_CLIENT_SAYS}
-                  </CommentBubble>
-                </Pin>
+                {STORY_PINS.map(({ id, pin }) => {
+                  const team = pin.by === "team";
+                  return (
+                    <Pin key={id} id={id} team={team} tone={team ? "var(--v2-ink)" : `var(--v2-c-${agentColor(pin.who)})`}>
+                      {team ? (
+                        <CommentBubble
+                          author={pin.who}
+                          avatar={<PersonAvatar who={pin.who} size={30} className={s.bubblePhoto} />}
+                          time={BUBBLE_TIME_NOW}
+                          width="auto"
+                          className={s.bubble}
+                        >
+                          {pin.text}
+                        </CommentBubble>
+                      ) : (
+                        <CommentBubble author={pin.who} agent={pin.who} time={BUBBLE_TIME_NOW} width="auto" className={s.bubble}>
+                          {id === "typo" ? (
+                            <span className={s.swap}>
+                              <span className={s.wordOld}>{pin.text}</span>
+                              <span className={s.wordNew} aria-hidden="true">
+                                {BUSYWORK_TYPO_FIXED}
+                              </span>
+                            </span>
+                          ) : (
+                            pin.text
+                          )}
+                        </CommentBubble>
+                      )}
+                    </Pin>
+                  );
+                })}
               </ul>
 
               <div className={s.cursors} aria-hidden="true">
-                <Cursor id="Link Checker">
-                  <AgentCursor name="Link Checker" color={agentColor("Link Checker")} />
-                </Cursor>
-                <Cursor id="Proofreader">
-                  <AgentCursor name="Proofreader" color={agentColor("Proofreader")} />
-                </Cursor>
-                <Cursor id="Image Inspector">
-                  <AgentCursor name="Image Inspector" color={agentColor("Image Inspector")} />
-                </Cursor>
-                <Cursor id="Copywriter">
-                  <PersonCursor who="Copywriter" />
-                </Cursor>
-                <Cursor id="Designer">
-                  <PersonCursor who="Designer" />
-                </Cursor>
-                <Cursor id="client">
-                  <ClientCursor label={BUSYWORK_CLIENT} />
-                </Cursor>
+                {STORY_PINS.map(({ id, pin }) => (
+                  <Cursor key={id} id={pin.who as CursorId}>
+                    {pin.by === "team" ? <PersonCursor who={pin.who} /> : <AgentCursor name={pin.who} color={agentColor(pin.who)} />}
+                  </Cursor>
+                ))}
               </div>
+
+              <div className={s.panel} data-panel="" aria-label={`${AI_CHAT.tool}, ${CHAT_SOURCE}`} role="group">
+                <div className={s.panelHead}>
+                  <span className={s.toolMark}>
+                    <Spark />
+                  </span>
+                  <span className={s.toolName}>{AI_CHAT.tool}</span>
+                  <span className={s.toolSource}>{CHAT_SOURCE}</span>
+                </div>
+                <div className={s.panelBody}>
+                  <p className={s.ask}>{AI_CHAT.ask}</p>
+                  <ul className={s.fixList}>
+                    {FINDING_IDS.map((id) => (
+                      <li key={id} className={s.fixLine} data-line={id}>
+                        <span className={s.tick}>
+                          <Check size={9} />
+                        </span>
+                        {BUSYWORK_FIX_LINES[id]}
+                      </li>
+                    ))}
+                    <li className={`${s.fixLine} ${s.teamLine}`} data-line="team">
+                      <span className={s.tick}>
+                        <HandOn size={9} />
+                      </span>
+                      {BUSYWORK_TEAM_LINE}
+                    </li>
+                  </ul>
+                  <span className={s.approve} data-approve="">
+                    <span className={s.approveIcon}>
+                      <Check size={11} />
+                    </span>
+                    {busyworkApprove(FIX_COUNT)}
+                  </span>
+                </div>
+                <div className={s.panelCursors} aria-hidden="true">
+                  <Cursor id="You">
+                    <PersonCursor who={APPROVER_NAME} />
+                  </Cursor>
+                </div>
+              </div>
+
+              <p className={s.summary} data-summary="">
+                <Check size={11} />
+                {busyworkSummary(FIX_COUNT)}
+              </p>
             </div>
           </div>
         </div>

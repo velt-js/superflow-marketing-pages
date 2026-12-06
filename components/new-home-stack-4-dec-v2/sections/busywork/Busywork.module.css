@@ -1,12 +1,14 @@
 /*
  * Busywork: the picture told by scrolling.
  *
- * Every moving part's base style is the finished picture (all comments
- * decided, the client's approval down, the bar full), which is what the
- * server, no JS and reduced motion show, unpinned. Once JS arms the track it
- * pins the stage with position: sticky and writes the story's state as data
- * attributes (data-hidden, data-verdict, data-off, data-state) and `--p` on
- * the bar. Short transitions do the moving, so nothing scrubs per frame.
+ * Every moving part's base style is the finished picture (the fixes made,
+ * approved and rechecked, the bar full), which is what the server, no JS and
+ * reduced motion show, unpinned. Once JS arms the track it pins the stage
+ * with position: sticky and writes the story's state as data attributes
+ * (data-stage, data-fixed, data-off, data-wait, data-on, data-state), `--p`
+ * on the bar and the recheck line's transform. Short transitions do the
+ * moving, so nothing but the bar's line and the recheck line follow the
+ * scroll frame by frame.
  */
 
 .section {
@@ -34,7 +36,6 @@
   --bw-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --bw-glide: cubic-bezier(0.77, 0, 0.175, 1);
   --bw-ok: #14a865;
-  --bw-no: #e9e9eb;
   position: relative;
   isolation: isolate;
 }
@@ -155,6 +156,11 @@
   outline: 1px solid var(--v2-blue);
   outline-offset: 4px;
   border-radius: 2px;
+}
+
+/* Phones show the short label; the full one stays for screen readers. */
+.stepShort {
+  display: none;
 }
 
 .step[data-state="done"] .stepButton {
@@ -281,6 +287,12 @@
   background-color: var(--v2-frame);
 }
 
+/* Fixed: the button links somewhere now. */
+.scene[data-fixed~="link"] .wButton {
+  background-color: var(--v2-blue);
+  transition-duration: 260ms;
+}
+
 .wImage {
   left: 54%;
   top: 15%;
@@ -308,12 +320,53 @@
   left: 67%;
 }
 
+/* Alt text, added by the fix: a small tag on each image. */
+.altTag {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--v2-ink);
+  color: var(--v2-bg);
+  font-family: var(--v2-font-code);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 220ms var(--bw-ease),
+    transform 260ms var(--bw-ease);
+}
+
+.scene[data-fixed~="alt"] .altTag {
+  opacity: 1;
+  transform: none;
+  transition-delay: 200ms;
+}
+
+.alt1 {
+  left: 7%;
+  top: 88%;
+}
+
+.alt2 {
+  left: 38%;
+  top: 88%;
+}
+
+.alt3 {
+  left: 69%;
+  top: 88%;
+}
+
 /* ------------------------------------------------------------ pins */
 
-/* The pins and the cursors share the page's box: below the 22px of frame
-   and bar. */
+/* The pins, the cursors and the recheck share the page's box: below the
+   22px of frame and bar. */
 .pins,
-.cursors {
+.cursors,
+.scanClip {
   position: absolute;
   top: 22px;
   right: 1px;
@@ -365,9 +418,16 @@
   transform-origin: 100% 100%;
 }
 
-.pin[data-hidden] .bubbleWrap {
+.pin[data-stage="hidden"] .bubbleWrap {
   opacity: 0;
   transform: translateY(6px) scale(0.94);
+  transition-delay: 0ms;
+}
+
+/* Rechecked: the comment shrinks into its Passed chip. */
+.pin[data-stage="passed"] .bubbleWrap {
+  opacity: 0;
+  transform: scale(0.9);
   transition-delay: 0ms;
 }
 
@@ -377,47 +437,39 @@
 
 .bubble {
   white-space: nowrap;
-  transition: opacity 260ms var(--bw-ease);
 }
 
-/* The message: struck through once rejected (only its color moves). */
-.bubble p + p {
-  text-decoration-line: line-through;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  transition: text-decoration-color 200ms ease;
+.bubblePhoto {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
 }
 
-/* Rejected: the comment's contents go quiet once the person is there. The
-   bubble itself stays solid white, so the page behind never shows through. */
-.bubble > * {
-  transition: opacity 260ms var(--bw-ease);
+/* The typo comment: the misspelled word gives way to the right one. */
+.swap {
+  display: inline-grid;
 }
 
-.pin[data-verdict="reject"] .bubble > * {
-  opacity: 0.4;
-  transition-delay: 380ms;
+.wordOld,
+.wordNew {
+  grid-area: 1 / 1;
+  transition: opacity 220ms var(--bw-ease);
 }
 
-.pin[data-verdict="reject"] .bubble p + p {
-  text-decoration-color: var(--v2-ink);
-  transition-delay: 380ms;
+.wordOld {
+  opacity: 0;
 }
 
-.clientAvatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: var(--v2-blue);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.scene:not([data-fixed~="typo"]) .wordOld {
+  opacity: 1;
 }
 
-/* The verdict badge on the comment's corner: green for yes, gray for no. */
+.scene:not([data-fixed~="typo"]) .wordNew {
+  opacity: 0;
+}
+
+/* The badge on the comment's corner: green once fixed, ink once handed to a person. */
 .badge {
   position: absolute;
   top: -9px;
@@ -438,13 +490,13 @@
   white-space: nowrap;
   transform-origin: 100% 50%;
   transition:
-    opacity 220ms var(--bw-ease) 380ms,
-    transform 260ms var(--bw-ease) 380ms;
+    opacity 220ms var(--bw-ease),
+    transform 260ms var(--bw-ease);
 }
 
-.badge[data-kind="reject"] {
-  background-color: var(--bw-no);
-  color: var(--v2-text);
+.badge[data-kind="team"] {
+  background-color: var(--v2-ink);
+  color: var(--v2-bg);
 }
 
 .pin[data-side="left"] .badge {
@@ -453,19 +505,53 @@
   transform-origin: 0 50%;
 }
 
-.badgeIcon {
+.badge svg,
+.passed svg {
   display: block;
   flex: 0 0 auto;
 }
 
-/* The client's stamp lands just after the comment itself. */
-.pin[data-pin="client"] .badge {
-  transition-delay: 620ms;
-}
-
-.pin[data-verdict="none"] .badge {
+.pin[data-stage="hidden"] .badge,
+.pin[data-stage="open"] .badge {
   opacity: 0;
   transform: scale(0.8);
+}
+
+/* What a fix shrinks to once the recheck confirms it. */
+.passed {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 8px 0 6px;
+  border-radius: 10px 10px 10px 1px;
+  background-color: var(--bw-ok);
+  box-shadow: var(--v2-chip-shadow);
+  color: #ffffff;
+  font-family: var(--v2-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  transition:
+    opacity 220ms var(--bw-ease) 120ms,
+    transform 260ms var(--bw-ease) 120ms;
+}
+
+.pin[data-side="left"] .passed {
+  right: 0;
+  left: auto;
+  border-radius: 10px 10px 1px 10px;
+  transform-origin: 100% 100%;
+}
+
+.pin:not([data-stage="passed"]) .passed {
+  opacity: 0;
+  transform: scale(0.85);
   transition-delay: 0ms;
 }
 
@@ -483,7 +569,7 @@
   pointer-events: none;
 }
 
-.pin:not([data-hidden]) .ring {
+.pin[data-stage="open"] .ring {
   animation: bw-ring 450ms var(--bw-ease) 220ms;
 }
 
@@ -501,9 +587,10 @@
 
 /* --------------------------------------------------------- cursors */
 
-/* Each cursor rides a layer the size of the page, so translate's % is a
-   share of the page: --dx/--dy put the tip on a spot, --dox/--doy nudge it.
-   They glide between spots, and fade as they come and go. */
+/* Each cursor rides a layer the size of its box (the page, or the panel for
+   yours), so translate's % is a share of that box: --dx/--dy put the tip on
+   a spot, --dox/--doy nudge it. They glide between spots, and fade as they
+   come and go. */
 .cursor {
   position: absolute;
   inset: 0;
@@ -522,6 +609,234 @@
   top: 0;
   left: 0;
   line-height: 0;
+}
+
+/* --------------------------------------------------------- the recheck */
+
+.scanClip {
+  z-index: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--v2-r-frame) var(--v2-r-frame);
+}
+
+/* A page-tall layer whose bottom edge is the line, with a soft wash above
+   it. JS moves it from -100% (line at the top) to 0 (at the bottom). */
+.scan {
+  position: absolute;
+  inset: 0;
+  border-bottom: 2px solid var(--bw-ok);
+  background-image: linear-gradient(to bottom, transparent 75%, rgba(20, 168, 101, 0.12));
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity 200ms var(--bw-ease);
+}
+
+.scan[data-on] {
+  opacity: 1;
+}
+
+/* The end beat, on the frame's top edge. */
+.summary {
+  position: absolute;
+  top: -13px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  margin: 0;
+  padding: 0 12px 0 10px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--bw-ok);
+  box-shadow: var(--v2-chip-shadow);
+  color: #ffffff;
+  font-family: var(--v2-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transform-origin: 100% 50%;
+  transition:
+    opacity 240ms var(--bw-ease),
+    transform 280ms var(--bw-ease);
+}
+
+.summary[data-off] {
+  opacity: 0;
+  transform: translateY(4px) scale(0.94);
+}
+
+/* ------------------------------------------------- the AI agent's panel */
+
+/* In the chat style of the AI agent section: a white card, a mono source,
+   short lines with a tick each. It hangs off the frame's right edge, into
+   the margin, so the page stays readable. */
+.panel {
+  position: absolute;
+  top: 56px;
+  right: calc(-1 * min(190px, (100vw - var(--bw-w)) / 2 - 24px));
+  z-index: 3;
+  width: 300px;
+  border-radius: 14px;
+  background-color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(18, 18, 19, 0.1),
+    var(--v2-card-shadow);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  transform-origin: 100% 0;
+  transition:
+    opacity 260ms var(--bw-ease),
+    transform 300ms var(--bw-ease);
+}
+
+.panel[data-off] {
+  opacity: 0;
+  transform: translateX(16px) scale(0.97);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.3;
+  background-image: repeating-linear-gradient(to right, rgba(18, 18, 19, 0.1) 0 2px, transparent 2px 4px);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+.toolMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-color: var(--v2-ink);
+  color: #ffffff;
+}
+
+.toolName {
+  font-weight: 600;
+}
+
+.toolSource {
+  margin-left: auto;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: var(--v2-fs-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ask {
+  align-self: flex-end;
+  max-width: 90%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 16px 16px 1px 16px;
+  background-color: #f5f5f7;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.fixList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fixLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--v2-text);
+  transition:
+    opacity 220ms var(--bw-ease),
+    transform 260ms var(--bw-ease);
+}
+
+.fixLine[data-off] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.tick {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--bw-ok);
+  color: #ffffff;
+}
+
+.teamLine .tick {
+  background-color: var(--v2-ink);
+}
+
+/* Approve: pressed (blue, with a check) once your cursor gets there. */
+.approve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 32px;
+  margin-top: 2px;
+  padding: 0 14px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-blue);
+  box-shadow: inset 0 0 0 1px var(--v2-blue);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease 420ms,
+    color 200ms ease 420ms,
+    box-shadow 200ms ease 420ms;
+}
+
+.approveIcon {
+  display: inline-flex;
+  transition: opacity 200ms ease 420ms;
+}
+
+.approve[data-wait] {
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+  color: var(--v2-ink);
+  transition-delay: 0ms;
+}
+
+.approve[data-wait] .approveIcon {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+.panelCursors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------ the people */
@@ -569,16 +884,6 @@
   object-fit: cover;
 }
 
-.client {
-  color: var(--v2-blue);
-}
-
-.clientTag {
-  padding: 2px 7px;
-  background-color: var(--v2-blue);
-  color: #ffffff;
-}
-
 /* ---------------------------------------------------------- motion */
 
 /* The first frame after JS arms: jump to the state for where the page is. */
@@ -592,9 +897,17 @@
 @media (prefers-reduced-motion: reduce) {
   .cursor,
   .bubbleWrap,
-  .bubble,
-  .bubble p + p,
   .badge,
+  .passed,
+  .wordOld,
+  .wordNew,
+  .altTag,
+  .scan,
+  .summary,
+  .panel,
+  .fixLine,
+  .approve,
+  .approveIcon,
   .stepButton {
     transition: none;
   }
@@ -629,10 +942,18 @@
     gap: 8px;
   }
 
-  /* Number over label, so all three fit across a phone. */
-  .stepButton {
-    flex-direction: column;
-    gap: 2px;
+  .stepFull {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .stepShort {
+    display: inline;
   }
 
   .page {
@@ -651,6 +972,7 @@
   .pin[data-m-side="right"] .bubbleAnchor {
     right: auto;
     left: 3px;
+    transform-origin: 0 100%;
   }
 
   .pin[data-m-side="right"] .bubbleWrap {
@@ -667,9 +989,17 @@
     transform-origin: 100% 50%;
   }
 
+  .pin[data-m-side="right"] .passed {
+    right: auto;
+    left: 0;
+    border-radius: 10px 10px 10px 1px;
+    transform-origin: 0 100%;
+  }
+
   .pin[data-m-side="left"] .bubbleAnchor {
     right: 3px;
     left: auto;
+    transform-origin: 100% 100%;
   }
 
   .pin[data-m-side="left"] .bubbleWrap {
@@ -686,22 +1016,89 @@
     transform-origin: 0 50%;
   }
 
+  .pin[data-m-side="left"] .passed {
+    right: 0;
+    left: auto;
+    border-radius: 10px 10px 1px 10px;
+    transform-origin: 100% 100%;
+  }
+
   /* Smaller comments on the smaller page; still readable. */
   .bubbleAnchor {
     scale: 0.82;
   }
 
-  .pin[data-m-side="right"] .bubbleAnchor {
-    transform-origin: 0 100%;
-  }
-
-  .pin[data-m-side="left"] .bubbleAnchor {
-    transform-origin: 100% 100%;
-  }
-
   .tip > * {
     scale: 0.85;
     transform-origin: 0 0;
+  }
+
+  /* The panel sits over the bottom of the page, where no comment is. */
+  .panel {
+    top: auto;
+    right: 10px;
+    bottom: -14px;
+    left: 10px;
+    width: auto;
+    transform-origin: 50% 100%;
+  }
+
+  .panel[data-off] {
+    transform: translateY(16px) scale(0.97);
+  }
+
+  .panelHead {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .panelBody {
+    gap: 10px;
+    padding: 12px 14px 14px;
+    font-size: 12px;
+  }
+
+  .ask {
+    display: none;
+  }
+
+  .approve {
+    height: 28px;
+    font-size: 12px;
+  }
+
+  /* On a phone the summary takes over the browser bar, in place of the address. */
+  .summary {
+    top: -3px;
+    right: 8px;
+    left: 8px;
+    justify-content: center;
+    height: 24px;
+    font-size: 12px;
+    transform-origin: 50% 50%;
+  }
+
+  .url {
+    transition: opacity 200ms var(--bw-ease);
+  }
+
+  .scene[data-done] .url {
+    opacity: 0;
+  }
+
+  .alt1 {
+    left: 9%;
+    top: 48%;
+  }
+
+  .alt2 {
+    left: 8%;
+    top: 89%;
+  }
+
+  .alt3 {
+    left: 54%;
+    top: 89%;
   }
 
   .wLogo {
@@ -778,5 +1175,4 @@
   .wCard2 {
     left: 52%;
   }
-
 }
