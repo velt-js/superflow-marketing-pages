@@ -39,7 +39,7 @@ const CARDS: readonly Card[] = [
  * account. It takes At handoff's place, between Before handoff and After
  * launch.
  *
- * Built like Before handoff: the header (eyebrow, ruled heading, intro), then
+ * Built like Before handoff: the header (eyebrow, heading, intro), then
  * three tall light cards, each a title, a line and a small picture, with a
  * caption under the card. The cards rise in with a 150ms stagger; each
  * picture then plays once. On a mouse, hovering a card selects it (a dashed
@@ -68,7 +68,7 @@ export default function HumanReview() {
             <div key={card.key} className={s.item} data-replay-host="">
               <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
                 <article className={s.card}>
-                  <RuledHeading as="h3" size="card" rules={false} className={s.cardTitle}>
+                  <RuledHeading as="h3" size="card" className={s.cardTitle}>
                     {HUMAN_CARDS[card.key].title}
                   </RuledHeading>
                   <p className={s.cardText}>{HUMAN_CARDS[card.key].text}</p>

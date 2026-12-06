@@ -20,7 +20,7 @@ export default function AiAgent() {
             <div className={s.copy}>
               <MonoLabel className={s.eyebrow}>{AI_EYEBROW}</MonoLabel>
               <SelectionBox draggable pad="sm" className={s.box}>
-                <RuledHeading id="v2-ai-heading" size="h2" rules={false} className={s.heading}>
+                <RuledHeading id="v2-ai-heading" size="h2" className={s.heading}>
                   {AI_HEADING}
                 </RuledHeading>
               </SelectionBox>

@@ -37,7 +37,7 @@ const CARDS: readonly Card[] = [
 /**
  * 3. Before handoff: agents review first, your team decides.
  *
- * The header (eyebrow, ruled heading, intro), then the reference's service
+ * The header (eyebrow, heading, intro), then the reference's service
  * card row: three tall cards, each a title, a line of text and a small
  * picture of its idea, with a caption under the card. The cards are light,
  * so blue stays the page's accent. They rise in with a 150ms stagger; each
@@ -67,7 +67,7 @@ export default function BeforeHandoff() {
             <div key={card.key} className={s.item} data-replay-host="">
               <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
                 <article className={s.card}>
-                  <RuledHeading as="h3" size="card" rules={false} className={s.cardTitle}>
+                  <RuledHeading as="h3" size="card" className={s.cardTitle}>
                     {BEFORE_CARDS[card.key].title}
                   </RuledHeading>
                   <p className={s.cardText}>{BEFORE_CARDS[card.key].text}</p>

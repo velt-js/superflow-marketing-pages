@@ -32,7 +32,7 @@ export default function V2Hero() {
 
         <div className={s.content}>
           <SelectionBox draggable className={s.box} frameClassName={s.boxFrame}>
-            <RuledHeading as="h1" id="v2-hero-heading" size="hero" align="center" rules={false} lines={HERO_HEADLINE_LINES} className={s.headline} />
+            <RuledHeading as="h1" id="v2-hero-heading" size="hero" align="center" lines={HERO_HEADLINE_LINES} className={s.headline} />
           </SelectionBox>
           <V2Text variant="intro" align="center" className={s.subhead}>
             {HERO_SUBHEAD}

@@ -38,8 +38,7 @@ function LinkColumn({ column }: { column: FooterColumn }) {
 
 /**
  * 10 / Footer, in the reference's footer style. First the closing ask on a
- * dotted canvas: the last heading at display size with a dotted rule under
- * each line, the line under it, and the blue pill to the same start page the
+ * dotted canvas: the last heading at display size, the line under it, and the blue pill to the same start page the
  * hero form and the nav pill use, with two agent cursors resting beside it.
  * Then the light footer band behind a dashed rule: the mark and the line about
  * Superflow, the same link groups as the site footer in the style's tiny mono

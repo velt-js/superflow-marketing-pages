@@ -23,7 +23,7 @@ export default function Faq() {
         <div className={s.layout}>
           <div className={s.intro}>
             <Reveal>
-              <RuledHeading id={HEADING_ID} size="h2" rules={false}>
+              <RuledHeading id={HEADING_ID} size="h2">
                 {FAQ_HEADING}
               </RuledHeading>
             </Reveal>

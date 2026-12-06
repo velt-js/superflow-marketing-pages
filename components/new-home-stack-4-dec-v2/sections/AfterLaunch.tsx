@@ -23,7 +23,7 @@ const CARDS: readonly { key: string; title: string; text: string; picture: React
 
 /**
  * 05 / After launch, in the reference site's news-card layout. The header
- * puts the big ruled heading on the left and the intro with the sample
+ * puts the big heading on the left and the intro with the sample
  * report pill on the right. Under it, the launch timeline as a mono spec
  * line, then three cards: a picture panel, a 24px title with its dotted
  * rule, and one muted line.

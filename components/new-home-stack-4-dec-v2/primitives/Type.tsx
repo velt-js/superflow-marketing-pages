@@ -30,10 +30,10 @@ export function MonoLabel({
 export type HeadingSize = "hero" | "display" | "h1" | "h2" | "sub" | "card" | "row";
 
 /**
- * A big tight 700-weight heading with a 1px dotted rule under every line,
- * wrapped or not. Pass `lines` to break where the copy says (each line is a
- * block, the accessible name still reads as one sentence), or `children` to
- * let it wrap. `rules={false}` drops the dotted rules.
+ * A big tight 700-weight heading. Pass `lines` to break where the copy says
+ * (each line is a block, the accessible name still reads as one sentence),
+ * or `children` to let it wrap. `rules` adds a 1px dotted rule under every
+ * line, wrapped or not; the page uses none, so it is off by default.
  *
  * Sizes: hero (the hero headline), display (96px statements), h1, h2 (72px,
  * the section heading), sub (36px), card (36px/500 card title), row (24px/500
@@ -46,7 +46,7 @@ export function RuledHeading({
   size = "h2",
   lines,
   align = "start",
-  rules = true,
+  rules = false,
   tone = "ink",
   className,
   children,

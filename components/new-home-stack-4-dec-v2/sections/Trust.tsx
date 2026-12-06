@@ -35,7 +35,7 @@ export default function Trust() {
     return (
       <V2Section labelledBy={HEADING_ID} className={s.section}>
         <Reveal className={s.head}>
-          <RuledHeading id={HEADING_ID} size="h2" align="center" rules={false} className={s.heading}>
+          <RuledHeading id={HEADING_ID} size="h2" align="center" className={s.heading}>
             <TrustHeadingText />
           </RuledHeading>
         </Reveal>

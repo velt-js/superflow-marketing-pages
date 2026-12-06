@@ -44,21 +44,6 @@
   display: block;
 }
 
-/* The style's 1px dotted rule at the foot of every line box. */
-.heading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(1lh - 1px),
-    var(--v2-line) calc(1lh - 1px) 1lh
-  );
-  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
-  mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px);
-}
-
 .copy .sub {
   margin-top: 40px;
 }
