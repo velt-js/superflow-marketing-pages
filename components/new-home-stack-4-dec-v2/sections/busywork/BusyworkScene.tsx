@@ -118,7 +118,7 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
 }
 
 /**
- * The picture under the Busywork statement, told by scrolling. The stage pins
+ * The Busywork picture, told by scrolling. The stage pins
  * (position: sticky, never a scroll lock) for about two and a quarter screens
  * while the story plays over the sample client site:
  *   1. Agents flag: the agents' cursors come in and drop their findings.

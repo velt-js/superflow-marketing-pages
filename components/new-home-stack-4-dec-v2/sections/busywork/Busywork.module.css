@@ -1,5 +1,5 @@
 /*
- * Busywork: the pinned statement, then the picture told by scrolling.
+ * Busywork: the picture told by scrolling.
  *
  * Every moving part's base style is the finished picture (all comments
  * decided, the client's approval down, the bar full), which is what the
@@ -13,18 +13,17 @@
   position: relative;
 }
 
-/* ------------------------------------------------------- the statement */
-
-.statement {
-  position: relative;
-  isolation: isolate;
-  padding-inline: var(--v2-gutter);
-}
-
-/* Not pinned (no JS, reduced motion): give the words the room the pin
-   would have. */
-.fill:not([data-armed]) {
-  padding-block: var(--v2-sp-150) var(--v2-sp-80);
+/* The heading, kept for screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---------------------------------------------------------- the stage */
