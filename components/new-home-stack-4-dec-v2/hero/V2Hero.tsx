@@ -11,12 +11,14 @@ import { MonoLabel, RuledHeading, V2Text } from "../primitives/Type";
 import HeroAgents from "./HeroAgents";
 import HeroForm from "./HeroForm";
 import HeroScene from "./HeroScene";
+import HeroTrusted from "./HeroTrusted";
 import s from "./Hero.module.css";
 
 /**
  * The v2 hero, kept to its words: the headline at a huge, tight size (its
  * selection box shows on hover and drags), the subhead, the URL form with
- * its small print, the agents a scan runs and the proof line, on a dotted
+ * its small print, the agents a scan runs, the proof line and the strip of
+ * agencies that use it, on a dotted
  * grid that clears behind the words and lights under the pointer.
  * HeroScene adds two drifting agent cursors on desktop.
  *
@@ -47,6 +49,7 @@ export default function V2Hero() {
           <V2Text variant="small" align="center" className={s.proof}>
             {HERO_PROOF_LINE}
           </V2Text>
+          <HeroTrusted />
         </div>
 
         <HeroScene />

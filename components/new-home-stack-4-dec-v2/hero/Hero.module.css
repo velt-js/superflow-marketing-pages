@@ -7,7 +7,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-height: max(780px, 100svh);
-  padding-block: calc(var(--v2-nav-h) + 40px) 120px;
+  padding-block: calc(var(--v2-nav-h) + 32px) 40px;
   overflow: clip;
 }
 
@@ -59,6 +59,77 @@
 
 .proof {
   margin-top: 18px;
+}
+
+/* -------------------------------------------------------- trusted by */
+
+.trusted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 44px;
+}
+
+.trustedLine {
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.trustedAccent {
+  color: var(--v2-blue);
+}
+
+/* One line that slides left forever, faded at both ends. */
+.logoStrip {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.logoTrack {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: v2-logo-slide 36s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .logoStrip:hover .logoTrack {
+    animation-play-state: paused;
+  }
+}
+
+.logoItem {
+  flex: 0 0 auto;
+  padding: 0 30px;
+}
+
+/* White marks on clear ground: brightness(0) makes them black, opacity grays them. */
+.logo {
+  display: block;
+  width: auto;
+  height: 26px;
+  opacity: 0.45;
+  filter: brightness(0);
+}
+
+@keyframes v2-logo-slide {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* -------------------------------------------------------- the picture */
@@ -138,11 +209,46 @@
   .desktopOnly {
     display: none;
   }
+
+  .trusted {
+    gap: 18px;
+    margin-top: 40px;
+  }
+
+  .trustedLine {
+    font-size: 12px;
+  }
+
+  .logoItem {
+    padding: 0 18px;
+  }
+
+  .logo {
+    height: 21px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cursorIn,
   .grid {
     animation: none;
+  }
+
+  /* Still, wrapped and centered, without the copy. */
+  .logoStrip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .logoTrack {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 20px;
+    width: 100%;
+    animation: none;
+  }
+
+  .logoItem[aria-hidden="true"] {
+    display: none;
   }
 }

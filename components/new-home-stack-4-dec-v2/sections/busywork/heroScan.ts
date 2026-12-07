@@ -103,8 +103,9 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   const proof = pick(`.${hs.proof}`);
   const field = pick(`.${hs.form} label`);
   const button = pick(`.${hs.form} button[type="submit"]`);
-  const chips = Array.from(content.querySelectorAll<HTMLElement>("li"));
+  const chips = Array.from(content.querySelectorAll<HTMLElement>(`li:not(.${hs.logoItem})`));
   const agentsLabel = content.querySelector("ul")?.previousElementSibling as HTMLElement | null;
+  const trusted = pick(`.${hs.trusted}`);
 
   /** Every part the line clips away, twin or not. */
   const parts = [
@@ -117,6 +118,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     agentsLabel,
     ...chips,
     proof,
+    trusted,
   ].filter((part): part is HTMLElement => Boolean(part));
 
   /** The floating cursors, comments and tiles around the words: they fade as the scan starts. */
@@ -181,6 +183,11 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     dustBoxes = (Object.keys(TWIN_GROUPS) as Group[]).flatMap((group) =>
       found[group].map((rect) => ({ ...local(rect), color: colors[group] })),
     );
+    // The logo strip has no block on the page: it only turns to dust, in its gray.
+    if (trusted) {
+      const strip = trusted.querySelector(`.${hs.logoStrip}`) ?? trusted;
+      dustBoxes.push({ ...local(strip.getBoundingClientRect()), color: "#9a9aa0" });
+    }
     dust?.resize(stage.offsetWidth, stage.offsetHeight);
     lastLine = null;
 

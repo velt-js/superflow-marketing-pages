@@ -17,6 +17,33 @@ export const BRAND_NAME = "Superflow";
 /** Time stamp on a comment bubble. */
 export const BUBBLE_TIME_NOW = "just now";
 
+/* ------------------------------------------------------------ Trusted by */
+
+/** The line over the hero's logo strip; the two `accent` parts are blue. Same words as the live homepage. */
+export const HERO_TRUSTED_LINE: readonly { text: string; accent?: boolean }[] = [
+  { text: "Trusted by " },
+  { text: "web", accent: true },
+  { text: " and " },
+  { text: "marketing agencies", accent: true },
+  { text: "." },
+];
+
+/** A customer logo in the hero's strip: a white mark, drawn gray by the CSS. */
+export type TrustLogo = { src: string; alt: string; width: number; height: number };
+
+/** The customer logos the live homepage's hero shows (components/home-2026/Hero.tsx), same files. */
+export const HERO_TRUST_LOGOS: readonly TrustLogo[] = [
+  { src: "/images/home-2026/hero/logos/cox.png", alt: "Cox Automotive", width: 74, height: 24 },
+  // The file is named gmh.png, but the mark in it is ClassWallet's.
+  { src: "/images/home-2026/hero/logos/gmh.png", alt: "ClassWallet", width: 152, height: 28 },
+  { src: "/images/home-2026/hero/logos/finsweet.png", alt: "Finsweet", width: 75, height: 23 },
+  { src: "/images/home-2026/hero/logos/uservoice.png", alt: "UserVoice", width: 127, height: 26 },
+  { src: "/images/home-2026/hero/logos/redshark.png", alt: "Redshark", width: 82, height: 25 },
+  { src: "/images/home-2026/hero/logos/phenyx.png", alt: "Phenyx", width: 140, height: 25 },
+  { src: "/images/home-2026/hero/logos/zanger.png", alt: "Zanger", width: 85, height: 26 },
+  { src: "/images/home-2026/hero/logos/children.png", alt: "Children's Defense Fund", width: 78, height: 28 },
+];
+
 /* ---------------------------------------------------------------- URL form */
 
 /** The label over the hero's list of agents: the same words as the live homepage. */
