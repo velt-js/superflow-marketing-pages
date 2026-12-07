@@ -31,6 +31,8 @@ const DEFAULT_TARGETS = [
   "app/new-home-stack-4-dec",
   "components/new-home-stack-4-dec-v2",
   "app/new-home-stack-4-dec-v2",
+  "components/sample-report",
+  "app/site-care-sample-report",
   "lib/solutions",
   "app/solutions",
   "sanity/schemas/solutionPage.ts",

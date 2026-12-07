@@ -6,14 +6,10 @@
 // House rules: short plain words, one idea per sentence, no dashes.
 
 import { SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
+import { SAMPLE_REPORT_PATH } from "@/components/sample-report/sampleReport.content";
 
-/**
- * Where "See a sample report" goes. The same address as SAMPLE_REPORT_HREF
- * in components/new-home-stack-4-dec/AfterLaunchSection.tsx, which does not
- * export it: there is no standalone sample report yet, so it opens the report
- * section of /monitoring.
- */
-export const SAMPLE_REPORT_HREF = "/monitoring#report";
+/** Where "See a sample report" goes: the sample report page, on made-up data. */
+export const SAMPLE_REPORT_HREF = SAMPLE_REPORT_PATH;
 
 /* ------------------------------------------------------------- schedule */
 
