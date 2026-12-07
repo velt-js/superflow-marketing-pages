@@ -117,7 +117,6 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     subhead,
     field,
     button,
-    pick(`.${hs.small}`),
     agentsCard,
     ...chips,
     proof,

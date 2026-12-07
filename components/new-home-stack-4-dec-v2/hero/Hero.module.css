@@ -53,14 +53,6 @@
   margin-top: 36px;
 }
 
-/* Under the form, against its left edge, as the live homepage sets it. */
-.small {
-  width: 100%;
-  max-width: 580px;
-  margin-top: 12px;
-  text-align: left;
-}
-
 .proof {
   margin-top: 18px;
 }

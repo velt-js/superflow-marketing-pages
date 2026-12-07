@@ -2,12 +2,11 @@ import {
   HERO_CTA,
   HERO_HEADLINE_LINES,
   HERO_PROOF_LINE,
-  HERO_SMALL_PRINT,
   HERO_SUBHEAD,
 } from "@/components/new-home-stack-4-dec/content";
 import { DottedGrid } from "../primitives/Textures";
 import { SelectionBox } from "../primitives/SelectionBox";
-import { MonoLabel, RuledHeading, V2Text } from "../primitives/Type";
+import { RuledHeading, V2Text } from "../primitives/Type";
 import HeroAgents from "./HeroAgents";
 import HeroForm from "./HeroForm";
 import HeroScene from "./HeroScene";
@@ -16,8 +15,8 @@ import s from "./Hero.module.css";
 
 /**
  * The v2 hero, kept to its words: the headline at a huge, tight size (its
- * selection box shows on hover and drags), the subhead, the URL form with
- * its small print, the agents a scan runs, the proof line and the strip of
+ * selection box shows on hover and drags), the subhead, the URL form, the
+ * agents a scan runs, the proof line and the strip of
  * agencies that use it, on a dotted
  * grid that clears behind the words and lights under the pointer.
  * HeroScene adds two drifting agent cursors on desktop.
@@ -42,9 +41,6 @@ export default function V2Hero() {
           <div className={s.form}>
             <HeroForm submitLabel={HERO_CTA} />
           </div>
-          <MonoLabel tone="faint" className={s.small}>
-            {HERO_SMALL_PRINT}
-          </MonoLabel>
           <HeroAgents />
           <V2Text variant="small" align="center" className={s.proof}>
             {HERO_PROOF_LINE}
