@@ -718,15 +718,15 @@
   left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 9px 0 6px;
-  border-radius: 11px 11px 11px 1px;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: 14px 14px 14px 2px;
   background-color: #ffffff;
   box-shadow: var(--v2-chip-shadow);
   color: var(--v2-ink);
   font-family: var(--v2-font-sans);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -748,7 +748,7 @@
 .pin[data-side="left"] .chip {
   right: 0;
   left: auto;
-  border-radius: 11px 11px 1px 11px;
+  border-radius: 14px 14px 2px 14px;
   transform-origin: 100% 100%;
 }
 
@@ -790,8 +790,8 @@
   bottom: 0;
   left: 0;
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50% 50% 50% 2px;
   box-shadow:
     0 0 0 2px #ffffff,
@@ -833,12 +833,12 @@
 /* All passed: the summary says it, so each chip settles to a green check. */
 .dot {
   position: absolute;
-  top: -9px;
-  left: -9px;
+  top: -11px;
+  left: -11px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background-color: var(--bw-ok);
   box-shadow: 0 0 0 2px #ffffff;
@@ -1340,7 +1340,7 @@
   .pin[data-m-side="right"] .chip {
     right: auto;
     left: 0;
-    border-radius: 11px 11px 11px 1px;
+    border-radius: 14px 14px 14px 2px;
     transform-origin: 0 100%;
   }
 
@@ -1361,7 +1361,7 @@
   .pin[data-m-side="left"] .chip {
     right: 0;
     left: auto;
-    border-radius: 11px 11px 1px 11px;
+    border-radius: 14px 14px 2px 14px;
     transform-origin: 100% 100%;
   }
 

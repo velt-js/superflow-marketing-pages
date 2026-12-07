@@ -163,7 +163,7 @@ function Pin({ id, face, tone, children }: { id: PinId; face?: ReactNode; tone: 
           <span className={s.face}>{face}</span>
         ) : (
           <span className={s.chip}>
-            <Check />
+            <Check size={12} />
             <span className={s.chipSwap}>
               <span className={s.chipFixed}>{BUSYWORK_CHIPS.fixed}</span>
               <span className={s.chipPassed}>{BUSYWORK_CHIPS.passed}</span>
@@ -173,7 +173,7 @@ function Pin({ id, face, tone, children }: { id: PinId; face?: ReactNode; tone: 
       </div>
       {team ? null : (
         <span className={s.dot}>
-          <Check size={10} />
+          <Check size={12} />
         </span>
       )}
     </li>
@@ -475,7 +475,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                     <Pin
                       key={id}
                       id={id}
-                      face={team ? <PersonAvatar who={pin.who} size={24} className={s.facePhoto} /> : undefined}
+                      face={team ? <PersonAvatar who={pin.who} size={32} className={s.facePhoto} /> : undefined}
                       tone={team ? "var(--v2-ink)" : `var(--v2-c-${agentColor(pin.who)})`}>
                       {team ? (
                         <CommentBubble
