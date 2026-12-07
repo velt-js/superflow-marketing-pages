@@ -104,8 +104,11 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   const field = pick(`.${hs.form} label`);
   const button = pick(`.${hs.form} button[type="submit"]`);
   const chips = Array.from(content.querySelectorAll<HTMLElement>(`li:not(.${hs.logoItem})`));
-  const agentsLabel = content.querySelector("ul")?.previousElementSibling as HTMLElement | null;
+  /** The agents panel under the form: its rows are the chips, clipped out of sight while it is closed. */
+  const agentsCard = content.querySelector<HTMLElement>("[data-hero-agents]");
   const trusted = pick(`.${hs.trusted}`);
+  /** Whether the panel is open, so its rows are on screen (a page without the panel shows its chips). */
+  const agentsShown = () => !agentsCard || agentsCard.hasAttribute("data-open");
 
   /** Every part the line clips away, twin or not. */
   const parts = [
@@ -115,7 +118,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     field,
     button,
     pick(`.${hs.small}`),
-    agentsLabel,
+    agentsCard,
     ...chips,
     proof,
     trusted,
@@ -142,7 +145,8 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
       text: bars(subhead, 0.3),
       input: box(field),
       button: box(button),
-      chip: chips.map((chip) => chip.getBoundingClientRect()),
+      // A closed panel hides its rows: those blocks then fade in rather than fly from out of sight.
+      chip: agentsShown() ? chips.map((chip) => chip.getBoundingClientRect()) : [],
       proof: bars(proof, 0.3),
     };
   };
@@ -187,6 +191,11 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     if (trusted) {
       const strip = trusted.querySelector(`.${hs.logoStrip}`) ?? trusted;
       dustBoxes.push({ ...local(strip.getBoundingClientRect()), color: "#9a9aa0" });
+    }
+    // The closed agents panel has no rows to fly: its header turns to dust instead.
+    const agentsHead = agentsCard?.querySelector("button");
+    if (agentsHead && !agentsShown()) {
+      dustBoxes.push({ ...local(agentsHead.getBoundingClientRect()), color: "#9a9aa0" });
     }
     dust?.resize(stage.offsetWidth, stage.offsetHeight);
     lastLine = null;

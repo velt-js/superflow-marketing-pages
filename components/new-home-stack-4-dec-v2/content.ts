@@ -46,8 +46,8 @@ export const HERO_TRUST_LOGOS: readonly TrustLogo[] = [
 
 /* ---------------------------------------------------------------- URL form */
 
-/** The label over the hero's list of agents: the same words as the live homepage. */
-export const HERO_AGENTS_LABEL = (count: number) => `${count} agents will run`;
+/** The label on the hero's agents panel: the same words as the live homepage. The count is drawn bold. */
+export const HERO_AGENTS_LABEL = "agents will run";
 
 /** Placeholder and accessible name of the URL field. Same words as HeroUrlForm. */
 export const URL_PLACEHOLDER = "Enter your website URL";
