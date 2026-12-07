@@ -1,4 +1,5 @@
 import hs from "@/components/new-home-stack-4-dec-v2/hero/Hero.module.css";
+import { createDust } from "./dust";
 import { easeInOut, morphAt, scanAt, type IntroPhase } from "./intro";
 
 /*
@@ -6,17 +7,16 @@ import { easeInOut, morphAt, scanAt, type IntroPhase } from "./intro";
  * hero's parts, measures them and the sample page's wireframe blocks, and
  * then draws any point of the intro:
  *
- *   scan:  the line runs down the screen with a dithered band around it.
- *          In the band each hero part breaks up in an ordered (Bayer)
- *          pattern while its wireframe twin (a block in the overlay, laid
- *          over the part) shows through the gaps in the same pattern, so the
- *          two never overlap: the hero dissolves into wireframe pixel by
- *          pixel. Above the band only the twins are left. The cursors fade.
+ *   scan:  the line runs down the screen. Each hero part is clipped away
+ *          above it, and its wireframe twin (a block in the overlay, laid
+ *          over the part) shows above it, so the line turns the hero into
+ *          wireframe as it passes. The cut edge breaks into dust in the
+ *          part's own color (./dust). The floating cursors fade.
  *   morph: every twin flies from the hero part it stands for to its block
  *          on the sample page; blocks with no hero part fade in; the frame
  *          fades in around them.
  *
- * Only transforms, opacity and masks, written only when they change.
+ * Only transforms, opacity and clip-path, written only when they change.
  * The twins land exactly on the page's own blocks, so the hand-over to the
  * story (overlay hidden, page shown) cannot be seen.
  */
@@ -38,37 +38,8 @@ type Group = keyof typeof TWIN_GROUPS;
 /** How long each twin waits behind the one before it, as a share of the morph. */
 const STAGGER = 0.025;
 
-/** The dither: square cells of this many px, ramped over a band this tall (px). */
-const CELL = 3;
-const BAND = 132;
-
-/** The 4x4 Bayer matrix: the order cells switch on in as a level rises. */
-const BAYER = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-];
-
-/**
- * One tile (4 cells wide, the band tall) of a vertical ramp, dithered: an
- * SVG data URL. `rising` fills toward the bottom (the hero, still whole below
- * the band); the other fills toward the top (the twins, done above it). The
- * two are exact complements, so a hero pixel and a twin pixel never overlap.
- */
-function ditherTile(rising: boolean, color = "#000"): string {
-  const rows = Math.round(BAND / CELL);
-  let path = "";
-  for (let row = 0; row < rows; row++) {
-    const level = ((row + 0.5) / rows) * 16;
-    for (let col = 0; col < 4; col++) {
-      const on = BAYER[row % 4][col] < level;
-      if (on === rising) path += `M${col * CELL} ${row * CELL}h${CELL}v${CELL}h-${CELL}z`;
-    }
-  }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${4 * CELL}" height="${rows * CELL}" shape-rendering="crispEdges"><path fill="${color}" d="${path}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
+/** Dust specks per px² the line cuts through. */
+const DUST_DENSITY = 0.014;
 
 /** A text element's visual lines, as boxes (wrapped lines included). */
 function lineBoxes(element: Element): DOMRect[] {
@@ -94,16 +65,15 @@ function lineBoxes(element: Element): DOMRect[] {
   return lines;
 }
 
-/** Cached style writes: a value is set only when it changes. Names are CSS property names. */
+/** Cached style writes: a value is set only when it changes. */
 function writer() {
   const last = new WeakMap<HTMLElement, Record<string, string>>();
-  return (element: HTMLElement, name: string, value: string) => {
+  return (element: HTMLElement, name: "transform" | "clipPath" | "visibility", value: string) => {
     const seen = last.get(element) ?? {};
     if (seen[name] === value) return;
     seen[name] = value;
     last.set(element, seen);
-    if (value) element.style.setProperty(name, value);
-    else element.style.removeProperty(name);
+    element.style[name] = value;
   };
 }
 
@@ -125,6 +95,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   const hero = heading?.closest<HTMLElement>("section");
   const content = hero?.querySelector<HTMLElement>(`.${hs.content}`);
   const beam = stage.querySelector<HTMLElement>("[data-beam]");
+  const dustCanvas = stage.querySelector<HTMLCanvasElement>("[data-dust]");
   if (!heading || !hero || !content || !beam) return null;
 
   const pick = (selector: string) => content.querySelector<HTMLElement>(selector);
@@ -174,11 +145,23 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     };
   };
 
-  // The dither tiles, for the CSS masks (see [data-dither] in the CSS).
-  stage.style.setProperty("--bw-dither-in", ditherTile(true));
-  stage.style.setProperty("--bw-dither-out", ditherTile(false));
-  stage.style.setProperty("--bw-dither-wash", ditherTile(true, "#0859d4"));
-  stage.style.setProperty("--bw-dither-band", `${BAND}px`);
+  const dust = dustCanvas ? createDust(dustCanvas) : null;
+  /** Each group's color, as dust: the color the part is drawn in. */
+  const dustColor = (): Record<Group, string> => {
+    const color = (element: HTMLElement | null, fallback: string) => (element ? getComputedStyle(element).color : fallback);
+    return {
+      head: color(heading, "#16161a"),
+      text: color(subhead, "#8a8a93"),
+      input: "#c4c4ca",
+      button: button ? getComputedStyle(button).backgroundColor : "#0859d4",
+      chip: color(chips[0] ?? null, "#55555c"),
+      proof: color(proof, "#8a8a93"),
+    };
+  };
+  /** The hero part boxes the dust breaks off, in stage px, with their color. */
+  let dustBoxes: (Box & { color: string })[] = [];
+  /** Where the line was last drawn: dust falls only where it has newly cut. */
+  let lastLine: number | null = null;
 
   let partBoxes: { part: HTMLElement; top: number; bottom: number }[] = [];
   let plans: { twin: HTMLElement; target: Box; source: Box | null; order: number }[] = [];
@@ -194,6 +177,13 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     });
 
     const found = sources();
+    const colors = dustColor();
+    dustBoxes = (Object.keys(TWIN_GROUPS) as Group[]).flatMap((group) =>
+      found[group].map((rect) => ({ ...local(rect), color: colors[group] })),
+    );
+    dust?.resize(stage.offsetWidth, stage.offsetHeight);
+    lastLine = null;
+
     const sourceOf = new Map<string, Box>();
     (Object.keys(TWIN_GROUPS) as Group[]).forEach((group) => {
       TWIN_GROUPS[group].forEach((id, index) => {
@@ -227,27 +217,28 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
   };
 
-  const px = (value: number) => `${value.toFixed(1)}px`;
-
   const draw = (q: number, phase: IntroPhase, top: number, bottom: number) => {
-    // The line starts half a band above the top and ends half a band past
-    // the bottom, so the band has fully crossed everything when the scan ends.
-    const line = top - BAND / 2 + scanAt(q) * (bottom - top + BAND);
-    const bandTop = line - BAND / 2;
-    const bandEnd = line + BAND / 2;
+    const line = top + scanAt(q) * (bottom - top);
     write(beam, "transform", `translateY(${line.toFixed(1)}px)`);
     beam.toggleAttribute("data-on", phase === "scan");
+
+    // Dust, only where the line has cut since the last frame, going down.
+    if (dust && phase === "scan" && lastLine !== null && line > lastLine) {
+      for (const box of dustBoxes) {
+        const from = Math.max(lastLine, box.y);
+        const to = Math.min(line, box.y + box.h);
+        if (to > from) dust.emit(box.x, box.x + box.w, from, to, box.color, (to - from) * box.w * DUST_DENSITY);
+      }
+    }
+    lastLine = phase === "scan" ? line : null;
     for (const layer of layers) layer.toggleAttribute("data-scan-off", phase !== "rest");
 
-    // The hero parts: whole below the band, dithered away across it, gone above it.
+    // The hero parts: whole below the line, clipped across it, gone above it.
     for (const { part, top: from, bottom: to } of partBoxes) {
-      const gone = phase === "morph" || phase === "story" || (phase === "scan" && bandTop >= to);
-      const inBand = phase === "scan" && !gone && bandEnd > from && bandTop < to;
+      const gone = phase === "morph" || phase === "story" || (phase === "scan" && line >= to);
+      const cut = phase === "scan" && line > from && line < to ? `inset(${(line - from).toFixed(1)}px 0 0 0)` : "";
       write(part, "visibility", gone ? "hidden" : "");
-      part.toggleAttribute("data-dither", inBand);
-      // In the part's own px: where the band starts, and where the solid rest below it starts.
-      write(part, "--bw-dy0", inBand ? px(bandTop - from) : "");
-      write(part, "--bw-dy1", inBand ? px(bandEnd - from) : "");
+      write(part, "clipPath", gone ? "" : cut);
     }
 
     const morph = morphAt(q);
@@ -263,21 +254,16 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
         continue;
       }
       if (phase === "scan") {
-        // On its hero part: whole above the band, in the gaps of the hero's dither across it.
-        const on = bandEnd > source.y;
-        const inBand = on && bandTop < source.y + source.h;
+        // On its hero part, shown above the line.
+        const bottomEdge = source.y + source.h;
+        const on = line > source.y;
         twin.toggleAttribute("data-on", on);
-        twin.toggleAttribute("data-dither", inBand);
         write(twin, "transform", placed(target, source, 1));
-        // The twin is scaled from its block to the part, so its mask is drawn in the block's px.
-        const sx = source.w / target.w;
-        const sy = source.h / target.h;
-        write(twin, "--bw-dy0", inBand ? px((bandTop - source.y) / sy) : "");
-        write(twin, "--bw-dsx", inBand ? px((4 * CELL) / sx) : "");
-        write(twin, "--bw-dsy", inBand ? px(BAND / sy) : "");
+        const hidden = bottomEdge - line;
+        write(twin, "clipPath", on && hidden > 0 ? `inset(0 0 ${(hidden / (source.h / target.h)).toFixed(1)}px 0)` : "");
       } else if (phase === "morph") {
         twin.toggleAttribute("data-on", true);
-        twin.toggleAttribute("data-dither", false);
+        write(twin, "clipPath", "");
         const own = Math.min(1, Math.max(0, (morph - order * STAGGER) / (1 - (count - 1) * STAGGER)));
         write(twin, "transform", placed(target, source, 1 - easeInOut(own)));
       } else {
@@ -289,9 +275,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   const reset = () => {
     for (const part of parts) {
       part.style.visibility = "";
-      part.style.removeProperty("--bw-dy0");
-      part.style.removeProperty("--bw-dy1");
-      part.removeAttribute("data-dither");
+      part.style.clipPath = "";
     }
     for (const layer of layers) {
       delete layer.dataset.scanLayer;
@@ -300,13 +284,12 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     for (const twin of twins.values()) {
       twin.removeAttribute("style");
       twin.removeAttribute("data-on");
-      twin.removeAttribute("data-dither");
     }
     beam.style.transform = "";
+    dust?.destroy();
     beam.removeAttribute("data-on");
     stage.style.removeProperty("--bw-t");
     stage.style.removeProperty("--bw-chrome");
-    for (const name of ["--bw-dither-in", "--bw-dither-out", "--bw-dither-wash", "--bw-dither-band"]) stage.style.removeProperty(name);
   };
 
   measure();

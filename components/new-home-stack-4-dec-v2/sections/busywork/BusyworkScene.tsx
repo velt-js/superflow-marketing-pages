@@ -131,6 +131,7 @@ function ScanLayer() {
           style={{ "--i": index % 6 } as CSSProperties}
         />
       ))}
+      <canvas className={s.dust} data-dust="" />
     </div>
   );
 }
