@@ -8,7 +8,7 @@
  */
 export const BUSYWORK_STEPS = [
   { full: "Human + agent review", short: "Review" },
-  { full: "Fix with Superflow MCP", short: "MCP fix" },
+  { full: "Fix with Superflow MCP", short: "Fix with MCP" },
   { full: "Recheck", short: "Recheck" },
 ] as const;
 
