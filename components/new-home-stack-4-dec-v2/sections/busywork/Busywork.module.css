@@ -171,14 +171,43 @@
   opacity: 1;
 }
 
+/* A dithered blue wash trailing the line, the same pattern the hero breaks up in. */
 .beam::before {
   content: "";
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: 140px;
-  background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--v2-blue) 12%, transparent));
+  height: calc(var(--bw-dither-band, 132px) / 2);
+  background-image: var(--bw-dither-wash, none);
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  opacity: 0.2;
+}
+
+/* The dissolve. A hero part in the band: the dithered ramp over the band,
+   then solid below it, so it is whole below the band and gone above it. */
+.sticky [data-dither] {
+  -webkit-mask-image: var(--bw-dither-in), linear-gradient(#000 0 0);
+  mask-image: var(--bw-dither-in), linear-gradient(#000 0 0);
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
+  -webkit-mask-size: auto var(--bw-dither-band), 100% 100%;
+  mask-size: auto var(--bw-dither-band), 100% 100%;
+  -webkit-mask-position: 0 var(--bw-dy0), 0 var(--bw-dy1);
+  mask-position: 0 var(--bw-dy0), 0 var(--bw-dy1);
+}
+
+/* Its twin: the complement, whole above the band and drawn in its block's
+   px (it is scaled up to the part), so the two fill each other's gaps. */
+.sticky .twin[data-dither] {
+  -webkit-mask-image: var(--bw-dither-out), linear-gradient(#000 0 0);
+  mask-image: var(--bw-dither-out), linear-gradient(#000 0 0);
+  -webkit-mask-size: var(--bw-dsx) var(--bw-dsy), 100% max(0px, var(--bw-dy0));
+  mask-size: var(--bw-dsx) var(--bw-dsy), 100% max(0px, var(--bw-dy0));
+  -webkit-mask-position: 0 var(--bw-dy0), 0 0;
+  mask-position: 0 var(--bw-dy0), 0 0;
 }
 
 .beam::after {
