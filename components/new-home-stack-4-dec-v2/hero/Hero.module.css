@@ -63,74 +63,23 @@
 
 /* -------------------------------------------------------- the picture */
 
-.sceneBack,
 .sceneFront {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-
-.sceneBack {
-  z-index: 1;
-}
-
-.sceneFront {
   z-index: 3;
+  pointer-events: none;
 }
 
 .piece {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  rotate: var(--tilt, 0deg);
 }
 
-.float {
-  animation: v2-bob var(--fd, 8s) ease-in-out var(--fdelay, 0s) infinite;
-}
-
-.sceneBack[data-paused] .float {
-  animation-play-state: paused;
-}
-
-@keyframes v2-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-
-  50% {
-    transform: translate3d(var(--fx, 2px), var(--fy, -7px), 0) rotate(var(--fr, 0.6deg));
-  }
-}
-
-/* Entrances. Base style is the end state; `backwards` holds the first
-   frame during each piece's delay. */
-.riseIn {
-  animation: v2-rise-in 0.8s var(--v2-ease-fade) var(--at, 0ms) backwards;
-}
-
-.popIn {
-  animation:
-    v2-pop-in 0.6s var(--v2-ease-pop) var(--at, 0ms) backwards,
-    v2-fade-in 0.6s var(--v2-ease-fade) var(--at, 0ms) backwards;
-}
-
+/* Entrance. Base style is the end state; `backwards` holds the first frame
+   during each cursor's delay. */
 .cursorIn {
   animation: v2-cursor-in 0.5s var(--v2-ease-rise) var(--at, 0ms) backwards;
-}
-
-@keyframes v2-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes v2-pop-in {
-  from {
-    transform: scale(0.6);
-  }
 }
 
 @keyframes v2-fade-in {
@@ -146,66 +95,36 @@
   }
 }
 
-/* The grid fades in, then the dashed box around the words. */
+/* The grid fades out behind the words, so the middle reads clean. */
 .grid {
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, transparent 30%, #000 100%);
+  mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, transparent 30%, #000 100%);
   animation: v2-fade-in 0.8s var(--v2-ease-fade) backwards;
 }
 
+/* The selection box around the headline shows on hover only (it still
+   drags): a detail for whoever reaches for it, not a frame for everyone. */
 .boxFrame {
-  animation: v2-fade-in 1s ease-in-out 0.5s backwards;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .box:hover .boxFrame {
+    opacity: 1;
+  }
 }
 
 .mover {
   position: relative;
 }
 
-/* The glass on/off pill, as in a design tool's toolbar. */
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  box-sizing: border-box;
-  height: 50px;
-  padding: 0 13px 0 18px;
-  border-radius: var(--v2-r-panel);
-  background-color: var(--v2-glass);
-  -webkit-backdrop-filter: blur(var(--v2-glass-blur));
-  backdrop-filter: blur(var(--v2-glass-blur));
-  box-shadow: var(--v2-chip-shadow);
-  color: var(--v2-ink);
-  font-family: var(--v2-font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.switch {
-  position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 12px;
-  background-color: var(--v2-toggle-blue);
-}
-
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
 /* ------------------------------------------------------------- phones */
 
 @media (max-width: 1023px) {
   .hero {
-    align-items: flex-start;
-    min-height: 0;
-    padding-block: 268px 236px;
+    min-height: 100svh;
+    padding-block: calc(var(--v2-nav-h) + 40px) 56px;
   }
 
   .subhead {
@@ -216,31 +135,14 @@
     margin-top: 28px;
   }
 
-  /* The picture keeps to the bands above and below the words, at 0.6. */
-  .piece {
-    left: var(--px);
-    top: var(--pt);
-    bottom: var(--pb);
-    scale: 0.6;
-    transform-origin: 0 0;
-  }
-
-  .sceneFront .piece {
-    scale: 0.8;
-  }
-
   .desktopOnly {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float,
-  .riseIn,
-  .popIn,
   .cursorIn,
-  .grid,
-  .boxFrame {
+  .grid {
     animation: none;
   }
 }

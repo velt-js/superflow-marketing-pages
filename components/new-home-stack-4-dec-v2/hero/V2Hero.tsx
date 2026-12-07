@@ -14,21 +14,21 @@ import HeroScene from "./HeroScene";
 import s from "./Hero.module.css";
 
 /**
- * The v2 hero: the headline at a huge, tight size inside a draggable
- * selection box, the subhead, the URL form with its small print, and the
- * list of agents a scan runs, and the proof line, on a dotted grid that lights under the pointer. Around it,
- * HeroScene draws the seven agents as multiplayer cursors, their findings as
- * comment bubbles, app tiles and wireframe browsers.
+ * The v2 hero, kept to its words: the headline at a huge, tight size (its
+ * selection box shows on hover and drags), the subhead, the URL form with
+ * its small print, the agents a scan runs and the proof line, on a dotted
+ * grid that clears behind the words and lights under the pointer.
+ * HeroScene adds two drifting agent cursors on desktop.
  *
  * Words first: everything readable is server HTML in its end state. The
- * picture fades in around it on load, without ever holding the scroll.
+ * busywork section's stage holds the hero and scans it into the page under
+ * review as you scroll.
  */
 export default function V2Hero() {
   try {
     return (
       <section className={s.hero} aria-labelledby="v2-hero-heading" data-v2-drag-bounds="">
         <DottedGrid trail className={s.grid} />
-        <HeroScene layer="back" />
 
         <div className={s.content}>
           <SelectionBox draggable className={s.box} frameClassName={s.boxFrame}>
@@ -49,7 +49,7 @@ export default function V2Hero() {
           </V2Text>
         </div>
 
-        <HeroScene layer="front" />
+        <HeroScene />
       </section>
     );
   } catch {

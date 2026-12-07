@@ -1,31 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { AsanaMark, ClickUpMark, SlackMark, WebflowMark, WordPressMark } from "@/components/integration-2026/IntegrationBrandMarks";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { HERO_AGENTS } from "@/components/new-home-stack-4-dec/content";
 import { AgentCursor, cursorColor } from "../primitives/AgentCursor";
-import { AppTile } from "../primitives/AppTile";
-import { BrowserFrame } from "../primitives/BrowserFrame";
-import { CommentBubble } from "../primitives/CommentBubble";
 import { easeInOutSine, prefersReducedMotion, watchVisibility } from "../primitives/motion";
-import { BUBBLE_TIME_NOW, HERO_FINDINGS, HERO_TOGGLE_LABEL } from "../content";
-import {
-  CURSOR_REACH,
-  CURSOR_WAYPOINTS,
-  SCENE_CURSORS,
-  SCENE_PIECES,
-  type PhonePlace,
-  type ScenePiece,
-} from "./scene";
+import { CURSOR_REACH, CURSOR_WAYPOINTS, SCENE_CURSORS, type PhonePlace } from "./scene";
 import s from "./Hero.module.css";
-
-const APP_ICONS: Record<string, ReactNode> = {
-  slack: <SlackMark size={30} />,
-  wordpress: <WordPressMark size={30} />,
-  webflow: <WebflowMark size={30} />,
-  clickup: <ClickUpMark size={30} />,
-  asana: <AsanaMark size={30} />,
-};
 
 /** How long the click (arrow dip) lasts at a waypoint (ms). */
 const CLICK_MS = 220;
@@ -48,8 +28,8 @@ function fixed(value: number): string {
   return value.toFixed(2);
 }
 
-/** The custom properties that place a piece on desktop and on phones. */
-function placeVars(x: number, y: number, phone: PhonePlace, at: number, tilt = 0, index = 0): CSSProperties {
+/** The custom properties that place a cursor on desktop and on phones. */
+function placeVars(x: number, y: number, phone: PhonePlace, at: number): CSSProperties {
   return {
     "--x": `${x}%`,
     "--y": `${y}%`,
@@ -57,47 +37,7 @@ function placeVars(x: number, y: number, phone: PhonePlace, at: number, tilt = 0
     "--pt": phone && phone.top !== undefined ? `${phone.top}px` : "auto",
     "--pb": phone && phone.bottom !== undefined ? `${phone.bottom}px` : "auto",
     "--at": `${at}ms`,
-    "--tilt": `${tilt}deg`,
-    // Idle float: each piece bobs on its own period, out of step with the rest.
-    "--fd": `${fixed(7 + noise(index + 1) * 3)}s`,
-    "--fdelay": `${fixed(-noise(index + 7) * 8)}s`,
-    "--fx": `${fixed((noise(index + 3) - 0.5) * 5)}px`,
-    "--fy": `${fixed(-6 - noise(index + 5) * 2)}px`,
-    "--fr": `${fixed((noise(index + 9) - 0.5) * 1.6)}deg`,
   } as CSSProperties;
-}
-
-function Piece({ piece, index }: { piece: ScenePiece; index: number }) {
-  const style = placeVars(piece.x, piece.y, piece.phone, piece.at, piece.tilt, index);
-  const kindClass = piece.kind === "tile" ? s.popIn : s.riseIn;
-  return (
-    <div className={`${s.piece} ${kindClass} ${piece.phone ? "" : s.desktopOnly}`} style={style}>
-      <div className={s.float}>
-        {piece.kind === "frame" ? (
-          <BrowserFrame skeleton={piece.skeleton} style={{ width: piece.width }} />
-        ) : piece.kind === "tile" ? (
-          <AppTile>{APP_ICONS[piece.app]}</AppTile>
-        ) : piece.kind === "bubble" ? (
-          <Bubble finding={piece.finding} />
-        ) : (
-          <span className={s.toggle}>
-            {HERO_TOGGLE_LABEL}
-            <span className={s.switch} />
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Bubble({ finding }: { finding: number }) {
-  const pin = HERO_FINDINGS[finding];
-  if (!pin) return null;
-  return (
-    <CommentBubble author={pin.who} agent={pin.who} time={BUBBLE_TIME_NOW}>
-      {pin.text}
-    </CommentBubble>
-  );
 }
 
 type Track = {
@@ -121,35 +61,22 @@ function legPause(cursor: number, leg: number): number {
 }
 
 /**
- * The picture around the hero headline: wireframe browsers, app tiles,
- * agent findings as comment bubbles, a toggle, and the seven agents as
- * multiplayer cursors that drift between waypoints and click.
+ * The agents around the hero headline: two multiplayer cursors on desktop
+ * that drift between waypoints and click, above the words but never
+ * catching the pointer. Decorative and hidden from screen readers; the
+ * words say it all.
  *
- * `layer="back"` draws the still pieces (behind the words); `layer="front"`
- * draws the cursors (above them, never catching the pointer). Both are
- * decorative and hidden from screen readers; the words say it all.
- *
- * Motion: pieces fade or pop in on load (CSS, base style is the end state),
- * then bob slowly (CSS keyframes, paused off screen). Cursors move from one
- * rAF loop that writes transforms to refs, paused while the hero is off
- * screen. Reduced motion: no entrance, no bob, cursors rest at home.
+ * Motion: each cursor fades in on load (CSS, base style is the end state),
+ * then moves from one rAF loop that writes transforms to refs, paused while
+ * the hero is off screen. Reduced motion: no entrance, cursors rest at home.
  */
-export default function HeroScene({ layer }: { layer: "back" | "front" }) {
+export default function HeroScene() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
     const hero = root.parentElement ?? root;
-
-    if (layer === "back") {
-      // Floats are CSS; only pause them while the hero is off screen.
-      return watchVisibility(hero, (visible) => {
-        if (visible) delete root.dataset.paused;
-        else root.dataset.paused = "";
-      });
-    }
-
     if (prefersReducedMotion()) return undefined;
 
     const movers = Array.from(root.querySelectorAll<HTMLElement>("[data-v2-mover]"));
@@ -223,19 +150,9 @@ export default function HeroScene({ layer }: { layer: "back" | "front" }) {
       stopWatching();
       window.cancelAnimationFrame(frame);
     };
-  }, [layer]);
+  }, []);
 
   try {
-    if (layer === "back") {
-      return (
-        <div ref={rootRef} className={s.sceneBack} aria-hidden="true">
-          {SCENE_PIECES.map((piece, index) => (
-            <Piece key={`${piece.kind}-${index}`} piece={piece} index={index} />
-          ))}
-        </div>
-      );
-    }
-
     return (
       <div ref={rootRef} className={s.sceneFront} aria-hidden="true">
         {SCENE_CURSORS.map((cursor, index) => {

@@ -120,9 +120,6 @@ function SamplePage() {
 function ScanLayer() {
   return (
     <div className={s.morph} data-morph="" aria-hidden="true">
-      <span className={s.loadBeam}>
-        <span className={s.beamLabel}>{BUSYWORK_SCAN_LABEL}</span>
-      </span>
       <span className={s.beam} data-beam="">
         <span className={s.beamLabel}>{BUSYWORK_SCAN_LABEL}</span>
       </span>
@@ -190,7 +187,7 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
  * Intro (./intro, ./heroScan): a scan line runs down the hero and turns what
  * it passes into gray wireframe; the blocks then fly into a browser frame
  * that fades in around them, and the page they make is the sample client
- * site. On load the line sweeps the hero once on its own, as a hint.
+ * site.
  *
  * Then the story, three steps over that page:
  *   1. Human + agent review: agents and people leave comments in the same
@@ -319,8 +316,6 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       if (phase !== lastPhase) {
         // The hero may have moved at rest (fonts, a dragged headline).
         if (lastPhase === "rest") heroScan.measure();
-        // The load sweep is a one-off: scrolling ends it for this visit.
-        if (phase !== "rest") delete sticky.dataset.loadSweep;
         sticky.dataset.intro = phase;
         lastPhase = phase;
       }
@@ -350,13 +345,11 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     };
 
     // Jump to the state for where the page is, with transitions off for
-    // that first frame so nothing plays on load. At the top, the scan line
-    // sweeps the hero once on its own.
+    // that first frame so nothing plays on load.
     scene.dataset.instant = "";
     morphLayer.dataset.instant = "";
     layout();
     update();
-    if (whole() === 0) sticky.dataset.loadSweep = "";
     let settle = window.requestAnimationFrame(() => {
       settle = window.requestAnimationFrame(() => {
         delete scene.dataset.instant;
@@ -406,7 +399,6 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       delete scene.dataset.instant;
       delete morphLayer.dataset.instant;
       delete sticky.dataset.intro;
-      delete sticky.dataset.loadSweep;
       track.style.removeProperty("--bw-pin");
       track.style.removeProperty("--bw-stage");
       sticky.style.removeProperty("--bw-top");

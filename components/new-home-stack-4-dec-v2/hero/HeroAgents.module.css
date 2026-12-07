@@ -24,7 +24,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px 18px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -33,12 +33,8 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 7px;
-  border-radius: var(--v2-r-pill);
-  background-color: var(--v2-bg);
-  box-shadow: var(--v2-chip-shadow);
-  color: var(--v2-ink);
+  gap: 6px;
+  color: var(--v2-text);
   font-size: var(--v2-fs-chip);
   font-weight: 500;
   line-height: 1.2;
@@ -70,11 +66,10 @@
   }
 
   .list {
-    gap: 6px;
+    gap: 4px 14px;
   }
 
   .chip {
-    padding: 5px 10px 5px 6px;
     font-size: 12px;
   }
 }
