@@ -136,11 +136,14 @@ function ScanLayer() {
 }
 
 /**
- * One comment on the page: the click ring, the bubble, and for a finding the
- * chip it shrinks to once fixed: Fixed, then Passed once the recheck
- * confirms it. A team comment stays a bubble; the panel says it went to people.
+ * One comment on the page: the click ring, the bubble, and what it shrinks
+ * to, so each step leaves less on the page than the one before. A finding
+ * shrinks to a Fixed chip, turns Passed when the recheck reaches it, and once
+ * the summary says all passed, to a green check. A team comment shrinks to
+ * its author's face once the panel hands it to people.
  */
-function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: string; children: ReactNode }) {
+function Pin({ id, face, tone, children }: { id: PinId; face?: ReactNode; tone: string; children: ReactNode }) {
+  const team = Boolean(face);
   const spot = PIN_SPOTS[id];
   return (
     <li
@@ -155,7 +158,9 @@ function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: str
       <span className={s.ring} aria-hidden="true" />
       <div className={s.bubbleAnchor}>
         <div className={s.bubbleWrap}>{children}</div>
-        {team ? null : (
+        {team ? (
+          <span className={s.face}>{face}</span>
+        ) : (
           <span className={s.chip}>
             <Check />
             <span className={s.chipSwap}>
@@ -165,6 +170,11 @@ function Pin({ id, team, tone, children }: { id: PinId; team: boolean; tone: str
           </span>
         )}
       </div>
+      {team ? null : (
+        <span className={s.dot}>
+          <Check size={10} />
+        </span>
+      )}
     </li>
   );
 }
@@ -192,7 +202,7 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
  * Then the story, three steps over that page:
  *   1. Human + agent review: agents and people leave comments in the same
  *      frame, taking turns. One list of comments, two kinds of reviewer.
- *   2. Get it fixed with Superflow MCP: an AI agent's panel slides in and
+ *   2. Fix with Superflow MCP: an AI agent's panel slides in and
  *      fixes the agents' findings one by one. Each comment shrinks to a
  *      Fixed chip as its line lands and the page changes with it (the
  *      button links, the typo is spelled right, the images get alt tags).
@@ -461,7 +471,11 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                 {STORY_PINS.map(({ id, pin }) => {
                   const team = pin.by === "team";
                   return (
-                    <Pin key={id} id={id} team={team} tone={team ? "var(--v2-ink)" : `var(--v2-c-${agentColor(pin.who)})`}>
+                    <Pin
+                      key={id}
+                      id={id}
+                      face={team ? <PersonAvatar who={pin.who} size={24} className={s.facePhoto} /> : undefined}
+                      tone={team ? "var(--v2-ink)" : `var(--v2-c-${agentColor(pin.who)})`}>
                       {team ? (
                         <CommentBubble
                           author={pin.who}

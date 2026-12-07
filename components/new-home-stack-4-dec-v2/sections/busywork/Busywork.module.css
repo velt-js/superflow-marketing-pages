@@ -776,6 +776,91 @@
   opacity: 0;
 }
 
+/* A team comment, handed to people: its bubble shrinks to the author's face. */
+.face {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 2px;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    var(--v2-chip-shadow);
+  overflow: hidden;
+  transform-origin: 0 100%;
+  transition:
+    opacity 220ms var(--bw-ease) 120ms,
+    transform 260ms var(--bw-ease) 120ms;
+}
+
+.pin[data-side="left"] .face {
+  right: 0;
+  left: auto;
+  border-radius: 50% 50% 2px 50%;
+  transform-origin: 100% 100%;
+}
+
+.facePhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pin[data-stage="hidden"] .face,
+.pin[data-stage="open"] .face {
+  opacity: 0;
+  transform: scale(0.85);
+  transition-delay: 0ms;
+}
+
+.pin[data-stage="team"] .bubbleWrap {
+  opacity: 0;
+  transform: scale(0.9);
+  transition-delay: 0ms;
+}
+
+/* All passed: the summary says it, so each chip settles to a green check. */
+.dot {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--bw-ok);
+  box-shadow: 0 0 0 2px #ffffff;
+  color: #ffffff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 200ms var(--bw-ease),
+    transform 240ms var(--bw-ease);
+}
+
+.scene[data-done] .pin[data-stage="passed"] .dot {
+  opacity: 1;
+  transform: none;
+  transition-delay: 120ms;
+}
+
+.scene[data-done] .pin[data-stage="passed"] .chip {
+  opacity: 0;
+  transform: scale(0.85);
+  transition-delay: 0ms;
+}
+
+/* The recheck reads the page, not its tags: the alt tags leave with step 2. */
+.scene[data-step="3"] .altTag {
+  opacity: 0;
+  transform: translateY(3px);
+  transition-delay: 0ms;
+}
+
 /* The click: a ring opening at the pin as its comment lands. */
 .ring {
   position: absolute;
@@ -1129,6 +1214,8 @@
   .bubbleWrap,
   .chip,
   .chip svg,
+  .face,
+  .dot,
   .chipFixed,
   .chipPassed,
   .wordOld,
@@ -1226,6 +1313,20 @@
 
   .pin[data-m-side="right"] .bubble {
     border-radius: var(--v2-r-bubble);
+  }
+
+  .pin[data-m-side="right"] .face {
+    right: auto;
+    left: 0;
+    border-radius: 50% 50% 50% 2px;
+    transform-origin: 0 100%;
+  }
+
+  .pin[data-m-side="left"] .face {
+    right: 0;
+    left: auto;
+    border-radius: 50% 50% 2px 50%;
+    transform-origin: 100% 100%;
   }
 
   .pin[data-m-side="right"] .chip {
