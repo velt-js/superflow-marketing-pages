@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { AFTER_TIMELINE, HERO_AGENTS, SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
 import { AgentCursor, SelectionBox, cursorColor } from "../../primitives";
+import { prefersReducedMotion } from "../../primitives/motion";
 import { playOnce, type Story } from "./playOnce";
 import {
   AGENCY_MARK,
@@ -27,6 +28,12 @@ import s from "./AfterLaunch.module.css";
  * The three pictures of After launch, one idea each. Every one plays one
  * short story once when it is in view (playOnce) and holds its last frame,
  * which is the base style: server HTML, no JS and reduced motion show it.
+ *
+ * After the story, small loops keep each picture alive while it is on
+ * screen (`data-live`, set by watchLive): the uptime row takes a check every
+ * few seconds, a new deploy lands and is checked again, the report floats.
+ * CSS runs them only under `[data-live]` with the story done, and never
+ * under reduced motion.
  */
 
 function TickGlyph({ size = 12 }: { size?: number }) {
@@ -47,9 +54,37 @@ function usePlayOnce(story: (tools: Story) => number, delay: number) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
-    return playOnce(root, story, { threshold: 0.5, delay });
+    const stopStory = playOnce(root, story, { threshold: 0.5, delay });
+    const stopLive = watchLive(root);
+    return () => {
+      stopStory();
+      stopLive();
+    };
   }, [story, delay]);
   return ref;
+}
+
+/**
+ * Sets `data-live` on a picture while any of it is on screen, so its loops
+ * stop when it scrolls away. Nothing under reduced motion.
+ */
+function watchLive(root: HTMLElement): () => void {
+  if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") return () => undefined;
+  const observer = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    if (entry?.isIntersecting) root.dataset.live = "";
+    else delete root.dataset.live;
+  });
+  observer.observe(root);
+  return () => {
+    observer.disconnect();
+    delete root.dataset.live;
+  };
+}
+
+/** Whether a picture's loop may run now: on screen, its story done, the tab in front. */
+function loopReady(root: HTMLElement): boolean {
+  return "live" in root.dataset && !root.dataset.play && document.visibilityState === "visible";
 }
 
 /* ---------------------------------------------------------------- schedule */
@@ -100,7 +135,7 @@ export function SchedulePicture() {
             </span>
             <span className={s.uptimeBars}>
               {Array.from({ length: UPTIME_BARS }, (_, index) => (
-                <span key={index} />
+                <span key={index} style={{ "--i": index } as CSSProperties} />
               ))}
             </span>
           </div>
@@ -116,6 +151,9 @@ export function SchedulePicture() {
 
 /** The agent that re-checks the page: the first one, as in the hero. */
 const RECHECK_AGENT = HERO_AGENTS[0] ?? "";
+
+/** How often a new deploy lands in the loop (ms). */
+const DEPLOY_LOOP_MS = 6500;
 
 /** The agent's cursor glides onto the new row, clicks, and the chip flips. */
 function deployStory({ root, cue, show, click }: Story): number {
@@ -133,6 +171,47 @@ function deployStory({ root, cue, show, click }: Story): number {
  */
 export function DeployPicture() {
   const ref = usePlayOnce(deployStory, 600);
+
+  // The loop: every few seconds a new deploy lands on the top row (its chip
+  // goes back to Deployed), and the agent comes back to check it again.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return undefined;
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => {
+      timers.push(window.setTimeout(fn, ms));
+    };
+    const loop = window.setInterval(() => {
+      if (!loopReady(root)) return;
+      const chip = root.querySelector<HTMLElement>('[data-seq="checked"]');
+      const home = root.querySelector<HTMLElement>("[data-deploy-cursor]");
+      const cursor = home?.firstElementChild;
+      const row = chip?.closest("li");
+      if (!chip || !home || !(cursor instanceof HTMLElement) || !row) return;
+      home.dataset.leave = "";
+      at(320, () => {
+        root.dataset.reset = "";
+        home.dataset.off = "";
+        delete home.dataset.leave;
+        chip.dataset.off = "";
+        row.dataset.fresh = "";
+      });
+      at(380, () => delete root.dataset.reset);
+      at(900, () => delete home.dataset.off);
+      at(1900, () => {
+        cursor.dataset.click = "";
+        at(220, () => delete cursor.dataset.click);
+      });
+      at(2020, () => {
+        delete chip.dataset.off;
+        delete row.dataset.fresh;
+      });
+    }, DEPLOY_LOOP_MS);
+    return () => {
+      window.clearInterval(loop);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [ref]);
 
   try {
     return (
@@ -177,15 +256,17 @@ export function DeployPicture() {
 /** Heights of the report's small bar chart, in % of its box. */
 const REPORT_BARS: readonly number[] = [46, 58, 52, 70, 64, 82];
 
-/** The agency's logo drops into the empty slot. */
+/** The agency's logo drops into the empty slot, then the month's bars rise. */
 function reportStory({ cue, show }: Story): number {
   cue(250, () => show("logo"));
-  return 1100;
+  cue(550, () => show("bars"));
+  return 1500;
 }
 
 /**
  * A monthly report for your client: the top of a report page, cropped by the
- * card. Its logo slot is a dashed selection; the agency's logo drops into it.
+ * card. Its logo slot is a dashed selection; the agency's logo drops into it
+ * and the chart's bars rise. After that the page floats a little.
  */
 export function ReportPicture() {
   const ref = usePlayOnce(reportStory, 750);
@@ -210,9 +291,9 @@ export function ReportPicture() {
             <span />
             <span />
           </div>
-          <div className={s.reportChart}>
+          <div className={s.reportChart} data-seq="bars">
             {REPORT_BARS.map((height, index) => (
-              <span key={index} style={{ "--h": `${height}%` } as CSSProperties} />
+              <span key={index} style={{ "--h": `${height}%`, "--i": index } as CSSProperties} />
             ))}
           </div>
           <span className={`${s.reportLine} ${s.reportLineLong}`} />

@@ -58,8 +58,9 @@
   min-width: 0;
 }
 
-.cardTitle {
-  margin-top: 22px;
+/* Room between the picture and its title (the heading resets its own margin). */
+.card .cardTitle {
+  margin-top: 32px;
 }
 
 .cardText {
@@ -224,8 +225,19 @@
 }
 
 .uptimeBars > span {
+  position: relative;
   border-radius: 2px;
   background-color: color-mix(in srgb, var(--v2-blue) 45%, transparent);
+}
+
+/* A check passing along the row: each bar lights to full blue in turn. */
+.uptimeBars > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--v2-blue);
+  opacity: 0;
 }
 
 /* ------------------------------------------------------------- deploy */
@@ -334,6 +346,27 @@
 .deployCursor[data-off] {
   opacity: 0;
   transform: translate(-70px, 64px);
+}
+
+/* The loop: the cursor fades where it is, then jumps back unseen. */
+.deployCursor[data-leave] {
+  opacity: 0;
+}
+
+.picture[data-reset] .deployCursor {
+  transition: none;
+}
+
+/* A new deploy lands: its row lights up for a moment. */
+.deployNew {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  transition: background-color 0.6s var(--v2-ease-theme);
+}
+
+.deployNew[data-fresh] {
+  background-color: color-mix(in srgb, var(--v2-blue) 6%, transparent);
 }
 
 /* ------------------------------------------------------------- report */
@@ -462,6 +495,12 @@
   height: var(--h);
   border-radius: 3px 3px 0 0;
   background-color: color-mix(in srgb, var(--v2-blue) 75%, transparent);
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--v2-ease-pop) calc(var(--i) * 60ms);
+}
+
+.reportChart[data-off] > span {
+  transform: scaleY(0.08);
 }
 
 .reportLine {
@@ -476,6 +515,78 @@
 .reportLineLong {
   width: 88%;
   margin-top: 18px;
+}
+
+/* -------------------------------------------------------------- loops */
+
+/* Small motion while a picture is on screen and its story is done. */
+@media (prefers-reduced-motion: no-preference) {
+  .picture[data-live]:not([data-play]) .liveDot {
+    animation: v2-after-live 2s var(--v2-ease-fade) infinite;
+  }
+
+  .picture[data-live]:not([data-play]) .uptimeBars > span::after {
+    animation: v2-after-uptime 4.2s linear infinite;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  .picture[data-live]:not([data-play]) .reportPage {
+    animation: v2-after-float 6s ease-in-out infinite;
+  }
+
+  /* The panels lift a touch under the pointer. */
+  @media (hover: hover) and (pointer: fine) {
+    .sheet,
+    .reportPage {
+      transition:
+        translate 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+        box-shadow 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+        background-color var(--v2-d-theme) var(--v2-ease-theme);
+    }
+
+    .card:hover .sheet,
+    .card:hover .reportPage {
+      translate: 0 -4px;
+      box-shadow: var(--v2-chip-shadow), 0 14px 30px -18px rgba(0, 0, 0, 0.25);
+    }
+  }
+}
+
+@keyframes v2-after-live {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--v2-c-green) 45%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--v2-c-green) 0%, transparent);
+  }
+}
+
+@keyframes v2-after-uptime {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  14% {
+    opacity: 0;
+  }
+}
+
+@keyframes v2-after-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 /* While armed, the first frame lands at once. */
@@ -495,6 +606,10 @@
 /* ------------------------------------------------------------- phones */
 
 @media (max-width: 1023px) {
+  .card .cardTitle {
+    margin-top: 24px;
+  }
+
   .head {
     flex-direction: column;
     align-items: stretch;
