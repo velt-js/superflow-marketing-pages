@@ -1,6 +1,6 @@
 /*
  * 05 / After launch. Header (big heading left, intro and pill right),
- * the launch timeline as one mono spec line, then three news-style cards.
+ * then three news-style cards.
  * One column below 1024px.
  *
  * Pictures: every [data-seq] element's base style is its end frame;
@@ -43,59 +43,13 @@
   margin-top: 30px;
 }
 
-/* ----------------------------------------------------------- timeline */
-
-.timeline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 0;
-  margin: 80px 0 0;
-  padding: 0 0 20px;
-  list-style: none;
-  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-}
-
-.step {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* A short dotted connector between two steps. */
-.step + .step::before {
-  content: "";
-  width: 40px;
-  height: 1px;
-  margin: 0 2px 0 12px;
-  background-image: repeating-linear-gradient(to right, var(--v2-line-strong) 0 2px, transparent 2px 4px);
-}
-
-.stepNode {
-  width: 7px;
-  height: 7px;
-  box-sizing: border-box;
-  border: 1px solid var(--v2-line-strong);
-  border-radius: 50%;
-  background-color: var(--v2-bg);
-  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
-}
-
-.step:first-child .stepNode {
-  border-color: var(--v2-blue);
-  background-color: var(--v2-blue);
-}
-
 /* -------------------------------------------------------------- cards */
 
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  margin: 30px 0 0;
+  margin: 80px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -556,21 +510,10 @@
     margin-top: 28px;
   }
 
-  /* Two by two on phones: a wrapped connector would start a line. */
-  .timeline {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 16px;
-    margin-top: 48px;
-  }
-
-  .step + .step::before {
-    display: none;
-  }
-
   .cards {
     grid-template-columns: minmax(0, 1fr);
     gap: 45px;
+    margin-top: 48px;
   }
 
   .picture {

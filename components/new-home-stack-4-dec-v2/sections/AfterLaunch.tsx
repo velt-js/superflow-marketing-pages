@@ -5,7 +5,6 @@ import {
   AFTER_EYEBROW,
   AFTER_HEADER_SUB,
   AFTER_HEADING,
-  AFTER_TIMELINE,
 } from "@/components/new-home-stack-4-dec/content";
 import { MonoLabel, PillButton, Reveal, RevealGroup, RuledHeading, V2Section, V2Text } from "../primitives";
 import { DeployPicture, ReportPicture, SchedulePicture } from "./after-launch/Pictures";
@@ -24,11 +23,10 @@ const CARDS: readonly { key: string; title: string; text: string; picture: React
 /**
  * 05 / After launch, in the reference site's news-card layout. The header
  * puts the big heading on the left and the intro with the sample
- * report pill on the right. Under it, the launch timeline as a mono spec
- * line, then three cards: a picture panel, a 24px title with its dotted
- * rule, and one muted line.
+ * report pill on the right. Under it, three cards: a picture panel, a 24px
+ * title, and one muted line.
  *
- * Motion is small: the header and the timeline fade up, the cards rise in
+ * Motion is small: the header fades up, the cards rise in
  * with a stagger, and each picture plays one short story once in view.
  */
 export default function AfterLaunch() {
@@ -53,15 +51,6 @@ export default function AfterLaunch() {
             </PillButton>
           </Reveal>
         </div>
-
-        <RevealGroup as="ol" variant="fade" stagger={70} maxDelay={210} className={s.timeline}>
-          {AFTER_TIMELINE.map((step) => (
-            <li key={step} className={s.step}>
-              <span className={s.stepNode} aria-hidden="true" />
-              <MonoLabel as="span">{step}</MonoLabel>
-            </li>
-          ))}
-        </RevealGroup>
 
         <RevealGroup as="ul" className={s.cards}>
           {CARDS.map((card) => (
