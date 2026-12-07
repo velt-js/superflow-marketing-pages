@@ -26,11 +26,11 @@ export type TeamId = "copy" | "design";
 export type PinId = FindingId | TeamId;
 
 export const PIN_SPOTS: Readonly<Record<PinId, PinSpot>> = {
-  link: { d: { x: 14, y: 58, side: "right" }, m: { x: 6, y: 38, side: "right" } },
-  copy: { d: { x: 8, y: 21, side: "right" }, m: { x: 6, y: 13, side: "right" } },
-  typo: { d: { x: 30, y: 38, side: "right" }, m: { x: 94, y: 50, side: "left" } },
-  design: { d: { x: 55, y: 30, side: "right" }, m: { x: 94, y: 25, side: "left" } },
-  alt: { d: { x: 44, y: 76, side: "right" }, m: { x: 6, y: 62, side: "right" } },
+  link: { d: { x: 66, y: 55, side: "right" }, m: { x: 94, y: 48, side: "left" } },
+  copy: { d: { x: 27, y: 20, side: "right" }, m: { x: 6, y: 15, side: "right" } },
+  typo: { d: { x: 30, y: 45, side: "right" }, m: { x: 6, y: 36, side: "right" } },
+  design: { d: { x: 57, y: 34, side: "right" }, m: { x: 94, y: 27, side: "left" } },
+  alt: { d: { x: 40, y: 84, side: "right" }, m: { x: 6, y: 82, side: "right" } },
 };
 
 /** The cursors: three agents, two people on the team, and you in the panel. */
@@ -45,14 +45,22 @@ export const PIN_AUTHOR: Readonly<Record<PinId, Exclude<CursorId, "You">>> = {
   alt: "Image Inspector",
 };
 
-/** Where each page cursor waits, off the page, before it comes in and after it leaves. */
-export const CURSOR_HOMES: Readonly<Record<Exclude<CursorId, "You">, Placed>> = {
-  "Link Checker": { d: { x: 14, y: 58, ox: -300, oy: 170 }, m: { x: 6, y: 38, ox: -120, oy: 90 } },
-  Copywriter: { d: { x: 8, y: 21, ox: -260, oy: -120 }, m: { x: 6, y: 13, ox: -110, oy: -60 } },
-  Proofreader: { d: { x: 30, y: 38, ox: -420, oy: -40 }, m: { x: 94, y: 50, ox: 120, oy: -40 } },
-  Designer: { d: { x: 55, y: 30, ox: 120, oy: -260 }, m: { x: 94, y: 25, ox: 110, oy: -70 } },
-  "Image Inspector": { d: { x: 44, y: 76, ox: 200, oy: 220 }, m: { x: 6, y: 62, ox: -110, oy: 120 } },
+/** How far off its pin each page cursor waits (px), before it comes in and after it leaves. */
+const HOME_OFFSET: Readonly<Record<PinId, Record<Layout, { ox: number; oy: number }>>> = {
+  link: { d: { ox: 300, oy: 170 }, m: { ox: 120, oy: 90 } },
+  copy: { d: { ox: -260, oy: -120 }, m: { ox: -110, oy: -60 } },
+  typo: { d: { ox: -420, oy: -40 }, m: { ox: -120, oy: -40 } },
+  design: { d: { ox: 120, oy: -260 }, m: { ox: 110, oy: -70 } },
+  alt: { d: { ox: 200, oy: 220 }, m: { ox: -110, oy: 120 } },
 };
+
+/** Where each page cursor waits: its pin, pushed off the page. */
+export const CURSOR_HOMES = Object.fromEntries(
+  (Object.keys(PIN_AUTHOR) as PinId[]).map((id) => {
+    const home = (layout: Layout) => ({ x: PIN_SPOTS[id][layout].x, y: PIN_SPOTS[id][layout].y, ...HOME_OFFSET[id][layout] });
+    return [PIN_AUTHOR[id], { d: home("d"), m: home("m") }];
+  }),
+) as Readonly<Record<Exclude<CursorId, "You">, Placed>>;
 
 /**
  * Where a cursor's tip sits on a pin, from the pin (px). On a bubble that

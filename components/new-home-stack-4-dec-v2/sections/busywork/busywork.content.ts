@@ -41,3 +41,6 @@ export const BUSYWORK_APPROVED = "Approved";
 export function busyworkSummary(count: number): string {
   return `Recheck: all ${count} fixes passed`;
 }
+
+/** The tag on the scan line that turns the hero into the page under review. */
+export const BUSYWORK_SCAN_LABEL = "Scanning";

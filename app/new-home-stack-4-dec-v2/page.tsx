@@ -37,11 +37,11 @@ export default function NewHomeStackV2Page() {
   return (
     <V2Root>
       <V2Nav />
-      <V2Hero />
-
       {/* Sections in page order. Each lives in its own file in
-          components/new-home-stack-4-dec-v2/sections/. */}
-      <Busywork />
+          components/new-home-stack-4-dec-v2/sections/. The hero rides in
+          the busywork section's pinned stage, where it is scanned into the
+          page under review. */}
+      <Busywork hero={<V2Hero />} />
       <BeforeHandoff />
       <HumanReview />
       <AfterLaunch />

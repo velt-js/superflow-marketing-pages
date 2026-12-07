@@ -11,8 +11,18 @@
  * scroll frame by frame.
  */
 
+/* The story's own box: below the hero as served, one screen over the
+   hero's last screen once armed. */
 .section {
   position: relative;
+  box-sizing: border-box;
+  padding-block: var(--v2-sp-80) var(--v2-sp-150);
+  /* Cursors wait off the page; never let them widen it. */
+  overflow: clip;
+}
+
+.grid {
+  z-index: 0;
 }
 
 /* The heading, kept for screen readers only. */
@@ -40,27 +50,196 @@
   isolation: isolate;
 }
 
-/* Armed: a screen for the stage plus the scroll the story plays over. */
+/* Armed: the stage (the hero's height) plus the scroll the intro and the
+   story play over. */
 .track[data-armed] {
-  height: calc(100svh + var(--bw-pin, 225svh));
+  height: calc(var(--bw-stage, 100svh) + var(--bw-pin, 380svh));
 }
 
 .sticky {
   position: relative;
-  box-sizing: border-box;
-  padding-block: var(--v2-sp-80) var(--v2-sp-150);
-  /* Cursors wait off the page; never let them widen it. */
+}
+
+/* Pinned once the hero's bottom meets the screen's: --bw-top is the
+   screen's height less the hero's (0, or less for a tall hero). */
+.track[data-armed] .sticky {
+  position: sticky;
+  top: var(--bw-top, 0px);
   overflow: clip;
 }
 
-.track[data-armed] .sticky {
-  position: sticky;
-  top: 0;
+/* The story's box lies over the hero's last screen. It lets the pointer
+   through to the hero until the story starts. */
+.track[data-armed] .section {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   justify-content: center;
   height: 100svh;
   padding-block: calc(var(--bw-nav) + 24px) 32px;
+  pointer-events: none;
+}
+
+/* The hero's own grid shows through; one grid, not two. */
+.track[data-armed] .grid {
+  display: none;
+}
+
+/* Until the story starts, the frame and its address follow the intro
+   (--bw-chrome, written as it plays), the page's own blocks wait under the
+   overlay's twins, and the progress bar is hidden. */
+.track[data-armed] .sticky:not([data-intro="story"]) .frame,
+.track[data-armed] .sticky:not([data-intro="story"]) .url {
+  opacity: var(--bw-chrome, 0);
+}
+
+.track[data-armed] .sticky:not([data-intro="story"]) .page {
+  visibility: hidden;
+}
+
+.track[data-armed] .sticky:not([data-intro="story"]) .steps {
+  opacity: 0;
+}
+
+.track[data-armed] .sticky[data-intro="story"] .steps {
+  pointer-events: auto;
+}
+
+/* The hero's floating cursors, comments and tiles fade as the scan starts. */
+.sticky [data-scan-layer] {
+  transition:
+    opacity 240ms var(--bw-ease),
+    visibility 0s linear 0s;
+}
+
+.sticky [data-scan-layer][data-scan-off] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms var(--bw-ease),
+    visibility 0s linear 240ms;
+}
+
+/* ------------------------------------------------------------ the scan */
+
+/* Over the whole stage: the scan line and the blocks' twins. */
+.morph {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.track:not([data-armed]) .morph,
+.sticky[data-intro="story"] .morph {
+  visibility: hidden;
+}
+
+/* A twin: a page block, placed and moved by script, origin top left. */
+.twin {
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+
+.twin[data-on] {
+  visibility: visible;
+}
+
+/* A block with no hero part fades in with the morph, a little after the rest. */
+.twin[data-fade] {
+  opacity: clamp(0, (var(--bw-t, 0) - 0.3 - var(--i, 0) * 0.05) * 3, 1);
+}
+
+/* The scan line: blue, with a soft wash above it and a tag on its right.
+   The scroll moves it (transform, from script); on load, .loadBeam
+   sweeps the first screen once on its own. */
+.beam,
+.loadBeam {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.beam {
+  transition: opacity 200ms var(--bw-ease);
+}
+
+.beam[data-on] {
+  opacity: 1;
+}
+
+.beam::before,
+.loadBeam::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 140px;
+  background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--v2-blue) 12%, transparent));
+}
+
+.beam::after,
+.loadBeam::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--v2-blue);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--v2-blue) 50%, transparent);
+}
+
+.beamLabel {
+  position: absolute;
+  top: 8px;
+  right: var(--v2-gutter);
+  padding: 4px 8px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-blue);
+  color: #ffffff;
+  font-family: var(--v2-font-code);
+  font-size: var(--v2-fs-mono);
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.loadBeam {
+  top: var(--bw-nav);
+}
+
+.sticky[data-load-sweep] .loadBeam {
+  animation: bw-load-sweep 1700ms var(--bw-glide) 900ms both;
+}
+
+@keyframes bw-load-sweep {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(calc(100svh - var(--bw-nav) - 24px));
+  }
 }
 
 .scene {
@@ -120,6 +299,7 @@
   margin: 0 0 var(--v2-sp-30);
   padding: 0;
   list-style: none;
+  transition: opacity 240ms var(--bw-ease);
 }
 
 .step {
@@ -250,39 +430,64 @@
   border-radius: var(--v2-r-pill);
 }
 
+/* The page mirrors the hero it was scanned from: three headline bars, two
+   lines of text, the field and its button, the seven agent chips (four over
+   three), the proof line, then three images. Each one is where a piece of
+   the hero lands as the scan turns into this page. */
+.wHead1,
+.wHead2,
+.wHead3 {
+  height: 6%;
+}
+
 .wHead1 {
-  left: 5%;
-  top: 15%;
-  width: 42%;
-  height: 7%;
+  left: 28%;
+  top: 14%;
+  width: 44%;
 }
 
 .wHead2 {
-  left: 5%;
-  top: 24.5%;
-  width: 30%;
-  height: 7%;
+  left: 32%;
+  top: 21.5%;
+  width: 36%;
+}
+
+.wHead3 {
+  left: 29%;
+  top: 29%;
+  width: 42%;
+}
+
+.wText1,
+.wText2 {
+  height: 2.2%;
 }
 
 .wText1 {
-  left: 5%;
-  top: 37%;
-  width: 38%;
-  height: 2.4%;
+  left: 30%;
+  top: 39%;
+  width: 40%;
 }
 
 .wText2 {
-  left: 5%;
-  top: 42%;
-  width: 32%;
-  height: 2.4%;
+  left: 38%;
+  top: 43.3%;
+  width: 24%;
+}
+
+.wInput {
+  left: 29.5%;
+  top: 50%;
+  width: 25.5%;
+  height: 6%;
+  border-radius: 5px;
 }
 
 .wButton {
-  left: 5%;
-  top: 51%;
-  width: 15%;
-  height: 7.5%;
+  left: 56.5%;
+  top: 50%;
+  width: 14%;
+  height: 6%;
   border-radius: var(--v2-r-pill);
   background-color: var(--v2-frame);
 }
@@ -293,18 +498,58 @@
   transition-duration: 260ms;
 }
 
-.wImage {
-  left: 54%;
-  top: 15%;
-  width: 41%;
-  height: 46%;
-  border-radius: 6px;
+.wChip {
+  top: 60.5%;
+  width: 10%;
+  height: 3.4%;
+  border-radius: var(--v2-r-pill);
+}
+
+.wChip1 {
+  left: 28.2%;
+}
+
+.wChip2 {
+  left: 39.4%;
+}
+
+.wChip3 {
+  left: 50.6%;
+}
+
+.wChip4 {
+  left: 61.8%;
+}
+
+.wChip5,
+.wChip6,
+.wChip7 {
+  top: 65.4%;
+}
+
+.wChip5 {
+  left: 33.8%;
+}
+
+.wChip6 {
+  left: 45%;
+}
+
+.wChip7 {
+  left: 56.2%;
+}
+
+.wProof {
+  left: 39%;
+  top: 71.5%;
+  width: 22%;
+  height: 1.8%;
 }
 
 .wCard {
-  top: 68%;
+  top: 77%;
   width: 28%;
-  height: 26%;
+  height: 18%;
   border-radius: 6px;
 }
 
@@ -885,7 +1130,8 @@
 /* The first frame after JS arms: jump to the state for where the page is. */
 .scene[data-instant] *,
 .scene[data-instant] *::before,
-.scene[data-instant] *::after {
+.scene[data-instant] *::after,
+.morph[data-instant] * {
   transition: none !important;
   animation: none !important;
 }
@@ -920,11 +1166,11 @@
 /* ---------------------------------------------------------- phones */
 
 @media (max-width: 1023px) {
-  .sticky {
+  .section {
     padding-block: var(--v2-sp-40) var(--v2-sp-80);
   }
 
-  .track[data-armed] .sticky {
+  .track[data-armed] .section {
     padding-block: calc(var(--bw-nav) + 16px) 16px;
   }
 
@@ -1071,17 +1317,17 @@
   }
 
   .alt1 {
-    left: 9%;
-    top: 48%;
-  }
-
-  .alt2 {
     left: 8%;
     top: 89%;
   }
 
+  .alt2 {
+    left: 38%;
+    top: 89%;
+  }
+
   .alt3 {
-    left: 54%;
+    left: 68.5%;
     top: 89%;
   }
 
@@ -1092,8 +1338,7 @@
     height: 3%;
   }
 
-  .wLink,
-  .wCard3 {
+  .wLink {
     display: none;
   }
 
@@ -1104,52 +1349,111 @@
     height: 4.5%;
   }
 
+  .wHead1,
+  .wHead2,
+  .wHead3 {
+    height: 4.6%;
+  }
+
   .wHead1 {
-    left: 6%;
+    left: 12%;
     top: 11%;
-    width: 80%;
-    height: 5.5%;
+    width: 76%;
   }
 
   .wHead2 {
-    left: 6%;
-    top: 18%;
-    width: 58%;
-    height: 5.5%;
+    left: 22%;
+    top: 16.6%;
+    width: 56%;
+  }
+
+  .wHead3 {
+    left: 15%;
+    top: 22.2%;
+    width: 70%;
+  }
+
+  .wText1,
+  .wText2 {
+    height: 1.6%;
   }
 
   .wText1 {
-    left: 6%;
-    top: 27%;
-    width: 84%;
-    height: 2%;
+    left: 10%;
+    top: 29.5%;
+    width: 80%;
   }
 
   .wText2 {
+    left: 20%;
+    top: 32.6%;
+    width: 60%;
+  }
+
+  .wInput,
+  .wButton {
     left: 6%;
-    top: 31%;
-    width: 68%;
-    height: 2%;
+    width: 88%;
+    height: 5%;
+  }
+
+  .wInput {
+    top: 37.5%;
   }
 
   .wButton {
-    left: 6%;
-    top: 36.5%;
-    width: 32%;
-    height: 5.5%;
+    top: 43.5%;
   }
 
-  .wImage {
-    left: 6%;
-    top: 46%;
-    width: 88%;
-    height: 27%;
+  /* The chips two to a row, the last alone, as the hero sets them. */
+  .wChip {
+    width: 36%;
+    height: 2.8%;
+  }
+
+  .wChip1,
+  .wChip3,
+  .wChip5 {
+    left: 12.5%;
+  }
+
+  .wChip2,
+  .wChip4,
+  .wChip6 {
+    left: 51.5%;
+  }
+
+  .wChip1,
+  .wChip2 {
+    top: 52%;
+  }
+
+  .wChip3,
+  .wChip4 {
+    top: 55.6%;
+  }
+
+  .wChip5,
+  .wChip6 {
+    top: 59.2%;
+  }
+
+  .wChip7 {
+    left: 32%;
+    top: 62.8%;
+  }
+
+  .wProof {
+    left: 22%;
+    top: 67.5%;
+    width: 56%;
+    height: 1.4%;
   }
 
   .wCard {
-    top: 77%;
-    width: 42%;
-    height: 18%;
+    top: 72%;
+    width: 27.3%;
+    height: 22%;
   }
 
   .wCard1 {
@@ -1157,6 +1461,10 @@
   }
 
   .wCard2 {
-    left: 52%;
+    left: 36.35%;
+  }
+
+  .wCard3 {
+    left: 66.7%;
   }
 }

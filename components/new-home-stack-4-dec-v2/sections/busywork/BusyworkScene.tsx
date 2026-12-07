@@ -17,6 +17,7 @@ import { APPROVER_NAME, CHAT_SOURCE } from "../ai-agent/ai-agent.content";
 import {
   BUSYWORK_ALT_TAG,
   BUSYWORK_APPROVED,
+  BUSYWORK_SCAN_LABEL,
   BUSYWORK_CHIPS,
   BUSYWORK_FIX_LINES,
   BUSYWORK_STEPS,
@@ -25,7 +26,9 @@ import {
   busyworkApprove,
   busyworkSummary,
 } from "./busywork.content";
-import { PIN_SCREENS, PIN_SPOTS, STEP_TARGETS, type CursorId, type Layout, type PinId } from "./layout";
+import { createHeroScan } from "./heroScan";
+import { introPhase, splitProgress, storyToWhole, TOTAL_SCREENS, type IntroPhase } from "./intro";
+import { PIN_SPOTS, STEP_TARGETS, type CursorId, type Layout, type PinId } from "./layout";
 import { PersonAvatar, PersonCursor } from "./PersonCursor";
 import { FINDING_IDS, placeVars, STORY_PINS, storyAt, type Story } from "./story";
 import s from "./Busywork.module.css";
@@ -71,27 +74,66 @@ function Spark({ size = 12 }: { size?: number }) {
   );
 }
 
-/** The sample client page, as gray wireframe blocks, with the alt tags the fix adds. Decorative. */
+/**
+ * The sample page's wireframe blocks, keyed by id. The page draws them, and
+ * the intro's overlay draws a twin of each that flies in from the hero part
+ * it stands for (./heroScan): the same id, the same classes.
+ */
+const WIRES: readonly { id: string; className: string }[] = [
+  { id: "logo", className: s.wLogo },
+  { id: "link1", className: `${s.wLink} ${s.wLink1}` },
+  { id: "link2", className: `${s.wLink} ${s.wLink2}` },
+  { id: "link3", className: `${s.wLink} ${s.wLink3}` },
+  { id: "navBtn", className: s.wNavBtn },
+  { id: "head1", className: s.wHead1 },
+  { id: "head2", className: s.wHead2 },
+  { id: "head3", className: s.wHead3 },
+  { id: "text1", className: s.wText1 },
+  { id: "text2", className: s.wText2 },
+  { id: "input", className: s.wInput },
+  { id: "button", className: s.wButton },
+  ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `chip${n}`, className: `${s.wChip} ${s[`wChip${n}`]}` })),
+  { id: "proof", className: s.wProof },
+  { id: "card1", className: `${s.wCard} ${s.wCard1}` },
+  { id: "card2", className: `${s.wCard} ${s.wCard2}` },
+  { id: "card3", className: `${s.wCard} ${s.wCard3}` },
+];
+
+/** The sample client page: the hero it was scanned from, as gray wireframe blocks, with the alt tags the fix adds. Decorative. */
 function SamplePage() {
   return (
     <div className={s.page} aria-hidden="true">
-      <span className={`${s.wire} ${s.wLogo}`} />
-      <span className={`${s.wire} ${s.wLink} ${s.wLink1}`} />
-      <span className={`${s.wire} ${s.wLink} ${s.wLink2}`} />
-      <span className={`${s.wire} ${s.wLink} ${s.wLink3}`} />
-      <span className={`${s.wire} ${s.wNavBtn}`} />
-      <span className={`${s.wire} ${s.wHead1}`} />
-      <span className={`${s.wire} ${s.wHead2}`} />
-      <span className={`${s.wire} ${s.wText1}`} />
-      <span className={`${s.wire} ${s.wText2}`} />
-      <span className={`${s.wire} ${s.wButton}`} />
-      <span className={`${s.wire} ${s.wImage}`} />
-      <span className={`${s.wire} ${s.wCard} ${s.wCard1}`} />
-      <span className={`${s.wire} ${s.wCard} ${s.wCard2}`} />
-      <span className={`${s.wire} ${s.wCard} ${s.wCard3}`} />
+      {WIRES.map((wire) => (
+        <span key={wire.id} className={`${s.wire} ${wire.className}`} data-wire={wire.id} />
+      ))}
       <span className={`${s.altTag} ${s.alt1}`}>{BUSYWORK_ALT_TAG}</span>
       <span className={`${s.altTag} ${s.alt2}`}>{BUSYWORK_ALT_TAG}</span>
       <span className={`${s.altTag} ${s.alt3}`}>{BUSYWORK_ALT_TAG}</span>
+    </div>
+  );
+}
+
+/**
+ * The intro's layer over the whole stage: the scan line, with its label, and
+ * a twin of every page block (placed and moved by ./heroScan). Decorative.
+ */
+function ScanLayer() {
+  return (
+    <div className={s.morph} data-morph="" aria-hidden="true">
+      <span className={s.loadBeam}>
+        <span className={s.beamLabel}>{BUSYWORK_SCAN_LABEL}</span>
+      </span>
+      <span className={s.beam} data-beam="">
+        <span className={s.beamLabel}>{BUSYWORK_SCAN_LABEL}</span>
+      </span>
+      {WIRES.map((wire, index) => (
+        <span
+          key={wire.id}
+          className={`${s.wire} ${wire.className} ${s.twin}`}
+          data-twin={wire.id}
+          style={{ "--i": index % 6 } as CSSProperties}
+        />
+      ))}
     </div>
   );
 }
@@ -141,32 +183,40 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
 }
 
 /**
- * The Busywork picture, told by scrolling. The stage pins (position: sticky,
- * never a scroll lock) for two and a half screens while three steps play
- * over the sample client site:
+ * The hero and the Busywork picture, told by scrolling. One stage holds both
+ * and pins (position: sticky, never a scroll lock) once the hero's bottom
+ * meets the screen's, so a hero taller than the screen scrolls through first.
+ *
+ * Intro (./intro, ./heroScan): a scan line runs down the hero and turns what
+ * it passes into gray wireframe; the blocks then fly into a browser frame
+ * that fades in around them, and the page they make is the sample client
+ * site. On load the line sweeps the hero once on its own, as a hint.
+ *
+ * Then the story, three steps over that page:
  *   1. Human + agent review: agents and people leave comments in the same
  *      frame, taking turns. One list of comments, two kinds of reviewer.
- *   2. Get it fixed with Superflow MCP: an AI agent's panel slides in, reads
- *      the comments and fixes the agents' findings one by one. Each comment
- *      shrinks to a Fixed chip as its line lands and the page changes with it (the
+ *   2. Get it fixed with Superflow MCP: an AI agent's panel slides in and
+ *      fixes the agents' findings one by one. Each comment shrinks to a
+ *      Fixed chip as its line lands and the page changes with it (the
  *      button links, the typo is spelled right, the images get alt tags).
  *      Tone and design go to people. Your cursor presses Approve.
  *   3. Recheck: the panel leaves, a line sweeps down the page, each Fixed
  *      chip turns Passed as the line reaches it, and the summary lands.
  * The progress bar above says which step you are on, and each step scrolls
- * to itself when clicked. Scrolling back up plays it backward.
+ * to itself when clicked. Scrolling back up plays it all backward.
  *
- * Every state is a pure function of scroll progress (./story). A passive,
+ * Every state is a pure function of scroll progress. A passive,
  * rAF-throttled scroll listener, bound only while the stage is on screen,
- * writes `--p` on the bar and the recheck line's transform, and flips data
- * attributes when the state changes; CSS transitions do the moving. Never
+ * writes transforms, clip-paths and a few custom properties, and flips data
+ * attributes when the state changes; CSS transitions do the rest. Never
  * React state.
  *
- * The server renders the finished picture with nothing pinned, which is
- * also what reduced motion and no JavaScript keep. The comments and the
- * panel are real text, so a screen reader reads the whole story.
+ * The server renders the hero, then the finished picture below it with
+ * nothing pinned, which is also what reduced motion and no JavaScript keep.
+ * The comments and the panel are real text, so a screen reader reads the
+ * whole story.
  */
-export default function BusyworkScene() {
+export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; heading: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
@@ -177,13 +227,15 @@ export default function BusyworkScene() {
 
     const one = <T extends HTMLElement>(selector: string) => track.querySelector<T>(selector);
     const all = (selector: string) => Array.from(track.querySelectorAll<HTMLElement>(selector));
+    const story = one("[data-story]");
     const scene = one("[data-scene]");
     const bar = one("[data-steps]");
     const panel = one("[data-panel]");
     const approve = one("[data-approve]");
     const scan = one("[data-scan]");
     const summary = one("[data-summary]");
-    if (!scene || !bar || !panel || !approve || !scan || !summary) return undefined;
+    const morphLayer = one("[data-morph]");
+    if (!story || !scene || !bar || !panel || !approve || !scan || !summary || !morphLayer) return undefined;
     const pins = all("[data-pin]");
     const lines = all("[data-line]");
     const cursors = all("[data-cursor]");
@@ -191,71 +243,124 @@ export default function BusyworkScene() {
     const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>("button[data-goto]"));
     const phone = window.matchMedia(PHONE_QUERY);
 
+    // Arm: lay the picture over the hero and pin them together. Without a
+    // hero there is nothing to scan, so the finished picture stays as served.
+    track.style.setProperty("--bw-pin", `${TOTAL_SCREENS * 100}svh`);
+    track.dataset.armed = "";
+    const heroScan = createHeroScan(sticky);
+    if (!heroScan) {
+      delete track.dataset.armed;
+      track.style.removeProperty("--bw-pin");
+      return undefined;
+    }
+
     let lastKey = "";
+    let lastPhase: IntroPhase | "" = "";
     let frame = 0;
     let listening = false;
+    let dirty = false;
+    /** The stage's height (the hero's) and the screen's (the story's own box is one screen tall). */
+    let stageH = 0;
+    let screenH = 0;
+    /** The fixed site nav: the scan line starts below it. */
+    const navH = 64;
 
-    const apply = (story: Story) => {
-      scene.dataset.step = String(story.step);
-      scene.dataset.fixed = story.fixed.join(" ");
+    const applyStory = (state: Story) => {
+      scene.dataset.step = String(state.step);
+      scene.dataset.fixed = state.fixed.join(" ");
       steps.forEach((item, index) => {
         const n = index + 1;
-        item.dataset.state = n < story.step ? "done" : n === story.step ? "current" : "next";
-        if (n === story.step) item.setAttribute("aria-current", "step");
+        item.dataset.state = n < state.step ? "done" : n === state.step ? "current" : "next";
+        if (n === state.step) item.setAttribute("aria-current", "step");
         else item.removeAttribute("aria-current");
       });
       for (const pin of pins) {
-        const stage = story.pins[pin.dataset.pin as PinId];
+        const stage = state.pins[pin.dataset.pin as PinId];
         if (stage) pin.dataset.stage = stage;
       }
-      panel.toggleAttribute("data-off", !story.panel);
-      for (const line of lines) line.toggleAttribute("data-off", !story.lines[line.dataset.line as keyof Story["lines"]]);
-      approve.toggleAttribute("data-wait", !story.approved);
-      scan.toggleAttribute("data-on", story.scanning);
-      summary.toggleAttribute("data-off", !story.summary);
-      scene.toggleAttribute("data-done", story.summary);
+      panel.toggleAttribute("data-off", !state.panel);
+      for (const line of lines) line.toggleAttribute("data-off", !state.lines[line.dataset.line as keyof Story["lines"]]);
+      approve.toggleAttribute("data-wait", !state.approved);
+      scan.toggleAttribute("data-on", state.scanning);
+      summary.toggleAttribute("data-off", !state.summary);
+      scene.toggleAttribute("data-done", state.summary);
       for (const cursor of cursors) {
-        const state = story.cursors[cursor.dataset.cursor as CursorId];
-        if (!state) continue;
-        cursor.toggleAttribute("data-off", !state.on);
-        for (const [name, value] of Object.entries(placeVars(state.at))) cursor.style.setProperty(name, value);
+        const place = state.cursors[cursor.dataset.cursor as CursorId];
+        if (!place) continue;
+        cursor.toggleAttribute("data-off", !place.on);
+        for (const [name, value] of Object.entries(placeVars(place.at))) cursor.style.setProperty(name, value);
       }
     };
 
-    /** Pinned scroll range in px: the track's height past the stage's. */
-    const range = () => Math.max(1, track.offsetHeight - sticky.offsetHeight);
+    /** Sizes the track and the pin from the stage (the hero) and the screen. */
+    const layout = () => {
+      stageH = sticky.offsetHeight;
+      screenH = story.offsetHeight;
+      track.style.setProperty("--bw-stage", `${stageH}px`);
+      sticky.style.setProperty("--bw-top", `${Math.min(0, screenH - stageH)}px`);
+      heroScan.measure();
+    };
+
+    /** Scroll before the stage pins (the hero below the first screen), in px. */
+    const before = () => Math.max(0, stageH - screenH);
+    /** Pinned scroll in px: the track's height past the stage's. */
+    const range = () => Math.max(1, track.offsetHeight - stageH);
+    const whole = () => clamp((-track.getBoundingClientRect().top - before()) / range(), 0, 1);
 
     const update = () => {
       frame = 0;
-      const p = clamp(-track.getBoundingClientRect().top / range(), 0, 1);
-      const layout: Layout = phone.matches ? "m" : "d";
-      const story = storyAt(p, layout);
+      if (dirty) {
+        dirty = false;
+        layout();
+        lastKey = "";
+      }
+      const { q, p } = splitProgress(whole());
+      const phase = introPhase(q);
+      if (phase !== lastPhase) {
+        // The hero may have moved at rest (fonts, a dragged headline).
+        if (lastPhase === "rest") heroScan.measure();
+        // The load sweep is a one-off: scrolling ends it for this visit.
+        if (phase !== "rest") delete sticky.dataset.loadSweep;
+        sticky.dataset.intro = phase;
+        lastPhase = phase;
+      }
+      heroScan.draw(q, phase, before() + navH, stageH);
+
+      const layoutName: Layout = phone.matches ? "m" : "d";
+      const state = storyAt(p, layoutName);
       bar.style.setProperty("--p", p.toFixed(4));
-      scan.style.transform = `translateY(${((story.sweep - 1) * 100).toFixed(2)}%)`;
-      if (story.key === lastKey) return;
-      lastKey = story.key;
-      apply(story);
+      scan.style.transform = `translateY(${((state.sweep - 1) * 100).toFixed(2)}%)`;
+      if (state.key === lastKey) return;
+      lastKey = state.key;
+      applyStory(state);
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const relayout = () => {
+      dirty = true;
+      schedule();
     };
 
     const goTo = (event: MouseEvent) => {
       const target = STEP_TARGETS[Number((event.currentTarget as HTMLElement).dataset.goto)];
       if (target === undefined) return;
-      const top = window.scrollY + track.getBoundingClientRect().top + target * range();
+      const top = window.scrollY + track.getBoundingClientRect().top + before() + storyToWhole(target) * range();
       window.scrollTo({ top: Math.round(top), behavior: "smooth" });
     };
 
-    // Arm: pin the stage and jump to the state for where the page is, with
-    // transitions off for that first frame so nothing plays on load.
-    track.style.setProperty("--bw-pin", `${PIN_SCREENS * 100}svh`);
-    track.dataset.armed = "";
+    // Jump to the state for where the page is, with transitions off for
+    // that first frame so nothing plays on load. At the top, the scan line
+    // sweeps the hero once on its own.
     scene.dataset.instant = "";
+    morphLayer.dataset.instant = "";
+    layout();
     update();
+    if (whole() === 0) sticky.dataset.loadSweep = "";
     let settle = window.requestAnimationFrame(() => {
       settle = window.requestAnimationFrame(() => {
         delete scene.dataset.instant;
+        delete morphLayer.dataset.instant;
       });
     });
     for (const button of buttons) {
@@ -263,21 +368,19 @@ export default function BusyworkScene() {
       button.addEventListener("click", goTo);
     }
 
-    const onLayout = () => {
-      lastKey = "";
-      schedule();
-    };
-    phone.addEventListener("change", onLayout);
+    phone.addEventListener("change", relayout);
+    const resized = new ResizeObserver(relayout);
+    resized.observe(sticky);
 
     const listen = (on: boolean) => {
       if (on === listening) return;
       listening = on;
       if (on) {
         window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule, { passive: true });
+        window.addEventListener("resize", relayout, { passive: true });
       } else {
         window.removeEventListener("scroll", schedule);
-        window.removeEventListener("resize", schedule);
+        window.removeEventListener("resize", relayout);
       }
     };
     // Off screen, stop listening, after one last update so a fast scroll
@@ -290,16 +393,23 @@ export default function BusyworkScene() {
     return () => {
       stopWatching();
       listen(false);
-      phone.removeEventListener("change", onLayout);
+      resized.disconnect();
+      phone.removeEventListener("change", relayout);
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(settle);
       for (const button of buttons) {
         button.removeEventListener("click", goTo);
         button.disabled = true;
       }
+      heroScan.reset();
       delete track.dataset.armed;
       delete scene.dataset.instant;
+      delete morphLayer.dataset.instant;
+      delete sticky.dataset.intro;
+      delete sticky.dataset.loadSweep;
       track.style.removeProperty("--bw-pin");
+      track.style.removeProperty("--bw-stage");
+      sticky.style.removeProperty("--bw-top");
       scan.style.removeProperty("transform");
     };
   }, []);
@@ -308,8 +418,13 @@ export default function BusyworkScene() {
     return (
       <div ref={trackRef} className={s.track}>
         <div ref={stickyRef} className={s.sticky}>
-          <DottedGrid trail />
-          <div className={s.scene} data-scene="" data-step={FINAL.step} data-fixed={FINAL.fixed.join(" ")} data-done="">
+          {hero}
+          <section id="busywork" className={s.section} data-story="" aria-labelledby="busywork-heading">
+            <h2 id="busywork-heading" className={s.srOnly}>
+              {heading}
+            </h2>
+            <DottedGrid trail className={s.grid} />
+            <div className={s.scene} data-scene="" data-step={FINAL.step} data-fixed={FINAL.fixed.join(" ")} data-done="">
             <ol className={s.steps} data-steps="" style={{ "--p": 1 } as CSSProperties}>
               {BUSYWORK_STEPS.map((label, index) => {
                 const n = index + 1;
@@ -440,6 +555,8 @@ export default function BusyworkScene() {
               </p>
             </div>
           </div>
+          </section>
+          <ScanLayer />
         </div>
       </div>
     );
