@@ -74,7 +74,9 @@
   height: 560px;
 }
 
-.piece {
+/* Two classes: Reveal sets position: relative with one, and the build may
+   load its sheet after this one. */
+.stage .piece {
   position: absolute;
 }
 
