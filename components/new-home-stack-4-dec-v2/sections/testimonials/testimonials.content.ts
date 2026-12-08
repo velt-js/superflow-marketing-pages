@@ -1,7 +1,9 @@
 // Words and figures for the v2 testimonials section.
 //
 // They are the shared home-2026 TestimonialsSection's, character for
-// character. That component keeps them as unexported constants
+// character, except the hours and days figures: the shared summary says 182
+// hours and 4 days, and here it says 47 hours and 3 days to match the
+// Wonderist card below it. That component keeps them as unexported constants
 // (AGENCY_METRICS, FEATURED_TESTIMONIAL, TESTIMONIALS, the heading and CTA
 // labels), so they cannot be imported, and the shared file is not ours to
 // change. They are mirrored here instead: if the shared copy changes, change it
@@ -20,9 +22,9 @@ export const TESTIMONIALS_HEADING_LINES = ["Real agencies.", "Real hours back."]
 export type AgencyMetric = { id: string; value: string; label: string };
 
 export const AGENCY_METRICS: readonly AgencyMetric[] = [
-  { id: "hours", value: "182 Hours", label: "back every month" },
+  { id: "hours", value: "47 Hours", label: "back every month" },
   { id: "rounds", value: "3 fewer rounds", label: "of feedback" },
-  { id: "days", value: "4 Days", label: "to approval" },
+  { id: "days", value: "3 Days", label: "to approval" },
   { id: "projects", value: "61 Projects", label: "shipped every month" },
 ];
 

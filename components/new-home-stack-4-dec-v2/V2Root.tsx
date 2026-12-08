@@ -3,8 +3,8 @@ import { v2DmSans, v2Inter, v2Mono } from "./fonts";
 import theme from "./theme.module.css";
 
 /**
- * The theme root of /new-home-stack-4-dec-v2. Loads Inter (with opsz), DM
- * Sans (the hero) and JetBrains Mono for this page only, and carries every `--v2-*` token from
+ * The theme root of the homepage and the sample report. Loads Inter (with opsz), DM
+ * Sans (the hero) and JetBrains Mono for those pages only, and carries every `--v2-*` token from
  * theme.module.css. Wrap the whole page in it once.
  *
  * `data-v2-root` is how client primitives find it: DarkPage writes

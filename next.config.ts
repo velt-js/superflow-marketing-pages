@@ -388,6 +388,10 @@ const nextConfig: NextConfig = {
       // homepage (kept at /home-backup-1-dec) comes back, browsers have not
       // cached this draft URL as gone for good.
       { source: "/monitoring-home-page", destination: "/", permanent: false },
+      // The design-canvas homepage was drafted at /new-home-stack-4-dec-v2 and
+      // replaced / on Dec 8, 2026. Temporary (307) for the same reason: the
+      // homepage it replaced is kept at /home-backup-8-dec.
+      { source: "/new-home-stack-4-dec-v2", destination: "/", permanent: false },
       // Retired use-case and persona URLs (see RETIRED_PAGE_REDIRECTS).
       // Explicit statusCode 301 rather than `permanent` (308), matching the
       // spec and the host rules above. The app/use-case and app/user-persona

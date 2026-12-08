@@ -1,9 +1,9 @@
 // /site-care-sample-report - a sample Superflow site care report on made-up
 // data, laid out like the real report: the client's site on the left, the
-// report on the right. "See a sample report" on /new-home-stack-4-dec-v2
-// links here.
+// report on the right. "See a sample report" on the homepage links here.
 //
-// Noindex and out of the sitemap while the v2 home it belongs to is a draft.
+// Indexed and in the sitemap and llms.txt since the homepage went live.
+//
 // Data: components/sample-report/sampleReport.content.ts, which the page's
 // Markdown copy reads too.
 
@@ -25,7 +25,6 @@ export const metadata = buildPageMetadata({
   title: REPORT_PAGE_TITLE,
   description: REPORT_PAGE_DESCRIPTION,
   path: SAMPLE_REPORT_PATH,
-  noindex: true,
 });
 
 export default function SiteCareSampleReportPage() {
