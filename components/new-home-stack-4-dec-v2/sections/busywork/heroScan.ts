@@ -11,7 +11,7 @@ import { easeInOut, morphAt, scanAt, type IntroPhase } from "./intro";
  *          above it, and its wireframe twin (a block in the overlay, laid
  *          over the part) shows above it, so the line turns the hero into
  *          wireframe as it passes. The cut edge breaks into dust in the
- *          part's own color (./dust). The floating cursors fade.
+ *          part's own color (./dust).
  *   morph: every twin flies from the hero part it stands for to its block
  *          on the sample page; blocks with no hero part fade in; the frame
  *          fades in around them.
@@ -99,33 +99,29 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   if (!heading || !hero || !content || !beam) return null;
 
   const pick = (selector: string) => content.querySelector<HTMLElement>(selector);
-  const subhead = pick(`.${hs.subhead}`);
-  const proof = pick(`.${hs.proof}`);
+  /** The points under the headline: they stand for the page's two text bars. */
+  const points = pick(`.${hs.points}`);
   const field = pick(`.${hs.form} label`);
   const button = pick(`.${hs.form} button[type="submit"]`);
-  const chips = Array.from(content.querySelectorAll<HTMLElement>(`li:not(.${hs.logoItem})`));
-  /** The agents panel under the form: its rows are the chips, clipped out of sight while it is closed. */
+  /** The agents row of the form, and its dropdown list: the list's names are the chips. */
   const agentsCard = content.querySelector<HTMLElement>("[data-hero-agents]");
+  const chips = Array.from(agentsCard?.querySelectorAll<HTMLElement>("li") ?? []);
   const trusted = pick(`.${hs.trusted}`);
-  /** Whether the panel is open, so its rows are on screen (a page without the panel shows its chips). */
+  /** Whether the dropdown is open, so its names are on screen. */
   const agentsShown = () => !agentsCard || agentsCard.hasAttribute("data-open");
 
   /** Every part the line clips away, twin or not. */
   const parts = [
     heading,
-    pick(`.${hs.boxFrame}`),
-    subhead,
+    points,
+    // The selection box holds the form: clipping it clips the rows with it.
+    pick(`.${hs.selection}`),
     field,
     button,
     agentsCard,
     ...chips,
-    proof,
     trusted,
   ].filter((part): part is HTMLElement => Boolean(part));
-
-  /** The floating cursors, comments and tiles around the words: they fade as the scan starts. */
-  const layers = Array.from(hero.querySelectorAll<HTMLElement>(`.${hs.sceneBack}, .${hs.sceneFront}`));
-  for (const layer of layers) layer.dataset.scanLayer = "";
 
   const twins = new Map(
     Array.from(stage.querySelectorAll<HTMLElement>("[data-twin]")).map((twin) => [twin.dataset.twin as string, twin]),
@@ -139,14 +135,18 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     const bars = (element: HTMLElement | null, inset: number) =>
       element ? lineBoxes(element).map((r) => new DOMRect(r.x, r.y + r.height * inset, r.width, r.height * (1 - 2 * inset))) : [];
     const box = (element: HTMLElement | null) => (element ? [element.getBoundingClientRect()] : []);
+    // Line by line: each line's words and picture, not the line's full-width box.
+    const each = (element: HTMLElement | null, inset: number) =>
+      element ? Array.from(element.children).flatMap((child) => bars(child as HTMLElement, inset)) : [];
     return {
-      head: bars(heading, 0.26),
-      text: bars(subhead, 0.3),
+      head: each(heading, 0.26),
+      text: each(points, 0.3),
       input: box(field),
       button: box(button),
       // A closed panel hides its rows: those blocks then fade in rather than fly from out of sight.
       chip: agentsShown() ? chips.map((chip) => chip.getBoundingClientRect()) : [],
-      proof: bars(proof, 0.3),
+      // The hero has no proof line any more: that block fades in.
+      proof: [],
     };
   };
 
@@ -155,12 +155,12 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   const dustColor = (): Record<Group, string> => {
     const color = (element: HTMLElement | null, fallback: string) => (element ? getComputedStyle(element).color : fallback);
     return {
-      head: color(heading, "#16161a"),
-      text: color(subhead, "#8a8a93"),
+      head: color(heading, "#000000"),
+      text: color(points, "#000000"),
       input: "#c4c4ca",
       button: button ? getComputedStyle(button).backgroundColor : "#0859d4",
-      chip: color(chips[0] ?? null, "#55555c"),
-      proof: color(proof, "#8a8a93"),
+      chip: color(chips[0] ?? null, "#000000"),
+      proof: "#8a8a93",
     };
   };
   /** The hero part boxes the dust breaks off, in stage px, with their color. */
@@ -191,7 +191,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
       const strip = trusted.querySelector(`.${hs.logoStrip}`) ?? trusted;
       dustBoxes.push({ ...local(strip.getBoundingClientRect()), color: "#9a9aa0" });
     }
-    // The closed agents panel has no rows to fly: its header turns to dust instead.
+    // A closed dropdown has no names to fly: its row turns to dust instead.
     const agentsHead = agentsCard?.querySelector("button");
     if (agentsHead && !agentsShown()) {
       dustBoxes.push({ ...local(agentsHead.getBoundingClientRect()), color: "#9a9aa0" });
@@ -246,7 +246,6 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
       }
     }
     lastLine = phase === "scan" ? line : null;
-    for (const layer of layers) layer.toggleAttribute("data-scan-off", phase !== "rest");
 
     // The hero parts: whole below the line, clipped across it, gone above it.
     for (const { part, top: from, bottom: to } of partBoxes) {
@@ -291,10 +290,6 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     for (const part of parts) {
       part.style.visibility = "";
       part.style.clipPath = "";
-    }
-    for (const layer of layers) {
-      delete layer.dataset.scanLayer;
-      delete layer.dataset.scanOff;
     }
     for (const twin of twins.values()) {
       twin.removeAttribute("style");

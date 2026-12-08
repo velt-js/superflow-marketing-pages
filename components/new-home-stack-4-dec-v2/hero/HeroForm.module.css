@@ -1,4 +1,5 @@
-/* HeroForm: a 50px field and the primary pill, side by side. */
+/* HeroForm: a 50px field and the primary pill, side by side (row), or the
+   hero's three square 59px rows from the Figma design (stack, at the end). */
 
 .form {
   display: flex;
@@ -118,4 +119,97 @@
   .submit {
     min-height: 46px;
   }
+}
+
+/* ------------------------------------------------------------- stack */
+
+/* Three square rows, 59px tall like the grid behind them: the field, the
+   agents row, the black button. Each keeps its own border, as in the design,
+   and the row in focus draws its border over its neighbours. */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack .field {
+  position: relative;
+  flex: 0 0 59px;
+  min-height: 59px;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #000000;
+  border-radius: 0;
+  background: linear-gradient(#f7f7f7, #ffffff);
+}
+
+.stack .field:focus-within {
+  z-index: 1;
+  border-color: var(--v2-blue);
+}
+
+.stack .fieldError,
+.stack .fieldError:focus-within {
+  z-index: 1;
+  border-color: var(--v2-error);
+}
+
+.stack .icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.stack .input {
+  color: #000000;
+  font-family: var(--v2-font-hero);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 9;
+  letter-spacing: -0.06em;
+}
+
+.stack .input::placeholder {
+  color: #000000;
+  opacity: 0.52;
+}
+
+.stack .submit {
+  position: relative;
+  min-height: 59px;
+  padding: 8px 12px;
+  border: 1px solid #000000;
+  border-radius: 0;
+  background-color: #000000;
+  font-family: var(--v2-font-hero);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 9;
+  letter-spacing: -0.06em;
+  transition:
+    background-color var(--v2-d-button) var(--v2-ease-button),
+    transform var(--v2-d-press) var(--v2-ease-press);
+}
+
+.stack .submit:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack .submit:hover {
+    background-color: #1d1d1f;
+  }
+}
+
+/* The message sits in the selection's bottom margin, so nothing around it moves. */
+.stack {
+  position: relative;
+}
+
+.stack .error {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  padding: 0;
+  font-family: var(--v2-font-hero);
+  font-size: 14px;
 }

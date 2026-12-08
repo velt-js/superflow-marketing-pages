@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
 
 /*
- * The two faces of /new-home-stack-4-dec-v2, scoped to that page: only V2Root
+ * The faces of /new-home-stack-4-dec-v2, scoped to that page: only V2Root
  * imports this module, so only that route preloads the files.
  *
  * Self-hosted like app/fonts (see app/fonts/README.md for why the repo does
@@ -20,6 +20,19 @@ export const v2Inter = localFont({
   style: "normal",
   display: "swap",
   variable: "--v2-font-inter",
+  adjustFontFallback: "Arial",
+});
+
+/**
+ * DM Sans, weights 100 to 1000, opsz 9 to 40: the hero's face, as the Figma
+ * design sets it (the rest of the page is Inter). Exposes `--v2-font-dm`.
+ */
+export const v2DmSans = localFont({
+  src: "./fonts/dm-sans-opsz-variable.woff2",
+  weight: "100 1000",
+  style: "normal",
+  display: "swap",
+  variable: "--v2-font-dm",
   adjustFontFallback: "Arial",
 });
 

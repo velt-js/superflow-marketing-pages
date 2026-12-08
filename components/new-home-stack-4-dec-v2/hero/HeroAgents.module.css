@@ -1,135 +1,158 @@
 /*
- * The hero's agents panel: a bordered card the width of the form, a mono
- * header with a chevron, and each agent on its own row with a green check. Opens by
- * growing its rows from 0fr to 1fr (no measured heights), ease-out.
+ * The hero form's agents row (Figma design): a square 59px row with a blue
+ * border, a robot icon, "7 Agents" and a chevron. Its list drops down over
+ * the button below: it scales in from the row (ease-out, 180ms) and the
+ * names arrive one after another.
  */
 
-.card {
-  width: 100%;
-  max-width: 580px;
-  margin-top: 18px;
-  border: 1px solid var(--v2-line-strong);
-  border-radius: 16px;
-  background-color: color-mix(in srgb, var(--v2-bg) 80%, transparent);
-  text-align: left;
+.agents {
+  position: relative;
+  z-index: 2;
 }
 
-.head {
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  box-sizing: border-box;
   width: 100%;
-  padding: 16px 20px;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--v2-ink);
+  height: 59px;
+  padding: 0 12px;
+  border: 1px solid #0659d4;
+  border-radius: 0;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: var(--v2-font-hero);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 9;
+  letter-spacing: -0.06em;
+  line-height: 1.2;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.head:focus-visible {
-  outline: 2px solid var(--v2-blue);
+.row:focus-visible {
+  outline: 2px solid #0659d4;
   outline-offset: 2px;
 }
 
-.label {
-  font-family: var(--v2-font-code);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  text-transform: uppercase;
+.rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.label strong {
-  color: var(--v2-ink);
-  font-weight: 700;
+.robot,
+.chevron {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .chevron {
-  flex: 0 0 auto;
-  color: var(--v2-ink);
   transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.card[data-open] .chevron {
+.agents[data-open] .chevron {
   transform: rotate(180deg);
 }
 
-.body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 260ms cubic-bezier(0.23, 1, 0.32, 1);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .robot {
+    animation: v2-hero-robot-nod 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
 }
 
-.card[data-open] .body {
-  grid-template-rows: 1fr;
+@keyframes v2-hero-robot-nod {
+  40% {
+    transform: rotate(-14deg) scale(1.12);
+  }
+
+  75% {
+    transform: rotate(8deg);
+  }
 }
 
+/* The dropped-down list, over the button below. */
 .list {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
   display: grid;
-  gap: 12px;
-  min-height: 0;
+  gap: 2px;
   margin: 0;
-  padding: 0 20px;
-  overflow: hidden;
+  padding: 8px;
+  border: 1px solid #0659d4;
+  background-color: #ffffff;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.28);
   list-style: none;
+  transform-origin: 50% 0;
   opacity: 0;
+  visibility: hidden;
+  transform: scaleY(0.96) translateY(-4px);
   transition:
-    opacity 200ms ease,
-    padding-bottom 260ms cubic-bezier(0.23, 1, 0.32, 1);
+    opacity 160ms ease-out,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s linear 180ms;
 }
 
-.card[data-open] .list {
-  padding-bottom: 18px;
+.agents[data-open] .list {
   opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 160ms ease-out,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s;
 }
 
 .agent {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--v2-ink);
+  padding: 7px 6px;
+  color: #000000;
+  font-family: var(--v2-font-hero);
   font-size: 16px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-weight: 400;
+  font-variation-settings: "opsz" 9;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.agents[data-open] .agent {
+  animation: v2-hero-agent-in 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i) * 28ms);
+}
+
+@keyframes v2-hero-agent-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .check {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background-color: var(--v2-c-green);
   color: #ffffff;
 }
 
-@media (max-width: 1023px) {
-  .card {
-    margin-top: 16px;
-  }
-
-  .head {
-    padding: 14px 16px;
-  }
-
-  .list {
-    gap: 10px;
-    padding-inline: 16px;
-  }
-
-  .agent {
-    font-size: 15px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .chevron,
-  .body,
   .list {
     transition: none;
+  }
+
+  .agents[data-open] .agent,
+  .row:hover .robot {
+    animation: none;
   }
 }

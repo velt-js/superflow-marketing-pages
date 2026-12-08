@@ -11,10 +11,13 @@ Copyright holders of the fonts in this folder:
                   https://github.com/rsms/inter
   JetBrains Mono  Copyright 2020 The JetBrains Mono Project Authors
                   https://github.com/JetBrains/JetBrainsMono
+  DM Sans         Copyright 2014 The DM Sans Project Authors
+                  https://github.com/googlefonts/dm-fonts
 
-Both files are the Google Fonts variable builds, latin subset only:
+All files are the Google Fonts variable builds, latin subset only:
   inter-opsz-variable.woff2       Inter, wght 100 to 900, opsz 14 to 32
   jetbrains-mono-variable.woff2   JetBrains Mono, wght 100 to 800
+  dm-sans-opsz-variable.woff2     DM Sans, wght 100 to 1000, opsz 9 to 40
 
 The full license text follows.
 

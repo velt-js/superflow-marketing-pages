@@ -1,60 +1,318 @@
-/* V2Hero and HeroScene. */
+/*
+ * V2Hero, from the Figma design (1440 x 800): a dashed 59px grid; the
+ * headline and points on the left, the stacked form in a selection box on
+ * the right, the agencies strip along the bottom. DM Sans (--v2-font-hero).
+ *
+ * The intro is CSS only and every animation fills `backwards`: the base
+ * style is the end state, so server HTML, no JS and reduced motion all show
+ * the finished hero. Times are from the first paint:
+ *   0      the grid fades in
+ *   80+    the words rise, line by line; each picture pops after its word
+ *   520+   the points rise
+ *   480    an agent's cursor drags the selection open (to 1180)
+ *   1140+  the handles pop, the form's rows drop in, the strip fades up
+ */
 
 .hero {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
   box-sizing: border-box;
-  min-height: max(780px, 100svh);
-  padding-block: calc(var(--v2-nav-h) + 32px) 40px;
+  min-height: max(720px, 100svh);
+  padding-block: var(--v2-nav-h) 44px;
   overflow: clip;
+  background-color: #ffffff;
+  font-family: var(--v2-font-hero);
+}
+
+/* The design's grid: 59px cells with dashed edges. HeroSelection moves it so
+   its lines run along the selection's edges (--grid-x, --grid-y). */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='59' height='59'%3E%3Cpath d='M0 .5h59M.5 0v59' fill='none' stroke='%23e3e3e3' stroke-dasharray='2 2'/%3E%3C/svg%3E");
+  background-size: 59px 59px;
+  background-position: var(--grid-x, 50%) var(--grid-y, 50%);
+  animation: v2-hero-fade 0.9s var(--v2-ease-fade) backwards;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(1280px + 2 * var(--v2-gutter));
+  margin-inline: auto;
+  padding-inline: var(--v2-gutter);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 60px 20px 44px 0;
 }
 
 /* ------------------------------------------------------------- the words */
 
-.content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: calc(1180px + 2 * var(--v2-gutter));
-  padding-inline: var(--v2-gutter);
-  text-align: center;
-}
-
-.box {
-  width: fit-content;
-  max-width: 100%;
+.copy {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .headline {
-  /* Three balanced lines at every width: 8.6em is too narrow for the copy
-     in two lines and wide enough for three. */
-  max-width: 8.6em;
-  margin-inline: auto;
-  font-size: clamp(40px, 6.2vw, 96px);
+  margin: 0;
+  color: #000000;
+  font-family: var(--v2-font-hero);
+  font-size: clamp(40px, 4.86vw, 70px);
+  font-weight: 700;
+  font-variation-settings: "opsz" 14;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
 }
 
-.headline > span {
-  display: inline;
+.line {
+  display: block;
 }
 
-.subhead {
-  margin-top: 30px;
+.line + .line {
+  margin-top: 0.23em;
+}
+
+.word {
+  display: inline-block;
+  animation: v2-hero-rise 0.7s var(--v2-ease-rise) backwards;
+}
+
+/* A real space for the h1's text, drawn at no width: the pictures' margins set the gaps. */
+.space {
+  font-size: 0;
+}
+
+/* Centred on the line, as the design's flex rows centre them: top of the
+   line box, then down by half the room left. */
+.icon {
+  position: relative;
+  display: inline-block;
+  margin-top: calc((1.1em - var(--slot)) / 2);
+  vertical-align: top;
+  animation: v2-hero-pop 0.7s var(--v2-ease-pop) backwards;
+}
+
+/* The yellow comment: 42px in a 68px slot at the design's 70px. */
+.bubbleSlot {
+  --slot: 0.972em;
+  width: var(--slot);
+  height: var(--slot);
+  margin-inline: 0.086em;
+}
+
+/* 42px with its 3.25px white stroke centred on the edge, as Figma draws it. */
+.bubble {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: content-box;
+  width: 0.5536em;
+  height: 0.5536em;
+  border: 0.0464em solid #ffffff;
+  border-radius: 0.457em 0.457em 0.457em 0.0464em;
+  background-color: #ffd166;
+  box-shadow: 0 0.059em 0.177em rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+/* The robot: a 56px slot; its vector (with its own shadow) spills past it. */
+.robotSlot {
+  --slot: 0.8em;
+  width: var(--slot);
+  height: var(--slot);
+  margin-inline: 0.171em;
+}
+
+.robot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.856em;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* The intro, word by word: line one, then line two. */
+.line[data-line="0"] > :nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.line[data-line="0"] > :nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.line[data-line="0"] > :nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.line[data-line="1"] > :nth-child(1) {
+  animation-delay: 260ms;
+}
+
+.line[data-line="1"] > :nth-child(3) {
+  animation-delay: 480ms;
+}
+
+.line[data-line="1"] > :nth-child(5) {
+  animation-delay: 360ms;
+}
+
+/* Play: the comment wags and the robot bobs under the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .bubbleSlot:hover .bubble {
+    animation: v2-hero-wag 0.6s var(--v2-ease-pop);
+  }
+
+  .robotSlot:hover .robot {
+    animation: v2-hero-bob 0.6s var(--v2-ease-pop);
+  }
+}
+
+.points {
+  margin: 16px 0 0;
+  padding: 0 0 0 27px;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 9;
+  line-height: 1.5;
+  list-style: disc;
+}
+
+.points > li {
+  animation: v2-hero-rise-small 0.6s var(--v2-ease-rise) backwards;
+}
+
+.points > li:nth-child(1) {
+  animation-delay: 560ms;
+}
+
+.points > li:nth-child(2) {
+  animation-delay: 630ms;
+}
+
+.points > li:nth-child(3) {
+  animation-delay: 700ms;
+}
+
+/* ----------------------------------------------------- the selection box */
+
+/* One grid cell (59px) out from the form all round, border included. */
+.selection {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 58px;
+  border: 1px solid #429eeb;
+  transition: transform 140ms var(--v2-ease-press);
+  animation: v2-hero-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 480ms backwards;
+}
+
+.selection[data-draggable] {
+  cursor: grab;
+}
+
+.selection[data-dragging] {
+  cursor: grabbing;
+}
+
+.selection[data-still] {
+  transition: none;
+}
+
+.handle {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #429eeb;
+  background-color: #ffffff;
+  animation: v2-hero-handle 0.45s var(--v2-ease-pop) backwards;
+  transition: transform 160ms var(--v2-ease-press);
+}
+
+.handle[data-handle="tl"] {
+  top: -6px;
+  left: -6px;
+  animation-delay: 1140ms;
+}
+
+.handle[data-handle="tr"] {
+  top: -6px;
+  right: -6px;
+  animation-delay: 1180ms;
+}
+
+.handle[data-handle="bl"] {
+  bottom: -6px;
+  left: -6px;
+  animation-delay: 1220ms;
+}
+
+.handle[data-handle="br"] {
+  right: -6px;
+  bottom: -6px;
+  animation-delay: 1260ms;
+}
+
+.selection[data-draggable] .handle {
+  cursor: grab;
+}
+
+.selection[data-dragging] .handle {
+  transform: scale(1.3);
+}
+
+/* The agent drawing the box: its arrow rides the box's growing corner, then it leaves. */
+.drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  animation: v2-hero-drawer 1.25s cubic-bezier(0.65, 0, 0.35, 1) 400ms backwards;
+}
+
+.drawerCursor {
+  position: absolute;
+  top: -2px;
+  left: -2px;
 }
 
 .form {
-  width: 100%;
-  max-width: 580px;
-  margin-top: 36px;
+  width: 354px;
+  max-width: 100%;
 }
 
-.proof {
-  margin-top: 18px;
+/* The form's rows drop in, one after another, once the box is drawn. */
+.form form > div > * {
+  animation: v2-hero-row 0.5s var(--v2-ease-rise) backwards;
+}
+
+.form form > div > :nth-child(1) {
+  animation-delay: 1120ms;
+}
+
+.form form > div > :nth-child(2) {
+  animation-delay: 1190ms;
+}
+
+.form form > div > :nth-child(3) {
+  animation-delay: 1260ms;
 }
 
 /* -------------------------------------------------------- trusted by */
@@ -65,16 +323,16 @@
   align-items: center;
   gap: 24px;
   width: 100%;
-  max-width: 1100px;
-  margin-top: 44px;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 .trustedLine {
   margin: 0;
-  color: var(--v2-ink);
-  font-family: var(--v2-font-sans);
+  color: #000000;
+  font-family: var(--v2-font-hero);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -128,62 +386,117 @@
   }
 }
 
-/* -------------------------------------------------------- the picture */
-
-.sceneFront {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
+.trusted {
+  animation: v2-hero-rise-small 0.7s var(--v2-ease-rise) 1300ms backwards;
 }
 
-.piece {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-}
+/* ------------------------------------------------------------ keyframes */
 
-/* Entrance. Base style is the end state; `backwards` holds the first frame
-   during each cursor's delay. */
-.cursorIn {
-  animation: v2-cursor-in 0.5s var(--v2-ease-rise) var(--at, 0ms) backwards;
-}
-
-@keyframes v2-fade-in {
+@keyframes v2-hero-fade {
   from {
     opacity: 0;
   }
 }
 
-@keyframes v2-cursor-in {
+@keyframes v2-hero-rise {
   from {
     opacity: 0;
-    transform: translate(10px, 8px);
+    filter: blur(6px);
+    transform: translateY(0.35em);
   }
 }
 
-/* The grid fades out behind the words, so the middle reads clean. */
-.grid {
-  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, transparent 30%, #000 100%);
-  mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, transparent 30%, #000 100%);
-  animation: v2-fade-in 0.8s var(--v2-ease-fade) backwards;
+@keyframes v2-hero-rise-small {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
-/* The selection box around the headline shows on hover only (it still
-   drags): a detail for whoever reaches for it, not a frame for everyone. */
-.boxFrame {
-  opacity: 0;
-  transition: opacity 200ms ease;
+@keyframes v2-hero-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-24deg);
+  }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .box:hover .boxFrame {
+@keyframes v2-hero-wag {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+
+  30% {
+    transform: translate(-50%, -50%) rotate(-14deg) scale(1.08);
+  }
+
+  60% {
+    transform: translate(-50%, -50%) rotate(9deg);
+  }
+}
+
+@keyframes v2-hero-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+
+  35% {
+    transform: translate(-50%, -62%) rotate(-8deg);
+  }
+
+  70% {
+    transform: translate(-50%, -46%) rotate(5deg);
+  }
+}
+
+/* The box opens from its top left corner to its bottom right, as a drag does. */
+@keyframes v2-hero-draw {
+  from {
+    clip-path: inset(-12px calc(100% + 12px) calc(100% + 12px) -12px);
+  }
+
+  to {
+    clip-path: inset(-12px -12px -12px -12px);
+  }
+}
+
+@keyframes v2-hero-handle {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* In 0 to 6.4%, it arrives at the top left; to 70% it drags with the box's
+   corner (the same curve and time as v2-hero-draw); then it slips away. */
+@keyframes v2-hero-drawer {
+  0% {
+    opacity: 0;
+    transform: translate(-24px, -18px);
+  }
+
+  6.4% {
     opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(100%, 100%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(100% + 28px), calc(100% + 20px));
   }
 }
 
-.mover {
-  position: relative;
+@keyframes v2-hero-row {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 }
 
 /* ------------------------------------------------------------- phones */
@@ -191,24 +504,39 @@
 @media (max-width: 1023px) {
   .hero {
     min-height: 100svh;
-    padding-block: calc(var(--v2-nav-h) + 40px) 56px;
+    padding-block: var(--v2-nav-h) 48px;
   }
 
-  .subhead {
-    margin-top: 22px;
+  .main {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 40px;
+    padding: 32px 0 48px;
+  }
+
+  .headline {
+    white-space: normal;
+  }
+
+  .points {
+    font-size: 16px;
+  }
+
+  .selection {
+    align-self: center;
+    width: 100%;
+    max-width: 472px;
+    box-sizing: border-box;
+    padding: 28px;
   }
 
   .form {
-    margin-top: 28px;
-  }
-
-  .desktopOnly {
-    display: none;
+    width: 100%;
   }
 
   .trusted {
     gap: 18px;
-    margin-top: 40px;
   }
 
   .trustedLine {
@@ -225,9 +553,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursorIn,
-  .grid {
+  .grid,
+  .word,
+  .icon,
+  .points > li,
+  .selection,
+  .handle,
+  .form form > div > *,
+  .trusted,
+  .bubbleSlot:hover .bubble,
+  .robotSlot:hover .robot {
     animation: none;
+  }
+
+  .drawer {
+    display: none;
   }
 
   /* Still, wrapped and centered, without the copy. */

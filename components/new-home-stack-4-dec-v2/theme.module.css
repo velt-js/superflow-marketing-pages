@@ -59,6 +59,7 @@
 
   /* ----------------------------------------------------------------- type */
   --v2-font-sans: var(--v2-font-inter), "Inter", Arial, Helvetica, sans-serif;
+  --v2-font-hero: var(--v2-font-dm), "DM Sans", Arial, Helvetica, sans-serif; /* the hero only */
   --v2-font-code: var(--v2-font-mono), "JetBrains Mono", "Courier New", monospace;
 
   --v2-fs-hero: clamp(44px, 7.2vw, 120px); /* the hero headline */

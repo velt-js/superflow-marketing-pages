@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { GlobeIcon } from "@/components/home-2026/HeroIcons";
 import { START_APP_URL, URL_EMPTY_MESSAGE, URL_INVALID_MESSAGE, URL_PLACEHOLDER } from "../content";
 import s from "./HeroForm.module.css";
+
+/** The world icon the Figma design puts in the stacked field. */
+const HERO_WORLD_ICON = "/images/new-home-v2/hero/world.svg";
 
 /**
  * Trim the input and add `https://` when no scheme was typed. "" when empty.
@@ -38,10 +41,26 @@ function isValidWebsiteUrl(candidateUrl: string): boolean {
  * The v2 hero's URL form. It behaves exactly like HeroUrlForm
  * (components/home-2026/HeroUrlForm.tsx): same normalizing, same validation
  * and messages, and on success it sends the browser to the app's start page
- * with the URL as `?url=`. Only the look is new: a 10px-radius field on the
- * surface gray with the blue pill beside it (stacked on phones).
+ * with the URL as `?url=`. Only the look is new.
+ *
+ * - `row` (the Ask section): a 10px-radius field on the surface gray with the
+ *   blue pill beside it (stacked on phones).
+ * - `stack` (the hero, from the Figma design): three square 59px rows, one
+ *   under the other: the field, then `middle` (the agents row), then a black
+ *   button across the full width.
  */
-export default function HeroForm({ submitLabel }: { submitLabel: string }) {
+export default function HeroForm({
+  submitLabel,
+  variant = "row",
+  placeholder = URL_PLACEHOLDER,
+  middle,
+}: {
+  submitLabel: string;
+  variant?: "row" | "stack";
+  placeholder?: string;
+  /** Stack only: what sits between the field and the button. */
+  middle?: ReactNode;
+}) {
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -73,31 +92,54 @@ export default function HeroForm({ submitLabel }: { submitLabel: string }) {
     }
   }
 
+  const stack = variant === "stack";
+  const errorId = stack ? "v2-hero-url-error" : "v2-ask-url-error";
+
+  const field = (
+    <label className={`${s.field} ${errorMessage ? s.fieldError : ""}`}>
+      {stack ? (
+        // eslint-disable-next-line @next/next/no-img-element -- an 18px icon from the design, no optimizing to do
+        <img src={HERO_WORLD_ICON} alt="" width={18} height={18} className={s.icon} />
+      ) : (
+        <GlobeIcon size={20} className={s.icon} />
+      )}
+      <input
+        className={s.input}
+        type="text"
+        inputMode="url"
+        autoComplete="url"
+        aria-label={placeholder}
+        aria-invalid={errorMessage ? true : undefined}
+        aria-describedby={errorMessage ? errorId : undefined}
+        placeholder={placeholder}
+        value={websiteUrl}
+        onChange={handleUrlChange}
+        required
+      />
+    </label>
+  );
+  const submit = (
+    <button type="submit" className={s.submit}>
+      {submitLabel}
+    </button>
+  );
+
   return (
-    <form className={s.form} onSubmit={handleSubmit} noValidate>
-      <div className={s.row}>
-        <label className={`${s.field} ${errorMessage ? s.fieldError : ""}`}>
-          <GlobeIcon size={20} className={s.icon} />
-          <input
-            className={s.input}
-            type="text"
-            inputMode="url"
-            autoComplete="url"
-            aria-label={URL_PLACEHOLDER}
-            aria-invalid={errorMessage ? true : undefined}
-            aria-describedby={errorMessage ? "v2-hero-url-error" : undefined}
-            placeholder={URL_PLACEHOLDER}
-            value={websiteUrl}
-            onChange={handleUrlChange}
-            required
-          />
-        </label>
-        <button type="submit" className={s.submit}>
-          {submitLabel}
-        </button>
-      </div>
+    <form className={`${s.form} ${stack ? s.stack : ""}`} onSubmit={handleSubmit} noValidate>
+      {stack ? (
+        <div className={s.rows}>
+          {field}
+          {middle}
+          {submit}
+        </div>
+      ) : (
+        <div className={s.row}>
+          {field}
+          {submit}
+        </div>
+      )}
       {errorMessage ? (
-        <p id="v2-hero-url-error" className={s.error} role="alert">
+        <p id={errorId} className={s.error} role="alert">
           {errorMessage}
         </p>
       ) : null}

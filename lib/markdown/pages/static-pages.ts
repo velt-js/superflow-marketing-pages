@@ -60,7 +60,7 @@ import {
   STACK_HOME_PATH,
   buildStackFaq,
 } from "@/components/new-home-stack-4-dec/content";
-import { STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
+import { HERO_HEADLINE_TEXT, HERO_POINTS, STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
 import {
   AGENTS as REPORT_AGENTS,
   BROKEN_COUNT as REPORT_BROKEN_COUNT,
@@ -331,7 +331,10 @@ function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
       ...placingFacts(),
     ],
     sections: [
-      { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
+      // v2's hero (from the Figma design) has a headline and three points instead of the subhead.
+      path === STACK_HOME_V2_PATH
+        ? { heading: "What it does", body: [`${HERO_HEADLINE_TEXT}.`], bullets: [...HERO_POINTS] }
+        : { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
       { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
       {
         heading: "Before handoff",

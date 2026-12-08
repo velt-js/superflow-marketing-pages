@@ -17,6 +17,37 @@ export const BRAND_NAME = "Superflow";
 /** Time stamp on a comment bubble. */
 export const BUBBLE_TIME_NOW = "just now";
 
+/* ------------------------------------------------------------------ Hero */
+
+/**
+ * The hero headline, as the Figma design sets it: two lines, each with a
+ * picture between its words (`icon`). The pictures are decoration; the h1
+ * reads "Faster Reviews with AI checks".
+ */
+export const HERO_HEADLINE: readonly { before: string; icon: "bubble" | "robot"; after: string }[] = [
+  { before: "Faster", icon: "bubble", after: "Reviews" },
+  { before: "with", icon: "robot", after: "AI checks" },
+];
+
+/** The headline as one plain sentence, for the page's Markdown copy. */
+export const HERO_HEADLINE_TEXT = HERO_HEADLINE.map((line) => `${line.before} ${line.after}`).join(" ");
+
+/** The three points under the headline. */
+export const HERO_POINTS: readonly string[] = [
+  "Run automated checks",
+  "Review manually with teammates and clients",
+  "Maintain website quality after launch.",
+];
+
+/** Placeholder and accessible name of the hero's URL field. */
+export const HERO_URL_PLACEHOLDER = "Enter Website URL";
+
+/** The hero form's button. */
+export const HERO_SUBMIT = "Scan for Free";
+
+/** The hero form's agents row: "7 Agents". */
+export const HERO_AGENTS_ROW = (count: number) => `${count} Agents`;
+
 /* ------------------------------------------------------------ Trusted by */
 
 /** The line over the hero's logo strip; the two `accent` parts are blue. Same words as the live homepage. */
@@ -46,7 +77,7 @@ export const HERO_TRUST_LOGOS: readonly TrustLogo[] = [
 
 /* ---------------------------------------------------------------- URL form */
 
-/** The label on the hero's agents panel: the same words as the live homepage. The count is drawn bold. */
+/** What the hero's agents list says it holds, for screen readers: "7 agents will run". */
 export const HERO_AGENTS_LABEL = "agents will run";
 
 /** Placeholder and accessible name of the URL field. Same words as HeroUrlForm. */

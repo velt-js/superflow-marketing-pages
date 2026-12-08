@@ -110,21 +110,6 @@
   pointer-events: auto;
 }
 
-/* The hero's floating cursors, comments and tiles fade as the scan starts. */
-.sticky [data-scan-layer] {
-  transition:
-    opacity 240ms var(--bw-ease),
-    visibility 0s linear 0s;
-}
-
-.sticky [data-scan-layer][data-scan-off] {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 240ms var(--bw-ease),
-    visibility 0s linear 240ms;
-}
-
 /* ------------------------------------------------------------ the scan */
 
 /* Over the whole stage: the scan line and the blocks' twins. */
