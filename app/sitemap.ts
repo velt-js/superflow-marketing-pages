@@ -18,6 +18,7 @@ import { liveTools, toolPath } from "@/lib/tools/registry";
 import { resolveSolutionSlugs } from "@/lib/solutions/resolve";
 import { OFFER_SOLUTION_SLUGS, SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
 import { DIRECTORY_BASE_PATH } from "@/lib/directory/constants";
+import { SAMPLE_REPORT_PATH } from "@/components/sample-report/sampleReport.content";
 import { agencyPath, getIndexableAgencySlugs } from "@/lib/directory/agencies";
 
 // Regenerate hourly so CMS-only changes (new docs seeded without a
@@ -109,6 +110,8 @@ const STATIC_PATHS = [
   "/pricing",
   "/privacy",
   "/security",
+  // The sample site care report the homepage links to.
+  SAMPLE_REPORT_PATH,
   // The solutions index. Its child pages come from resolveSolutionSlugs()
   // below. The retired /use-case and /user-persona hubs now 301 here.
   SOLUTIONS_BASE_PATH,

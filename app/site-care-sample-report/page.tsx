@@ -2,8 +2,7 @@
 // data, laid out like the real report: the client's site on the left, the
 // report on the right. "See a sample report" on the homepage links here.
 //
-// Noindex and out of the sitemap for now. It was kept out while the homepage
-// was a draft; whether to index it now is still open.
+// Indexed and in the sitemap and llms.txt since the homepage went live.
 //
 // Data: components/sample-report/sampleReport.content.ts, which the page's
 // Markdown copy reads too.
@@ -26,7 +25,6 @@ export const metadata = buildPageMetadata({
   title: REPORT_PAGE_TITLE,
   description: REPORT_PAGE_DESCRIPTION,
   path: SAMPLE_REPORT_PATH,
-  noindex: true,
 });
 
 export default function SiteCareSampleReportPage() {

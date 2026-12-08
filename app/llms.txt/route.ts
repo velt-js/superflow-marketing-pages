@@ -17,6 +17,7 @@ import { SITE_URL } from "@/app/_seo/schema";
 import { liveTools, toolPath } from "@/lib/tools/registry";
 import { findToolContent } from "@/lib/tools/content";
 import { MCP_PATH } from "@/lib/tools/api-catalog";
+import { REPORT_PAGE_TITLE, SAMPLE_REPORT_PATH } from "@/components/sample-report/sampleReport.content";
 import { resolveSolutionSummaries } from "@/lib/solutions/resolve";
 import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
 import type { SolutionSummary } from "@/lib/solutions/types";
@@ -142,6 +143,7 @@ export async function GET() {
     { path: "/book-demo", title: "Book a demo" },
     { path: "/demo", title: "Product demo" },
     { path: "/calculator", title: "ROI calculator" },
+    { path: SAMPLE_REPORT_PATH, title: REPORT_PAGE_TITLE },
     { path: "/affiliate", title: "Affiliate program" },
     { path: "/blog", title: "Blog" },
     { path: "/bug-book", title: "The Bug Book" },
