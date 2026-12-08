@@ -60,7 +60,7 @@ import {
   STACK_HOME_PATH,
   buildStackFaq,
 } from "@/components/new-home-stack-4-dec/content";
-import { HERO_HEADLINE_TEXT, HERO_POINTS, STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
+import { HERO_HEADLINE_TEXT, HERO_POINTS, HOME_PATH } from "@/components/new-home-stack-4-dec-v2/content";
 import {
   AGENTS as REPORT_AGENTS,
   BROKEN_COUNT as REPORT_BROKEN_COUNT,
@@ -126,7 +126,7 @@ import { clean } from "../text";
 
 /**
  * The facts an agent needs to place Superflow, which a homepage spreads
- * across many sections. Shared by the homepage's copy and the backup's.
+ * across many sections. Shared by the homepage's copy and the backups'.
  *
  * @returns The key facts, in table order.
  */
@@ -155,7 +155,7 @@ function placingFacts(): NonNullable<AgentDoc["facts"]> {
   ];
 }
 
-/** The built-in agents as a table, for the homepage's copy and the backup's. */
+/** The built-in agents as a table, for the homepage's copy and the backups'. */
 function agentsSection(): AgentDocSection {
   return {
     heading: "Agents",
@@ -166,7 +166,7 @@ function agentsSection(): AgentDocSection {
   };
 }
 
-/** Where an agent should read next, for the homepage's copy and the backup's. */
+/** Where an agent should read next, for the homepage's copy and the backups'. */
 function nextStepsSection(): AgentDocSection {
   return {
     heading: "Where to go next",
@@ -263,17 +263,16 @@ function monitoringDoc(): AgentDoc {
 }
 
 /**
- * The homepage, published at /index.md. Leads with monitoring, like the page.
- * Its sections are read from the same copy module as the page; the facts, the
- * agents and the links at the end are the ones an agent needs to place
- * Superflow, which the page itself spreads across many sections.
+ * /home-backup-8-dec, the homepage as it was from Dec 1 to Dec 8, 2026, which
+ * leads with monitoring. Read from the same copy module as the page. Noindex
+ * and out of the sitemap, like the page.
  */
-function homeDoc(): AgentDoc {
+function monitoringHomeBackupDoc(): AgentDoc {
   return {
     title: `Superflow: ${MONITORING_HOME_TITLE}`,
     summary: MONITORING_HOME_DESCRIPTION,
     path: MONITORING_HOME_PATH,
-    kind: "Homepage",
+    kind: "Homepage (backup)",
     facts: [
       { label: "Watches for", value: WATCH_AREAS.map((area) => area.title).join(", ") },
       { label: "Checks", value: CADENCE.map((item) => `${item.when}: ${item.line}`).join(" ") },
@@ -313,26 +312,30 @@ function homeDoc(): AgentDoc {
 }
 
 /**
- * /new-home-stack-4-dec, a draft homepage that follows one client site from
- * the agents' first review to checks after launch, and its restyled twin
- * /new-home-stack-4-dec-v2, which has the same words except that Human review
- * takes the place of At handoff. Read from the same copy
- * module as both pages. Noindex and out of the sitemap, like the pages.
- * @param path - Which of the two drafts the copy is for.
+ * The homepage, published at /index.md, and the draft it grew from. Both
+ * follow one client site from the agents' first review to checks after
+ * launch, with the same words, except that the homepage has Human review in
+ * place of the draft's At handoff and a hero of its own. Read from the same
+ * copy modules as the pages; the facts, the agents and the links at the end
+ * are the ones an agent needs to place Superflow, which the page itself
+ * spreads across many sections.
+ * @param version - "home" for / (the homepage), "draft" for
+ *   /new-home-stack-4-dec, which is noindex and out of the sitemap.
  */
-function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
+function stackHomeDoc(version: "home" | "draft"): AgentDoc {
+  const home = version === "home";
   return {
     title: `Superflow: ${STACK_HOME_TITLE}`,
     summary: STACK_HOME_DESCRIPTION,
-    path,
-    kind: "Homepage (draft)",
+    path: home ? HOME_PATH : STACK_HOME_PATH,
+    kind: home ? "Homepage" : "Homepage (draft)",
     facts: [
       { label: "Code on the site", value: "None for the agents and monitoring. Add a site by its URL." },
       ...placingFacts(),
     ],
     sections: [
-      // v2's hero (from the Figma design) has a headline and three points instead of the subhead.
-      path === STACK_HOME_V2_PATH
+      // The homepage's hero (from the Figma design) has a headline and three points instead of the subhead.
+      home
         ? { heading: "What it does", body: [`${HERO_HEADLINE_TEXT}.`], bullets: [...HERO_POINTS] }
         : { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
       { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
@@ -341,8 +344,8 @@ function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
         body: [`${BEFORE_HEADING} ${BEFORE_SUB}`],
         bullets: Object.values(BEFORE_CARDS).map((card) => `**${card.title}**: ${card.text}`),
       },
-      // v2 replaced At handoff with Human review; v1 still has At handoff.
-      path === STACK_HOME_V2_PATH
+      // The homepage replaced At handoff with Human review; the draft still has At handoff.
+      home
         ? {
             heading: "Human review",
             body: [`${HUMAN_HEADING} ${HUMAN_HEADER_SUB}`],
@@ -732,10 +735,10 @@ function sampleReportDoc(): AgentDoc {
 
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
-  [MONITORING_HOME_PATH]: homeDoc,
+  [HOME_PATH]: () => stackHomeDoc("home"),
+  [MONITORING_HOME_PATH]: monitoringHomeBackupDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
-  [STACK_HOME_PATH]: () => stackHomeDoc(STACK_HOME_PATH),
-  [STACK_HOME_V2_PATH]: () => stackHomeDoc(STACK_HOME_V2_PATH),
+  [STACK_HOME_PATH]: () => stackHomeDoc("draft"),
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,

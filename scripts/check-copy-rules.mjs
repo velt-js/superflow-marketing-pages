@@ -30,7 +30,7 @@ const DEFAULT_TARGETS = [
   "components/new-home-stack-4-dec",
   "app/new-home-stack-4-dec",
   "components/new-home-stack-4-dec-v2",
-  "app/new-home-stack-4-dec-v2",
+  "app/page.tsx",
   "components/sample-report",
   "app/site-care-sample-report",
   "lib/solutions",

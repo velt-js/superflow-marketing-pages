@@ -12,7 +12,8 @@
 import { DIRECTORY_BASE_PATH, DIRECTORY_CATEGORIES } from "@/lib/directory/constants";
 import { RETIRED_PAGE_REDIRECTS } from "@/lib/solutions/retired-pages";
 import { NEW_HOME_DRAFT_PATH } from "@/components/home-new-2026/content";
-import { MONITORING_HOME_DRAFT_PATH, MONITORING_HOME_PATH } from "@/components/monitoring-home-2026/content";
+import { MONITORING_HOME_DRAFT_PATH } from "@/components/monitoring-home-2026/content";
+import { HOME_PATH, STACK_HOME_V2_DRAFT_PATH } from "@/components/new-home-stack-4-dec-v2/content";
 
 /** Retired use-case and persona paths, to the page that replaced each. */
 const RETIRED_PAGES = new Map<string, string>(RETIRED_PAGE_REDIRECTS);
@@ -35,8 +36,10 @@ export function resolveMarkdownRedirect(path: string): string | null {
       (category) => path === `${DIRECTORY_BASE_PATH}/${category.slug}`,
     );
     if (retiredCategory) return DIRECTORY_BASE_PATH;
-    // Both homepage drafts moved to /; its copy is /index.md now.
-    if (path === NEW_HOME_DRAFT_PATH || path === MONITORING_HOME_DRAFT_PATH) return MONITORING_HOME_PATH;
+    // Homepage drafts redirect to /; its copy is /index.md.
+    if (path === NEW_HOME_DRAFT_PATH || path === MONITORING_HOME_DRAFT_PATH || path === STACK_HOME_V2_DRAFT_PATH) {
+      return HOME_PATH;
+    }
     return RETIRED_PAGES.get(path) ?? null;
   } catch {
     return null;

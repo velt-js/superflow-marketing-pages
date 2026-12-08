@@ -1,4 +1,5 @@
-// Extra copy for the draft at /new-home-stack-4-dec-v2. The page has the same
+// Extra copy for the homepage (app/page.tsx), drafted at /new-home-stack-4-dec-v2.
+// The page has the same
 // words as /new-home-stack-4-dec, so every line it shares is imported from
 // components/new-home-stack-4-dec/content.ts and never typed again here. This
 // file only holds the short labels v2's design-tool pictures need (a tag, a
@@ -6,8 +7,11 @@
 //
 // Same house rules: short plain words, one idea per sentence, no dashes.
 
-/** Route of the v2 draft. Noindex and out of the sitemap, like v1. */
-export const STACK_HOME_V2_PATH = "/new-home-stack-4-dec-v2";
+/** The page's route: it is the homepage. */
+export const HOME_PATH = "/";
+
+/** Where the page was drafted. Redirects to HOME_PATH. */
+export const STACK_HOME_V2_DRAFT_PATH = "/new-home-stack-4-dec-v2";
 
 /** The wordmark beside the logo in the nav. */
 export const BRAND_NAME = "Superflow";

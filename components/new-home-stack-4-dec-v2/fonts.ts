@@ -1,8 +1,8 @@
 import localFont from "next/font/local";
 
 /*
- * The faces of /new-home-stack-4-dec-v2, scoped to that page: only V2Root
- * imports this module, so only that route preloads the files.
+ * The faces of the homepage, scoped to the pages that use V2Root: only V2Root
+ * imports this module, so only those routes preload the files.
  *
  * Self-hosted like app/fonts (see app/fonts/README.md for why the repo does
  * not use next/font/google). Both are the Google Fonts variable builds, latin

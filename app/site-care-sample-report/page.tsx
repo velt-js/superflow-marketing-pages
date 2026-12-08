@@ -1,9 +1,10 @@
 // /site-care-sample-report - a sample Superflow site care report on made-up
 // data, laid out like the real report: the client's site on the left, the
-// report on the right. "See a sample report" on /new-home-stack-4-dec-v2
-// links here.
+// report on the right. "See a sample report" on the homepage links here.
 //
-// Noindex and out of the sitemap while the v2 home it belongs to is a draft.
+// Noindex and out of the sitemap for now. It was kept out while the homepage
+// was a draft; whether to index it now is still open.
+//
 // Data: components/sample-report/sampleReport.content.ts, which the page's
 // Markdown copy reads too.
 
