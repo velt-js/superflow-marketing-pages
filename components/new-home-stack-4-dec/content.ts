@@ -18,7 +18,7 @@
 //   to read findings; the fix happens in the agency's own code.
 // - The testimonial summary (182 hours, 4 days) disagrees with the Wonderist
 //   card beside it (47 hours, 3 days). The section is reused as is here; the
-//   homepage's own copy says 47 hours (v2 testimonials.content.ts).
+//   homepage's own copy says 47 hours and 3 days (v2 testimonials.content.ts).
 
 import { FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
 import { TIERS } from "@/components/pricing/pricing-data";
