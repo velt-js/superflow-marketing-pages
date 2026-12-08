@@ -38,6 +38,45 @@ function markdownCell(cell: CellValue): string {
   }
 }
 import { SECURITY_EMAIL, SECURITY_SCOPE } from "@/components/security/security-contact";
+import {
+  AFTER_CARDS,
+  AFTER_HEADING,
+  AFTER_SUB,
+  AI_HEADING,
+  AI_SUB,
+  ASK_HEADING,
+  ASK_SUB,
+  BEFORE_CARDS,
+  BEFORE_HEADING,
+  BEFORE_SUB,
+  BUSYWORK_HEADING,
+  BUSYWORK_SUB,
+  HANDOFF_HEADING,
+  HANDOFF_POINTS,
+  HANDOFF_SUB,
+  HERO_SUBHEAD as STACK_HERO_SUBHEAD,
+  PAGE_DESCRIPTION as STACK_HOME_DESCRIPTION,
+  PAGE_TITLE as STACK_HOME_TITLE,
+  STACK_HOME_PATH,
+  buildStackFaq,
+} from "@/components/new-home-stack-4-dec/content";
+import { HERO_HEADLINE_TEXT, HERO_POINTS, STACK_HOME_V2_PATH } from "@/components/new-home-stack-4-dec-v2/content";
+import {
+  AGENTS as REPORT_AGENTS,
+  BROKEN_COUNT as REPORT_BROKEN_COUNT,
+  FAILING_COUNT as REPORT_FAILING_COUNT,
+  OVERALL_SCORE as REPORT_OVERALL_SCORE,
+  PAGES_TRACKED as REPORT_PAGES_TRACKED,
+  REPORT_PAGE_DESCRIPTION,
+  REPORT_PAGE_TITLE,
+  SAMPLE_REPORT_PATH,
+  SUGGESTION_COUNT as REPORT_SUGGESTION_COUNT,
+} from "@/components/sample-report/sampleReport.content";
+import {
+  HUMAN_CARDS,
+  HUMAN_HEADER_SUB,
+  HUMAN_HEADING,
+} from "@/components/new-home-stack-4-dec-v2/sections/human-review/humanReview.content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -270,6 +309,57 @@ function homeDoc(): AgentDoc {
       nextStepsSection(),
     ],
     faq: buildMonitoringHomeFaq(SITE_AGENTS_PRICE_LABEL),
+  };
+}
+
+/**
+ * /new-home-stack-4-dec, a draft homepage that follows one client site from
+ * the agents' first review to checks after launch, and its restyled twin
+ * /new-home-stack-4-dec-v2, which has the same words except that Human review
+ * takes the place of At handoff. Read from the same copy
+ * module as both pages. Noindex and out of the sitemap, like the pages.
+ * @param path - Which of the two drafts the copy is for.
+ */
+function stackHomeDoc(path: string = STACK_HOME_PATH): AgentDoc {
+  return {
+    title: `Superflow: ${STACK_HOME_TITLE}`,
+    summary: STACK_HOME_DESCRIPTION,
+    path,
+    kind: "Homepage (draft)",
+    facts: [
+      { label: "Code on the site", value: "None for the agents and monitoring. Add a site by its URL." },
+      ...placingFacts(),
+    ],
+    sections: [
+      // v2's hero (from the Figma design) has a headline and three points instead of the subhead.
+      path === STACK_HOME_V2_PATH
+        ? { heading: "What it does", body: [`${HERO_HEADLINE_TEXT}.`], bullets: [...HERO_POINTS] }
+        : { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
+      { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
+      {
+        heading: "Before handoff",
+        body: [`${BEFORE_HEADING} ${BEFORE_SUB}`],
+        bullets: Object.values(BEFORE_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
+      // v2 replaced At handoff with Human review; v1 still has At handoff.
+      path === STACK_HOME_V2_PATH
+        ? {
+            heading: "Human review",
+            body: [`${HUMAN_HEADING} ${HUMAN_HEADER_SUB}`],
+            bullets: Object.values(HUMAN_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+          }
+        : { heading: "At handoff", body: [`${HANDOFF_HEADING} ${HANDOFF_SUB}`], bullets: [...HANDOFF_POINTS] },
+      {
+        heading: "After launch",
+        body: [`${AFTER_HEADING} ${AFTER_SUB}`],
+        bullets: Object.values(AFTER_CARDS).map((card) => `**${card.title}**: ${card.text}`),
+      },
+      { heading: "Your AI agent", body: [`${AI_HEADING} ${AI_SUB}`] },
+      { heading: "Price", body: [`${ASK_HEADING} ${ASK_SUB}`] },
+      agentsSection(),
+      nextStepsSection(),
+    ],
+    faq: buildStackFaq(SITE_AGENTS_PRICE_LABEL),
   };
 }
 
@@ -595,10 +685,57 @@ function surveyReportDoc(): AgentDoc {
   };
 }
 
+/** /site-care-sample-report. Every number comes from the page's own data module. */
+function sampleReportDoc(): AgentDoc {
+  return {
+    title: REPORT_PAGE_TITLE,
+    summary: REPORT_PAGE_DESCRIPTION,
+    path: SAMPLE_REPORT_PATH,
+    kind: "Sample report",
+    facts: [
+      { label: "Data", value: "Made up, for a sample dental practice site" },
+      { label: "Overall score", value: String(REPORT_OVERALL_SCORE) },
+      { label: "Failing checks", value: `${REPORT_FAILING_COUNT} (${REPORT_BROKEN_COUNT} broken, ${REPORT_SUGGESTION_COUNT} suggestions)` },
+      { label: "Pages tracked", value: String(REPORT_PAGES_TRACKED) },
+      { label: "Uptime", value: "Checked every 5 minutes" },
+    ],
+    sections: [
+      {
+        heading: "What a site care report shows",
+        body: [
+          "Superflow's agents check every page of a client site on a schedule and after each deploy. The report shows the site next to the results: a score from each agent, uptime, and every issue, with the pages it is on, a screenshot of each spot, how to fix it, and a prompt to hand to a coding agent.",
+          "Agencies send it to the client each month with their own logo.",
+        ],
+      },
+      {
+        heading: "Agent scores in this sample",
+        table: {
+          headers: ["Agent", "Score", "Open issues"],
+          rows: REPORT_AGENTS.map((agent) => [agent.name, String(agent.score), String(agent.issues.length)]),
+        },
+      },
+      {
+        heading: "Issues in this sample",
+        bullets: REPORT_AGENTS.flatMap((agent) =>
+          agent.issues.map(
+            (issue) => `${agent.name}, ${issue.severity}: ${issue.title} ${issue.count} found on ${issue.pages} ${issue.pages === 1 ? "page" : "pages"}. Fix: ${issue.fix}`,
+          ),
+        ),
+      },
+    ],
+    related: [
+      { title: "Pricing", path: "/pricing" },
+      { title: "Site monitoring", path: MONITORING_PATH },
+    ],
+  };
+}
+
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [MONITORING_HOME_PATH]: homeDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
+  [STACK_HOME_PATH]: () => stackHomeDoc(STACK_HOME_PATH),
+  [STACK_HOME_V2_PATH]: () => stackHomeDoc(STACK_HOME_V2_PATH),
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,
@@ -611,4 +748,5 @@ export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   "/tools": toolsHubDoc,
   "/state-of-agency-tools": surveyDoc,
   "/state-of-agency-tools/report": surveyReportDoc,
+  [SAMPLE_REPORT_PATH]: sampleReportDoc,
 };

@@ -1,0 +1,941 @@
+/*
+ * Human review: header, then three tall light cards with a caption under
+ * each, built like Before handoff's row. Picture motion: the base style is
+ * the finished picture; JS sets data-story="waiting" (first frame) and then
+ * "play" (transitions and short keyframes with per-part delays). Only
+ * transform, opacity and colors move.
+ */
+
+/* ------------------------------------------------------------ header */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--v2-sp-40);
+  margin-bottom: var(--v2-sp-80);
+}
+
+.headerMain {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--v2-sp-20);
+}
+
+.headerSub {
+  flex: 0 1 380px;
+  padding-bottom: 6px;
+}
+
+/* ------------------------------------------------------------- cards */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-20);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item > .cardBox {
+  display: flex;
+  flex: 1;
+}
+
+/* The hover selection: a dashed frame with handles, just outside the card. */
+.cardBox .hoverFrame {
+  inset: -8px;
+  opacity: 0;
+  transition: opacity var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 520px;
+  padding: var(--v2-sp-54);
+  overflow: hidden;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.card .cardTitle {
+  transition: color var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.cardText {
+  margin: var(--v2-sp-25) 0 0;
+  max-width: 360px;
+  color: var(--v2-text);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-card-body);
+  line-height: var(--v2-lh-body);
+  opacity: 0.8;
+}
+
+/* The picture sits at the foot of the card. */
+.slot {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: var(--v2-sp-40);
+}
+
+.caption {
+  margin-top: var(--v2-sp-25);
+  max-width: 420px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .hoverFrame {
+    opacity: 1;
+  }
+
+  .item:hover .cardTitle {
+    color: var(--v2-blue);
+  }
+}
+
+/* ------------------------------------------------------- shared bits */
+
+/* A person's cursor (as the busywork picture's): ink arrow, dark tag with a face. */
+.person {
+  position: relative;
+  display: inline-block;
+  width: 15px;
+  height: 17px;
+  color: var(--v2-ink);
+  pointer-events: none;
+}
+
+.personArrow {
+  display: block;
+  transform-origin: 1px 1px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
+
+.personTag {
+  position: absolute;
+  top: 16px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 2px;
+  border-radius: 0 8px 8px 8px;
+  background-color: var(--v2-ink);
+  color: var(--v2-bg);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-chip);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  /* Its box is the 15px arrow, so size the tag to its words. */
+  width: max-content;
+}
+
+.tagPhoto,
+.photo {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tagPhoto {
+  width: 16px;
+  height: 16px;
+}
+
+.photo {
+  width: 30px;
+  height: 30px;
+}
+
+/* Initials in a round ink face. Fixed ink and white: it reads the same on
+   a light card and inside the dark cursor tag (which has a white ring). */
+.initials {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: #1d1d1f;
+  color: #ffffff;
+  font-family: var(--v2-font-sans);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.personTag .initials {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* A cursor rides this wrapper from off to the side onto its target. */
+.cursorMove {
+  display: block;
+}
+
+/* The wireframe of the sample site, shared by the browser and the phone. */
+.wireNav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wireLogo {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--v2-ink);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.wireSite {
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.wireLinks {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.wireLinks > span {
+  width: 24px;
+  height: 5px;
+  border-radius: 3px;
+  background-color: var(--v2-wire);
+}
+
+.burger {
+  display: grid;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.burger > span {
+  width: 13px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--v2-ink);
+  opacity: 0.5;
+}
+
+.wire {
+  display: block;
+  border-radius: 4px;
+  background-color: var(--v2-wire);
+}
+
+.wireHead,
+.wireHeadShort,
+.mHead,
+.mHeadShort {
+  background-color: color-mix(in srgb, var(--v2-ink) 14%, transparent);
+}
+
+/* A comment that hangs below its anchor: the tail corner is the top left. */
+.bubbleIn .bubbleBelow {
+  width: max-content;
+  max-width: 250px;
+  border-radius: 1px 20px 20px 20px;
+}
+
+.bubbleIn {
+  transform-origin: 0 0;
+}
+
+/* ----------------------------------------------------------- 1. tag */
+
+.tag {
+  width: 100%;
+  max-width: 330px;
+}
+
+/* BrowserFrame clips its view; let the comment hang past the edge. Two
+   classes, so it wins over the primitive's own rule. */
+.tag .tagFrame {
+  width: 100%;
+  overflow: visible;
+}
+
+.tagPage {
+  display: grid;
+  gap: 9px;
+  padding: 14px 16px 18px;
+}
+
+.target {
+  position: relative;
+  margin: 26px 0 6px;
+}
+
+.select {
+  display: grid;
+  gap: 7px;
+}
+
+.wireHead {
+  width: 100%;
+  height: 14px;
+}
+
+.wireHeadShort {
+  width: 62%;
+  height: 14px;
+}
+
+/* The selection is blue, as a design tool draws the layer you picked. */
+.select .selectFrame {
+  border-color: var(--v2-blue);
+  background-color: rgba(8, 89, 212, 0.05);
+}
+
+.select .selectFrame > span {
+  border-color: var(--v2-blue);
+}
+
+/* The layer's name, over the selection's top left corner. */
+.elementChip {
+  position: absolute;
+  top: -22px;
+  left: -1px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background-color: var(--v2-blue);
+  color: #ffffff;
+  font-family: var(--v2-font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.wireLine {
+  width: 88%;
+  height: 6px;
+}
+
+.wireLineShort {
+  width: 58%;
+  height: 6px;
+}
+
+.wireCards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 30px;
+}
+
+.wireCards > span {
+  height: 40px;
+  border-radius: 5px;
+  background-color: var(--v2-wire);
+}
+
+/* The comment hangs from the selection's lower edge. */
+.tagBubbleSpot {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+}
+
+/* The copywriter's cursor rests on the heading's right end. */
+.tagCursorSpot {
+  position: absolute;
+  top: 40%;
+  left: 52%;
+  z-index: 3;
+}
+
+.tag[data-story="waiting"] .selectFrame,
+.tag[data-story="waiting"] .elementChip {
+  opacity: 0;
+}
+
+.tag[data-story="waiting"] .bubbleIn,
+.mobile[data-story="waiting"] .bubbleIn {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.9);
+}
+
+.tag[data-story="waiting"] .cursorMove {
+  opacity: 0;
+  transform: translate3d(64px, 118px, 0);
+}
+
+.tag[data-story="play"] .selectFrame,
+.tag[data-story="play"] .elementChip {
+  transition: opacity 0.25s var(--v2-ease-fade) var(--select);
+}
+
+.tag[data-story="play"] .bubbleIn,
+.mobile[data-story="play"] .bubbleIn {
+  transition:
+    opacity 0.35s var(--v2-ease-fade) var(--bubble),
+    transform 0.5s var(--v2-ease-pop) var(--bubble);
+}
+
+.tag[data-story="play"] .cursorMove,
+.guest[data-story="play"] .cursorMove {
+  transition:
+    opacity 0.2s linear var(--move),
+    transform var(--travel) cubic-bezier(0.37, 0, 0.63, 1) var(--move);
+}
+
+/* The click: the arrow dips, as AgentCursor's data-click does. */
+.tag[data-story="play"] .personArrow,
+.guest[data-story="play"] .personArrow {
+  animation: hr-click 0.22s ease var(--click);
+}
+
+@keyframes hr-click {
+  50% {
+    transform: scale(0.86);
+  }
+}
+
+/* -------------------------------------------------------- 2. mobile */
+
+.mobile {
+  display: flex;
+  width: 100%;
+  max-width: 330px;
+}
+
+.phone {
+  position: relative;
+  flex: 0 0 auto;
+  width: 164px;
+  margin-left: 6%;
+  box-sizing: border-box;
+  padding: 24px 9px 14px;
+  border: 1.5px solid var(--v2-frame);
+  border-radius: 28px;
+  background-color: var(--v2-bg);
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.speaker {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 5px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-wire);
+}
+
+.screen {
+  display: grid;
+  gap: 8px;
+  padding: 2px 6px 0;
+}
+
+.screen .wireNav {
+  margin-bottom: 8px;
+}
+
+.screen .wireSite {
+  font-size: 10px;
+}
+
+.mHead {
+  width: 100%;
+  height: 11px;
+}
+
+.mHeadShort {
+  width: 72%;
+  height: 11px;
+}
+
+.mLine {
+  width: 92%;
+  height: 5px;
+  margin-top: 4px;
+}
+
+.mLineShort {
+  width: 64%;
+  height: 5px;
+}
+
+.mButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin-top: 6px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-blue);
+}
+
+.mButtonText {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.mImage {
+  height: 86px;
+  margin-top: 6px;
+  border-radius: 6px;
+  background-color: var(--v2-wire);
+}
+
+/* The point the finger taps. Everything of the tap hangs off it. */
+.tapSpot {
+  position: absolute;
+  top: 55%;
+  left: 78%;
+  width: 0;
+  height: 0;
+}
+
+.touch,
+.ring {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.touch {
+  background-color: rgba(29, 29, 31, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+
+.ring {
+  border: 2px solid rgba(29, 29, 31, 0.3);
+}
+
+/* The comment pin left where the finger tapped: its tail corner (bottom
+   left) is the tapped point, the client's initials in it. */
+.pinDot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 2px;
+  background-color: #1d1d1f;
+  box-shadow: var(--v2-chip-shadow);
+  color: #ffffff;
+  font-family: var(--v2-font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  transform-origin: 0 100%;
+}
+
+/* The comment opens from the pin, down and to the right, past the phone. */
+.mBubbleSpot {
+  position: absolute;
+  top: 12px;
+  left: -10px;
+  z-index: 2;
+}
+
+.bubbleIn .mBubble {
+  max-width: 196px;
+}
+
+.mobile[data-story="waiting"] .pinDot {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.mobile[data-story="play"] .touch {
+  animation: hr-touch 0.7s var(--v2-ease-fade) var(--tap);
+}
+
+.mobile[data-story="play"] .ring {
+  animation: hr-ring 0.55s var(--v2-ease-rise) calc(var(--tap) + 0.2s);
+}
+
+.mobile[data-story="play"] .pinDot {
+  transition:
+    opacity 0.2s var(--v2-ease-fade) var(--pin),
+    transform 0.45s var(--v2-ease-pop) var(--pin);
+}
+
+/* The finger lands (shrinks onto the glass), holds, lifts. */
+@keyframes hr-touch {
+  0% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(0.88);
+  }
+
+  75% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes hr-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* --------------------------------------------------------- 3. guest */
+
+.guest {
+  width: 100%;
+  max-width: 330px;
+}
+
+.guestStage {
+  display: flex;
+  flex-direction: column;
+}
+
+/* What the review link opens: a small sheet, no sign up. */
+.sheet {
+  display: grid;
+  width: 84%;
+  box-sizing: border-box;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--v2-frame);
+  border-radius: 12px;
+  background-color: var(--v2-bg);
+  font-family: var(--v2-font-sans);
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sheetTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--v2-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--v2-line-strong);
+  border-radius: 8px;
+  background-color: var(--v2-bg);
+  color: var(--v2-ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: pre;
+  transition:
+    background-color var(--v2-d-theme) var(--v2-ease-theme),
+    border-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.char {
+  position: relative;
+}
+
+/* The caret rides the last typed character. */
+.char::after {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  right: -1px;
+  bottom: 0.05em;
+  width: 1.5px;
+  background-color: var(--v2-blue);
+  opacity: 0;
+}
+
+.join {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  margin-top: 12px;
+  border-radius: var(--v2-r-pill);
+  background-color: var(--v2-blue);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.joinCursorSpot {
+  position: absolute;
+  top: 28%;
+  left: 84%;
+  z-index: 3;
+}
+
+.noAccount {
+  justify-self: center;
+  margin-top: 10px;
+  color: var(--v2-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* The guest's first comment, overlapping the sheet's lower right corner. */
+.guestBubbleSpot {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  margin-top: -8px;
+  rotate: -2deg;
+}
+
+.guestBubbleSpot .bubbleIn {
+  transform-origin: 50% 100%;
+}
+
+/* Built like CommentBubble, with room for the Guest chip beside the name. */
+.guestBubble {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: var(--v2-r-bubble);
+  background-color: var(--v2-glass);
+  -webkit-backdrop-filter: blur(var(--v2-glass-blur));
+  backdrop-filter: blur(var(--v2-glass-blur));
+  box-shadow: var(--v2-chip-shadow);
+  font-family: var(--v2-font-sans);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.guestAvatar {
+  display: inline-flex;
+  flex: 0 0 30px;
+}
+
+.guestBody {
+  min-width: 0;
+}
+
+.guestMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--v2-fs-bubble);
+  line-height: 1.4;
+}
+
+.guestName {
+  color: var(--v2-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.guestTag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background-color: rgba(8, 89, 212, 0.1);
+  color: var(--v2-blue);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.guestTime {
+  color: var(--v2-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.guestMessage {
+  margin: 0;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-bubble);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.guest[data-story="waiting"] .char {
+  opacity: 0;
+}
+
+.guest[data-story="waiting"] .cursorMove {
+  opacity: 0;
+  transform: translate3d(70px, 96px, 0);
+}
+
+.guest[data-story="waiting"] .bubbleIn {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+}
+
+.guest[data-story="play"] .char {
+  transition: opacity 0s linear var(--at);
+}
+
+/* Each character's caret shows for its own beat; the last one blinks. */
+.guest[data-story="play"] .char::after {
+  animation: hr-caret var(--gap) step-end var(--at);
+}
+
+.guest[data-story="play"] .char:last-child::after {
+  animation: hr-blink 0.8s step-end var(--at) 2;
+}
+
+/* The field is focused (blue edge) while the name is typed. */
+.guest[data-story="play"] .field {
+  animation: hr-focus var(--typed) linear;
+}
+
+.guest[data-story="play"] .join {
+  animation: hr-press 0.3s var(--v2-ease-press) var(--click);
+}
+
+.guest[data-story="play"] .bubbleIn {
+  transition:
+    opacity 0.45s var(--v2-ease-fade) var(--bubble),
+    transform 0.6s var(--v2-ease-rise) var(--bubble);
+}
+
+@keyframes hr-caret {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes hr-blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes hr-focus {
+  0%,
+  100% {
+    border-color: var(--v2-blue);
+  }
+}
+
+@keyframes hr-press {
+  40% {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .personArrow,
+  .touch,
+  .ring,
+  .char::after,
+  .field,
+  .join {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ sizes */
+
+@media (max-width: 1399px) {
+  .card {
+    min-height: 470px;
+    padding: 45px 30px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--v2-sp-20);
+    margin-bottom: var(--v2-sp-40);
+  }
+
+  .headerSub {
+    flex: none;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 45px;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 36px 28px;
+  }
+
+  .slot {
+    padding-top: var(--v2-sp-35);
+  }
+}

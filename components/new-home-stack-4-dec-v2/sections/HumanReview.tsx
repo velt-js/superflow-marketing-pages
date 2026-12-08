@@ -1,0 +1,89 @@
+import type { ReactNode } from "react";
+import {
+  MonoLabel,
+  Reveal,
+  RevealGroup,
+  RuledHeading,
+  SelectionBox,
+  V2Section,
+  V2Text,
+} from "@/components/new-home-stack-4-dec-v2/primitives";
+import {
+  HUMAN_CAPTIONS,
+  HUMAN_CARDS,
+  HUMAN_EYEBROW,
+  HUMAN_HEADER_SUB,
+  HUMAN_HEADING,
+} from "./human-review/humanReview.content";
+import { GuestPicture, MobilePicture, TagPicture } from "./human-review/Pictures";
+import s from "./human-review/HumanReview.module.css";
+
+/** The heading broken after each sentence, so each takes its own ruled line. */
+const HEADING_LINES = HUMAN_HEADING.split(/(?<=\.)\s+/).filter(Boolean);
+
+/** Card stagger, as Before handoff's card row (ms). */
+const STAGGER = 150;
+/** A picture starts once its card has landed: the rise plus its stagger (ms). */
+const PICTURE_DELAY = 350;
+
+type Card = { key: keyof typeof HUMAN_CARDS; picture: (delay: number) => ReactNode };
+
+const CARDS: readonly Card[] = [
+  { key: "tag", picture: (delay) => <TagPicture delay={delay} /> },
+  { key: "mobile", picture: (delay) => <MobilePicture delay={delay} /> },
+  { key: "guest", picture: (delay) => <GuestPicture delay={delay} /> },
+];
+
+/**
+ * 4. Human review: people make the call, on any screen, and clients need no
+ * account. It takes At handoff's place, between Before handoff and After
+ * launch.
+ *
+ * Built like Before handoff: the header (eyebrow, heading, intro), then
+ * three tall light cards, each a title, a line and a small picture, with a
+ * caption under the card. The cards rise in with a 150ms stagger; each
+ * picture then plays once. On a mouse, hovering a card selects it (a dashed
+ * frame with handles, the title turns blue) and replays its picture.
+ */
+export default function HumanReview() {
+  try {
+    return (
+      <V2Section
+        id="human-review"
+        labelledBy="human-review-heading"
+        style={{ paddingTop: "calc(var(--v2-section-y) * 2 / 3)" }}
+      >
+        <Reveal className={s.header}>
+          <div className={s.headerMain}>
+            <MonoLabel className={s.eyebrow}>{HUMAN_EYEBROW}</MonoLabel>
+            <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} />
+          </div>
+          <V2Text variant="intro" className={s.headerSub}>
+            {HUMAN_HEADER_SUB}
+          </V2Text>
+        </Reveal>
+
+        <RevealGroup className={s.grid} stagger={STAGGER}>
+          {CARDS.map((card, index) => (
+            <div key={card.key} className={s.item} data-replay-host="">
+              <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
+                <article className={s.card}>
+                  <RuledHeading as="h3" size="card" className={s.cardTitle}>
+                    {HUMAN_CARDS[card.key].title}
+                  </RuledHeading>
+                  <p className={s.cardText}>{HUMAN_CARDS[card.key].text}</p>
+                  <div className={s.slot}>{card.picture(PICTURE_DELAY + index * STAGGER)}</div>
+                </article>
+              </SelectionBox>
+              <V2Text variant="small" className={s.caption}>
+                {HUMAN_CAPTIONS[card.key]}
+              </V2Text>
+            </div>
+          ))}
+        </RevealGroup>
+      </V2Section>
+    );
+  } catch {
+    return null;
+  }
+}

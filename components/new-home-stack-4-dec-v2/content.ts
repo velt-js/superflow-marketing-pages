@@ -1,0 +1,94 @@
+// Extra copy for the draft at /new-home-stack-4-dec-v2. The page has the same
+// words as /new-home-stack-4-dec, so every line it shares is imported from
+// components/new-home-stack-4-dec/content.ts and never typed again here. This
+// file only holds the short labels v2's design-tool pictures need (a tag, a
+// time stamp) and the strings of its own URL form.
+//
+// Same house rules: short plain words, one idea per sentence, no dashes.
+
+/** Route of the v2 draft. Noindex and out of the sitemap, like v1. */
+export const STACK_HOME_V2_PATH = "/new-home-stack-4-dec-v2";
+
+/** The wordmark beside the logo in the nav. */
+export const BRAND_NAME = "Superflow";
+
+/* ------------------------------------------------------------- Hero scene */
+
+/** Time stamp on a comment bubble. */
+export const BUBBLE_TIME_NOW = "just now";
+
+/* ------------------------------------------------------------------ Hero */
+
+/**
+ * The hero headline, as the Figma design sets it: two lines, each with a
+ * picture between its words (`icon`). The pictures are decoration; the h1
+ * reads "Faster Reviews with AI checks".
+ */
+export const HERO_HEADLINE: readonly { before: string; icon: "bubble" | "robot"; after: string }[] = [
+  { before: "Faster", icon: "bubble", after: "Reviews" },
+  { before: "with", icon: "robot", after: "AI checks" },
+];
+
+/** The headline as one plain sentence, for the page's Markdown copy. */
+export const HERO_HEADLINE_TEXT = HERO_HEADLINE.map((line) => `${line.before} ${line.after}`).join(" ");
+
+/** The three points under the headline. */
+export const HERO_POINTS: readonly string[] = [
+  "Run automated checks",
+  "Review manually with teammates and clients",
+  "Maintain website quality after launch.",
+];
+
+/** Placeholder and accessible name of the hero's URL field. */
+export const HERO_URL_PLACEHOLDER = "Enter Website URL";
+
+/** The hero form's button. */
+export const HERO_SUBMIT = "Scan for Free";
+
+/** The hero form's agents row: "7 Agents". */
+export const HERO_AGENTS_ROW = (count: number) => `${count} Agents`;
+
+/* ------------------------------------------------------------ Trusted by */
+
+/** The line over the hero's logo strip; the two `accent` parts are blue. Same words as the live homepage. */
+export const HERO_TRUSTED_LINE: readonly { text: string; accent?: boolean }[] = [
+  { text: "Trusted by " },
+  { text: "web", accent: true },
+  { text: " and " },
+  { text: "marketing agencies", accent: true },
+  { text: "." },
+];
+
+/** A customer logo in the hero's strip: a white mark, drawn gray by the CSS. */
+export type TrustLogo = { src: string; alt: string; width: number; height: number };
+
+/** The customer logos the live homepage's hero shows (components/home-2026/Hero.tsx), same files. */
+export const HERO_TRUST_LOGOS: readonly TrustLogo[] = [
+  { src: "/images/home-2026/hero/logos/cox.png", alt: "Cox Automotive", width: 74, height: 24 },
+  // The file is named gmh.png, but the mark in it is ClassWallet's.
+  { src: "/images/home-2026/hero/logos/gmh.png", alt: "ClassWallet", width: 152, height: 28 },
+  { src: "/images/home-2026/hero/logos/finsweet.png", alt: "Finsweet", width: 75, height: 23 },
+  { src: "/images/home-2026/hero/logos/uservoice.png", alt: "UserVoice", width: 127, height: 26 },
+  { src: "/images/home-2026/hero/logos/redshark.png", alt: "Redshark", width: 82, height: 25 },
+  { src: "/images/home-2026/hero/logos/phenyx.png", alt: "Phenyx", width: 140, height: 25 },
+  { src: "/images/home-2026/hero/logos/zanger.png", alt: "Zanger", width: 85, height: 26 },
+  { src: "/images/home-2026/hero/logos/children.png", alt: "Children's Defense Fund", width: 78, height: 28 },
+];
+
+/* ---------------------------------------------------------------- URL form */
+
+/** What the hero's agents list says it holds, for screen readers: "7 agents will run". */
+export const HERO_AGENTS_LABEL = "agents will run";
+
+/** Placeholder and accessible name of the URL field. Same words as HeroUrlForm. */
+export const URL_PLACEHOLDER = "Enter your website URL";
+/** Shown when the form is sent empty. Same words as HeroUrlForm. */
+export const URL_EMPTY_MESSAGE = "Please enter your website URL.";
+/** Shown when the text is not a website. Same words as HeroUrlForm. */
+export const URL_INVALID_MESSAGE = "That doesn't look like a valid URL. Try something like yourwebsite.com.";
+
+/**
+ * Where the hero form sends the URL, and where the nav pill points. The same
+ * address HeroUrlForm hands off to (components/home-2026/HeroUrlForm.tsx).
+ */
+export const START_APP_URL = "http://app.usesuperflow.com/start";

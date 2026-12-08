@@ -1,0 +1,64 @@
+/*
+ * Reveal and RevealGroup. With no data attribute (server HTML, no JS, reduced
+ * motion) everything is in its end state. JS sets data-v2-reveal="hidden"
+ * only on content below the fold, then "shown" when it scrolls in. Only the
+ * shown state carries the transition, so hiding is instant and showing eases.
+ */
+
+.reveal,
+.group {
+  position: relative;
+}
+
+.reveal[data-v2-reveal="hidden"],
+.group > [data-v2-reveal="hidden"] {
+  opacity: 0;
+}
+
+.reveal[data-v2-reveal-variant="rise"][data-v2-reveal="hidden"],
+.group > [data-v2-reveal-variant="rise"][data-v2-reveal="hidden"] {
+  transform: translateY(40px);
+}
+
+.reveal[data-v2-reveal-variant="fade"][data-v2-reveal="hidden"],
+.group > [data-v2-reveal-variant="fade"][data-v2-reveal="hidden"] {
+  transform: translateY(12px);
+}
+
+.reveal[data-v2-reveal-variant="pop"][data-v2-reveal="hidden"],
+.group > [data-v2-reveal-variant="pop"][data-v2-reveal="hidden"] {
+  transform: scale(0.6);
+}
+
+.reveal[data-v2-reveal-variant="left"][data-v2-reveal="hidden"],
+.group > [data-v2-reveal-variant="left"][data-v2-reveal="hidden"] {
+  transform: translateX(-30px);
+}
+
+.reveal[data-v2-reveal-variant="right"][data-v2-reveal="hidden"],
+.group > [data-v2-reveal-variant="right"][data-v2-reveal="hidden"] {
+  transform: translateX(30px);
+}
+
+.reveal[data-v2-reveal="shown"],
+.group > [data-v2-reveal="shown"] {
+  transition:
+    opacity var(--v2-d-reveal) var(--v2-ease-fade),
+    transform var(--v2-d-reveal) var(--v2-ease-rise);
+}
+
+.reveal[data-v2-reveal-variant="pop"][data-v2-reveal="shown"],
+.group > [data-v2-reveal-variant="pop"][data-v2-reveal="shown"] {
+  transition:
+    opacity 0.55s var(--v2-ease-fade),
+    transform 0.7s var(--v2-ease-pop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-v2-reveal],
+  .group > [data-v2-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

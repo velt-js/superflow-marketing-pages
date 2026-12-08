@@ -1,0 +1,646 @@
+/*
+ * V2Nav: SiteNav's items in the design-tool canvas style. A fixed bar, clear
+ * over the hero, that takes a see-through page-colored fill and a hairline once
+ * the page scrolls. Glass dropdown cards open from their trigger. Below 1024px
+ * a menu button opens a full-height panel. Every color is a --v2-* token, so
+ * the whole nav follows the page's dark flip.
+ */
+
+.header {
+  /* The bar is shorter than --v2-nav-h (88px, 72px on phones), which is the
+     room the hero keeps above its content, so the hero always clears it. */
+  --bar-h: 64px;
+  /* Link hover: the one blue, lifted on the dark page where #0859d4 on black
+     is too dim to read as a change. */
+  --nav-hover: var(--v2-blue);
+  --nav-fade: 0.2s;
+  --menu-in: 160ms;
+  --menu-out: 120ms;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  /* Clear at rest: the hero's grid and decorations stay reachable under the
+     empty parts of the bar. Every control turns pointer events back on. */
+  pointer-events: none;
+}
+
+[data-v2-theme="dark"] .header {
+  --nav-hover: color-mix(in srgb, var(--v2-blue) 45%, #ffffff);
+}
+
+/* The fill and hairline live on a layer of their own, so the glass cards
+   inside the bar blur the page, not the bar. Only background and border fade. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.3s var(--v2-ease-theme),
+    border-color 0.3s var(--v2-ease-theme);
+}
+
+.scrolled,
+.menuOpen {
+  pointer-events: auto;
+}
+
+.scrolled::before {
+  background-color: color-mix(in srgb, var(--v2-bg) 86%, transparent);
+  border-bottom-color: var(--v2-line);
+  -webkit-backdrop-filter: blur(calc(var(--v2-glass-blur) * 3));
+  backdrop-filter: blur(calc(var(--v2-glass-blur) * 3));
+}
+
+.menuOpen::before {
+  background-color: var(--v2-bg);
+  border-bottom-color: var(--v2-line);
+}
+
+/* Fades at page speed while the theme flips, so the bar never runs ahead. */
+[data-v2-switching] .header::before,
+[data-v2-switching] .brand,
+[data-v2-switching] .link,
+[data-v2-switching] .toggle,
+[data-v2-switching] .panel,
+[data-v2-switching] .panelLink {
+  transition-duration: var(--v2-d-theme);
+}
+
+/* Leaves the viewport once the page has scrolled 8px. */
+.sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ bar */
+
+.bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--v2-sp-20);
+  box-sizing: border-box;
+  max-width: calc(var(--v2-w-wide) + 2 * var(--v2-gutter));
+  height: var(--bar-h);
+  margin-inline: auto;
+  padding-inline: var(--v2-gutter);
+}
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--v2-ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.mark {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+
+.itemWrap {
+  display: flex;
+}
+
+.item {
+  position: relative;
+  display: flex;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--v2-ink);
+  font-family: inherit;
+  font-size: var(--v2-fs-btn-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.trigger[aria-expanded="true"] {
+  color: var(--nav-hover);
+}
+
+.chevron {
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: transform var(--menu-in) var(--v2-ease-press);
+}
+
+[aria-expanded="true"] > .chevron {
+  transform: rotate(180deg);
+}
+
+.end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--v2-sp-10);
+  pointer-events: auto;
+}
+
+.cta {
+  transition:
+    background-color var(--v2-d-button) var(--v2-ease-button),
+    color var(--v2-d-button) var(--v2-ease-button),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme),
+    transform var(--v2-d-press) var(--v2-ease-press),
+    opacity var(--menu-out) ease-out,
+    visibility 0s;
+}
+
+/* On the dark page the near-black pill gets a faint ring, so its edge still
+   reads against the near-black bar. */
+[data-v2-theme="dark"] .cta {
+  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+}
+
+.brand:focus-visible,
+.link:focus-visible,
+.toggle:focus-visible,
+.row:focus-visible,
+.mRow:focus-visible,
+.panelLink:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.brand:focus-visible {
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------- dropdown cards */
+
+.card {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-glass);
+  -webkit-backdrop-filter: blur(calc(var(--v2-glass-blur) * 4));
+  backdrop-filter: blur(calc(var(--v2-glass-blur) * 4));
+  box-shadow: var(--v2-card-shadow);
+  color: var(--v2-ink);
+  /* Closed: faded, 4px up toward the trigger, out of the tab order. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transform-origin: top left;
+  transition:
+    opacity var(--menu-out) ease-out,
+    transform var(--menu-out) ease-out,
+    visibility 0s linear var(--menu-out);
+}
+
+/* Covers the gap between the trigger and the card, so the pointer never
+   crosses dead space on the way down. */
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 14px;
+}
+
+.cardOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity var(--menu-in) var(--v2-ease-press),
+    transform var(--menu-in) var(--v2-ease-press),
+    visibility 0s;
+}
+
+.alignEnd {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.list {
+  min-width: 220px;
+  padding: 8px;
+}
+
+.group {
+  width: 460px;
+}
+
+.mega3 {
+  width: 680px;
+}
+
+.mega2 {
+  width: 640px;
+}
+
+.grid2,
+.grid3 {
+  display: grid;
+  gap: var(--v2-sp-10) var(--v2-sp-15);
+}
+
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The style's mono eyebrow: JetBrains Mono, 10px, uppercase. */
+.groupHeading {
+  margin: 0;
+  padding: 8px 10px 10px;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: var(--v2-fs-mono);
+  font-weight: 500;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-btn-sm);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.rowLabel {
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--v2-muted);
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.logo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  transition:
+    filter var(--nav-fade) var(--v2-ease-theme),
+    opacity var(--nav-fade) var(--v2-ease-theme);
+}
+
+/* The "$" cue SiteNav puts on paid tools, as a tiny mono chip. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-r-pill);
+  color: var(--v2-text);
+  font-family: var(--v2-font-code);
+  font-size: var(--v2-fs-mono);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* "All solutions" / "All Integrations": a full-width row under a dotted rule. */
+.allRow {
+  margin-top: var(--v2-sp-10);
+  padding-top: 12px;
+  border-top: 1px dotted var(--v2-line-strong);
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------ hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover,
+  .link:hover,
+  .row:hover,
+  .row:hover .icon,
+  .mRow:hover,
+  .mRow:hover .icon,
+  .panelLink:hover {
+    color: var(--nav-hover);
+  }
+
+  /* Logos sit quiet in gray, as in the style's logo strip, and color in on
+     hover. Touch screens show them in color. */
+  .card .logo {
+    filter: grayscale(1);
+    opacity: 0.75;
+  }
+
+  .row:hover .logo {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------- menu button */
+
+.toggle {
+  position: relative;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--v2-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+/* Two lines that turn into an X. Transform only. */
+.toggleLine {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -9px;
+  border-radius: 1px;
+  background-color: currentColor;
+  transition: transform 180ms var(--v2-ease-press);
+}
+
+.toggleLine:first-child {
+  transform: translateY(-3.5px);
+}
+
+.toggleLine:last-child {
+  transform: translateY(3.5px);
+}
+
+.toggle[aria-expanded="true"] .toggleLine:first-child {
+  transform: rotate(45deg);
+}
+
+.toggle[aria-expanded="true"] .toggleLine:last-child {
+  transform: rotate(-45deg);
+}
+
+/* ----------------------------------------------------------- phone panel */
+
+.panel {
+  position: fixed;
+  top: var(--bar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  flex-direction: column;
+  background-color: var(--v2-bg);
+  color: var(--v2-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Closed: faded, 6px up under the bar, out of the tab order. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms ease-out,
+    visibility 0s linear 140ms,
+    background-color 0.3s var(--v2-ease-theme);
+}
+
+.panelOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 180ms var(--v2-ease-press),
+    transform 180ms var(--v2-ease-press),
+    visibility 0s,
+    background-color 0.3s var(--v2-ease-theme);
+}
+
+.panelNav {
+  padding: var(--v2-sp-10) 20px 0;
+}
+
+.panelList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows of the style's row list: dotted rules between them. */
+.panelItem {
+  border-bottom: 1px dotted var(--v2-line-strong);
+}
+
+.panelLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  color: var(--v2-ink);
+  font-family: inherit;
+  font-size: var(--v2-fs-row);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.panelToggle .chevron {
+  opacity: 0.45;
+}
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+  padding-bottom: var(--v2-sp-20);
+}
+
+.accordion[hidden] {
+  display: none;
+}
+
+.accordion .groupHeading {
+  padding: 8px 0 4px;
+}
+
+.mStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-10);
+}
+
+.mRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-radius: 6px;
+  color: var(--v2-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color var(--nav-fade) var(--v2-ease-theme);
+}
+
+.mRowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mRowDesc {
+  color: var(--v2-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.mAllRow {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px dotted var(--v2-line-strong);
+  border-radius: 0;
+}
+
+.panelFoot {
+  padding: var(--v2-sp-30) 20px calc(var(--v2-sp-30) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------------------------------------- phones */
+
+@media (max-width: 1023px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .links {
+    display: none;
+  }
+
+  .toggle {
+    display: inline-flex;
+  }
+
+  .panel {
+    display: flex;
+  }
+
+  /* The panel carries its own Get Started while it is open. */
+  .menuOpen .cta {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--menu-out) ease-out,
+      visibility 0s linear var(--menu-out);
+  }
+}
+
+/* --------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardOpen,
+  .panel,
+  .panelOpen {
+    transform: none;
+  }
+
+  .chevron,
+  .toggleLine {
+    transition: none;
+  }
+}

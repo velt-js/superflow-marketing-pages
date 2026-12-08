@@ -1,0 +1,107 @@
+/* Shared layout for /new-home-stack-4-dec: a centered header over full-width
+   cards, as in the Figma frame. Same tokens as home-new-2026: 20px card
+   radius, one border color, 8px spacing scale. */
+
+.header {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.headerSub {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1120px;
+  margin: 56px auto 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 28px;
+  border-radius: var(--card-radius);
+  background: #f7f8fa;
+  overflow: hidden;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 40px;
+}
+
+.words {
+  min-width: 0;
+}
+
+.action {
+  margin-top: 20px;
+}
+
+/* Where each card's picture sits. The card's own grey is the stage: no
+   second box inside it, so a picture is one layer deep. */
+.visual {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A picture that runs off the bottom of the card: no padding under it, its
+   stage meets the card's bottom edge, and whatever is taller is cut. */
+.bleed {
+  padding-bottom: 0;
+}
+
+.split.bleed .words {
+  padding-bottom: 28px;
+}
+
+.bleed .visual {
+  align-self: end;
+  align-items: flex-start;
+  max-height: var(--bleed-height, 300px);
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .split.bleed .words {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 16px;
+  }
+
+  .visual {
+    min-height: 180px;
+  }
+}

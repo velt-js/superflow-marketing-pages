@@ -42,6 +42,11 @@ export default defineConfig([
 
     // Sanity's generated workspace manifest.
     ".sanity/**",
+
+    // Agent skills copied from another repo (see .claude/skills/README.md).
+    // Not site code: one ships a .cjs script, which the rule overrides below
+    // would crash on because no React Hooks plugin is set up for .cjs files.
+    ".claude/**",
   ]),
 
   {

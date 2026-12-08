@@ -1,0 +1,70 @@
+/* CommentBubble: glass, 20/20/20/1 radius, chip shadow. */
+
+.bubble {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 281px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: var(--v2-r-bubble);
+  background-color: var(--v2-glass);
+  -webkit-backdrop-filter: blur(var(--v2-glass-blur));
+  backdrop-filter: blur(var(--v2-glass-blur));
+  box-shadow: var(--v2-chip-shadow);
+  font-family: var(--v2-font-sans);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.auto {
+  width: auto;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--v2-ink);
+  color: var(--v2-bg);
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.body {
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--v2-fs-bubble);
+  line-height: 1.4;
+}
+
+.author {
+  color: var(--v2-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.time {
+  color: var(--v2-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.message {
+  margin: 0;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-bubble);
+  font-weight: 500;
+  line-height: 1.4;
+}

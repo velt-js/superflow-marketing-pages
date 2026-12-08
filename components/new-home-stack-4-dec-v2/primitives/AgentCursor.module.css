@@ -1,0 +1,81 @@
+/* AgentCursor: arrow plus name tag. The arrow's tip is the element's origin. */
+
+.cursor {
+  --v2-cursor: var(--v2-c-sky);
+  --v2-cursor-ink: #ffffff;
+  position: relative;
+  display: inline-block;
+  width: 15px;
+  height: 17px;
+  color: var(--v2-cursor);
+  pointer-events: none;
+}
+
+.arrow {
+  display: block;
+  transform-origin: 1px 1px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  transition: transform 0.16s ease;
+}
+
+.tag {
+  position: absolute;
+  top: 16px;
+  left: 10px;
+  padding: 0 6px;
+  border-radius: var(--v2-r-tag);
+  background-color: var(--v2-cursor);
+  color: var(--v2-cursor-ink);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-chip);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: transform 0.16s ease;
+}
+
+.sm .tag {
+  font-size: 11px;
+  top: 14px;
+  left: 8px;
+  padding: 0 5px;
+}
+
+.cursor[data-click] .arrow {
+  transform: scale(0.9);
+}
+
+.cursor[data-click] .tag {
+  transform: translate(1px, 1px);
+}
+
+.sky {
+  --v2-cursor: var(--v2-c-sky);
+}
+
+.green {
+  --v2-cursor: var(--v2-c-green);
+}
+
+.violet {
+  --v2-cursor: var(--v2-c-violet);
+}
+
+.pink {
+  --v2-cursor: var(--v2-c-pink);
+}
+
+.teal {
+  --v2-cursor: var(--v2-c-teal);
+}
+
+/* Yellow takes ink type: white on #ffc700 is unreadable. */
+.yellow {
+  --v2-cursor: var(--v2-c-yellow);
+  --v2-cursor-ink: #1d1d1f;
+}
+
+.orange {
+  --v2-cursor: var(--v2-c-orange);
+}

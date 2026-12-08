@@ -326,7 +326,14 @@ function FooterLinkColumn({ column }: { column: FooterColumn }) {
  * nav band renders above the wave. Layout is flex/grid, desktop-first per the
  * 1440px Figma frame with tablet/mobile fallbacks.
  */
-export default function SiteFooter() {
+export interface SiteFooterProps {
+  /** Replaces "Start Your 10-Day Trial" on pages with another offer. */
+  ctaHeading?: string;
+  /** Replaces the line under the CTA heading. */
+  ctaSubtitle?: string;
+}
+
+export default function SiteFooter({ ctaHeading, ctaSubtitle }: SiteFooterProps = {}) {
   return (
     <footer className={styles.footer} data-section="footer">
       {/* Gradient wave: above the CTA card, below the footer nav content. */}
@@ -363,9 +370,13 @@ export default function SiteFooter() {
             <div className={styles.ctaHeadings}>
               {/* "10-Day" stays on one line: a break at its hyphen left "10-" on a line of its own. */}
               <h2 className={styles.ctaHeading}>
-                Start Your <span className={styles.noBreak}>10-Day</span> Trial
+                {ctaHeading ?? (
+                  <>
+                    Start Your <span className={styles.noBreak}>10-Day</span> Trial
+                  </>
+                )}
               </h2>
-              <p className={styles.ctaSubtitle}>{CTA_SUBTITLE}</p>
+              <p className={styles.ctaSubtitle}>{ctaSubtitle ?? CTA_SUBTITLE}</p>
             </div>
             <div className={styles.ctaButtons}>
               <Link href="/book-demo" className={`${styles.btn} ${styles.btnOutline}`}>
