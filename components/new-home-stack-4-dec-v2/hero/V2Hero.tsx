@@ -115,7 +115,7 @@ export default function V2Hero() {
             </div>
 
             <HeroSelection>
-              <div className={s.form}>
+              <div id="hero-scan" className={s.form}>
                 <HeroForm
                   variant="stack"
                   submitLabel={HERO_SUBMIT}

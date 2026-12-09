@@ -14,54 +14,34 @@ import {
   V2Section,
   V2Text,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
-import { AudienceText } from "../AudienceContext";
-import { EXAMPLE_USE_CASES } from "../exampleUseCases";
 import { AgentsPicture, CheckPicture, DecidePicture } from "./before-handoff/Pictures";
+import { TriggerPicture } from "./before-handoff/TriggerPicture";
 import s from "./before-handoff/BeforeHandoff.module.css";
 
 /** The heading broken after each sentence, so each takes its own ruled line. */
 const HEADING_LINES = BEFORE_HEADING.split(/(?<=\.)\s+/).filter(Boolean);
 
-/** Card stagger, as the reference's card row (ms). */
+/** Card stagger, as the reference's card grid (ms). */
 const STAGGER = 150;
 /** A picture starts once its card has landed: the rise plus its stagger (ms). */
 const PICTURE_DELAY = 350;
 
-type Card = { key: keyof typeof BEFORE_CARDS; picture: (delay: number) => ReactNode };
+type Card = { key: keyof typeof BEFORE_CARDS; picture: (delay: number) => ReactNode; replayable?: boolean };
 
 const CARDS: readonly Card[] = [
-  { key: "agents", picture: (delay) => <AgentsPicture delay={delay} /> },
-  { key: "custom", picture: (delay) => <CheckPicture delay={delay} /> },
-  { key: "decide", picture: (delay) => <DecidePicture delay={delay} /> },
+  { key: "agents", picture: (delay) => <AgentsPicture delay={delay} />, replayable: true },
+  { key: "custom", picture: (delay) => <CheckPicture delay={delay} />, replayable: true },
+  { key: "decide", picture: (delay) => <DecidePicture delay={delay} />, replayable: true },
+  { key: "trigger", picture: () => <TriggerPicture /> },
 ];
 
-const CAPTION_BY_AUDIENCE = {
-  agents: {
-    all: EXAMPLE_USE_CASES.all.beforeCaptions.agents,
-    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.agents,
-    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.agents,
-  },
-  custom: {
-    all: EXAMPLE_USE_CASES.all.beforeCaptions.custom,
-    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.custom,
-    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.custom,
-  },
-  decide: {
-    all: EXAMPLE_USE_CASES.all.beforeCaptions.decide,
-    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.decide,
-    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.decide,
-  },
-} as const;
-
 /**
- * 3. Before handoff: agents review first, your team decides.
+ * 1A. Review with agents: agents review first, your team decides, triggered from anywhere.
  *
- * The header (eyebrow, heading, intro), then the reference's service
- * card row: three tall cards, each a title, a line of text and a small
- * picture of its idea, with a caption under the card. The cards are light,
- * so blue stays the page's accent. They rise in with a 150ms stagger; each
- * picture then plays once. On a mouse, hovering a card selects it (a dashed
- * frame with handles, the title turns blue) and replays its picture.
+ * The header (eyebrow, heading, intro), then a balanced 2x2 bento grid of four
+ * light cards: Built-in QA agents, Your own rules, You decide, and Trigger from
+ * anywhere. Cards rise in with a 150ms stagger. Hovering a card selects it (a
+ * dashed frame with handles, the title turns blue) and replays animated pictures.
  */
 export default function BeforeHandoff() {
   try {
@@ -85,7 +65,7 @@ export default function BeforeHandoff() {
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
           {CARDS.map((card, index) => (
-            <div key={card.key} className={s.item} data-replay-host="">
+            <div key={card.key} className={s.item} data-replay-host={card.replayable ? "" : undefined}>
               <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
                 <article className={s.card}>
                   <div className={s.cardLead}>
@@ -95,9 +75,6 @@ export default function BeforeHandoff() {
                   <div className={s.slot}>{card.picture(PICTURE_DELAY + index * STAGGER)}</div>
                 </article>
               </SelectionBox>
-              <V2Text variant="small" className={s.caption}>
-                <AudienceText byAudience={CAPTION_BY_AUDIENCE[card.key]} />
-              </V2Text>
             </div>
           ))}
         </RevealGroup>

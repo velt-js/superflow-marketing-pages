@@ -87,6 +87,10 @@ export const BEFORE_CARDS = {
   },
   custom: { title: "Your own rules", text: "Write brand or legal checks in plain English." },
   decide: { title: "You decide", text: "Accept or reject each issue before your team acts on it." },
+  trigger: {
+    title: "Trigger from anywhere",
+    text: "Start a scan from a GitHub PR, deploy event, webhook, MCP call, or pasted URL.",
+  },
 } as const satisfies Record<string, StackCardCopy>;
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
@@ -120,12 +124,17 @@ export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 
 export const AFTER_EYEBROW = "2. Monitor";
 export const AFTER_HEADING = "Agents keep checking after launch.";
-export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Share a monthly report with your logo.";
+export const AFTER_SUB =
+  "Superflow checks every page daily or weekly, after each deploy, and saves visual change history to show what changed and what broke. Share a monthly report with your logo.";
 export const AFTER_HEADER_SUB = "You hear about a break before your visitors do.";
 export const AFTER_CARDS = {
   schedule: { title: "Daily or weekly", text: "Every page checked, plus uptime every 5 minutes." },
   deploy: { title: "After each deploy", text: "New issues go to Slack, email, Asana, ClickUp, or a webhook." },
   report: { title: "Monthly report", text: "With your logo, ready for clients or leadership." },
+  history: {
+    title: "Visual change history",
+    text: "Compare any two snapshots to see what changed and what broke.",
+  },
 } as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
 export const AFTER_CTA = "See a sample report";

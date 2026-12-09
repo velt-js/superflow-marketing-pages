@@ -80,7 +80,8 @@
   text-wrap: pretty;
 }
 
-.card .cardTitle {
+.card .cardTitle,
+.diffLead .cardTitle {
   display: inline;
   margin: 0;
   color: var(--v2-ink);
@@ -646,9 +647,1149 @@
 
 @media (prefers-reduced-motion: reduce) {
   .picture [data-seq],
-  .picture [data-seq] * {
+  .picture [data-seq] *,
+  .diffSnapBtn,
+  .diffModeBtn,
+  .diffHandle,
+  .diffPresetBtn {
     transition: none;
   }
+}
+
+/* --------------------------------------------------------- visual diff */
+
+.diffFeature {
+  margin-top: 40px;
+}
+
+.diffLead {
+  max-width: 680px;
+}
+
+.diffFrame {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid rgba(18, 18, 19, 0.06);
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  background-image:
+    repeating-linear-gradient(to right, var(--v2-line) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(to bottom, var(--v2-line) 0 1px, transparent 1px 30px);
+  background-position: -1px -1px;
+  color: #1d1d1f;
+  font-family: var(--v2-font-sans);
+  transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.diffGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* Left column: snapshot timeline + fixed-height diagnosis boxes */
+.diffLeft {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.diffLeftHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 24px;
+  min-width: 0;
+}
+
+.diffLeftTitle {
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.diffPathPill {
+  overflow: hidden;
+  padding: 3px 10px;
+  border: 1px solid rgba(18, 18, 19, 0.1);
+  border-radius: var(--v2-r-pill);
+  background-color: #ffffff;
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diffList {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.diffSnapBtn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 12px;
+  border: 1.5px solid rgba(18, 18, 19, 0.09);
+  border-radius: 11px;
+  background-color: rgba(255, 255, 255, 0.78);
+  color: #1d1d1f;
+  font-family: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.diffSnapBtn::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.diffSnapBtn[data-status="broken"]::before {
+  background-color: #dc2626;
+}
+
+.diffSnapBtn[data-status="clean"]::before {
+  background-color: #046c4e;
+}
+
+.diffSnapBtn:hover {
+  border-color: rgba(18, 18, 19, 0.22);
+  background-color: #ffffff;
+}
+
+.diffSnapBtn:focus-visible,
+.diffModeBtn:focus-visible,
+.diffPresetBtn:focus-visible {
+  outline: 2px solid #0859d4;
+  outline-offset: 2px;
+}
+
+.diffSnapActive {
+  border-color: #0859d4;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(8, 89, 212, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.diffSnapActive:hover {
+  border-color: #0859d4;
+}
+
+.diffSnapMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.diffSnapTop {
+  overflow: hidden;
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diffSnapVer {
+  color: #1d1d1f;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.diffSnapSource {
+  overflow: hidden;
+  color: #525258;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diffStatusBadge {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: var(--v2-r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.diffBadgeBroken {
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.diffBadgeClean {
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #046c4e;
+}
+
+/* Diagnosis boxes: strictly locked min-heights prevent any vertical shift */
+.diffDiag {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 5px);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+.diagBox {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.diagChanged {
+  min-height: 78px;
+  border: 1px solid #bfdbfe;
+}
+
+.diagBroken {
+  min-height: 98px;
+  border: 1px solid #fecaca;
+}
+
+.diagClean {
+  min-height: 98px;
+  border: 1px solid #a7f3d0;
+}
+
+.diagHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diagLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.diagLabel::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.diagLabelBlue {
+  color: #0859d4;
+}
+
+.diagLabelBlue::before {
+  background-color: #0859d4;
+}
+
+.diagLabelRed {
+  color: #b91c1c;
+}
+
+.diagLabelRed::before {
+  background-color: #dc2626;
+}
+
+.diagLabelGreen {
+  color: #046c4e;
+}
+
+.diagLabelGreen::before {
+  background-color: #046c4e;
+}
+
+.diagRange {
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.diagText {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+/* Right column: visual diff viewer with locked heights in both modes */
+.diffRight {
+  grid-column: span 7;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(18, 18, 19, 0.08);
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--v2-chip-shadow);
+}
+
+.diffViewerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  min-width: 0;
+}
+
+.diffCompareTitle {
+  overflow: hidden;
+  color: #1d1d1f;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diffModeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid rgba(18, 18, 19, 0.1);
+  border-radius: 9px;
+  background-color: #f5f5f7;
+}
+
+.diffModeBtn {
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #525258;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.diffModeBtn:hover {
+  color: #1d1d1f;
+}
+
+.diffModeActive {
+  border-color: rgba(18, 18, 19, 0.08);
+  background-color: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Orientation / legend strip: exact 24px height in BOTH modes */
+.diffStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 24px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 24px;
+}
+
+.diffStripBefore,
+.diffStripAfter,
+.diffStripOverlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diffStripBefore,
+.diffStripOverlay {
+  color: #1d1d1f;
+}
+
+.diffStripBefore::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #1d1d1f;
+  flex: 0 0 auto;
+}
+
+.diffStripAfter {
+  color: #0859d4;
+}
+
+.diffStripAfter[data-status="clean"] {
+  color: #046c4e;
+}
+
+.diffStripAfter::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #dc2626;
+  flex: 0 0 auto;
+}
+
+.diffStripAfter[data-status="clean"]::after {
+  background-color: #046c4e;
+}
+
+.diffLegend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diffLegendChanged,
+.diffLegendBroken,
+.diffLegendClean {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.diffLegendChanged {
+  color: #0859d4;
+}
+
+.diffLegendBroken {
+  color: #b91c1c;
+}
+
+.diffLegendClean {
+  color: #046c4e;
+}
+
+.diffLegendChanged::before,
+.diffLegendBroken::before,
+.diffLegendClean::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.diffLegendChanged::before {
+  border: 1.5px dashed #0859d4;
+  background-color: rgba(8, 89, 212, 0.14);
+}
+
+.diffLegendBroken::before {
+  border: 1.5px dashed #dc2626;
+  background-color: rgba(220, 38, 38, 0.14);
+}
+
+.diffLegendClean::before {
+  border: 1.5px solid #046c4e;
+  background-color: rgba(4, 108, 78, 0.14);
+}
+
+/* Fixed-height visual stage (312px desktop, 300px mobile) */
+.diffStage {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 312px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(18, 18, 19, 0.11);
+  border-radius: 10px;
+  background-color: #fafafc;
+}
+
+.diffStageSplit {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.diffLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.diffDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 2px;
+  background-color: #0859d4;
+  transform: translateX(-1px);
+  cursor: ew-resize;
+}
+
+.diffHandle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background-color: #0859d4;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(8, 89, 212, 0.32), 0 1px 3px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.diffHandle:hover,
+.diffHandle:focus-visible {
+  background-color: #0649b0;
+  transform: translate(-50%, -50%) scale(1.06);
+  outline: 2px solid #0859d4;
+  outline-offset: 2px;
+}
+
+/* Bottom quick-jump / status bar: exact 34px height in BOTH modes */
+.diffFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 34px;
+  overflow: hidden;
+}
+
+.diffPresets {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.diffPresetBtn {
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border: 1px solid rgba(18, 18, 19, 0.08);
+  border-radius: 7px;
+  background-color: #f5f5f7;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.diffPresetBtn:hover {
+  background-color: #e8e8ed;
+}
+
+.diffPresetActive {
+  border-color: #0859d4;
+  background-color: #eef4ff;
+  color: #0859d4;
+}
+
+.diffFootNote {
+  overflow: hidden;
+  color: #525258;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diffReadout {
+  flex: 0 0 auto;
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------- miniature scenes */
+
+.scene {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px;
+  background-color: #fafafc;
+  color: #1d1d1f;
+  font-family: var(--v2-font-sans);
+}
+
+.sceneTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e5ea;
+  min-width: 0;
+}
+
+.sceneBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sceneBrand::before {
+  content: attr(data-mark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 5px;
+  background-color: #1d1d1f;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sceneBrand[data-accent="blue"]::before {
+  background-color: #0859d4;
+}
+
+.scenePill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: var(--v2-r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.scenePillGood {
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #046c4e;
+}
+
+.scenePillBad {
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.scenePillWarn {
+  border: 1px solid #fde68a;
+  background-color: #fffbeb;
+  color: #92400e;
+}
+
+.scenePillMuted {
+  border: 1px solid #e5e5ea;
+  background-color: #f5f5f7;
+  color: #525258;
+  font-family: var(--v2-font-code);
+}
+
+.scenePillSolidBad {
+  border: 1px solid #b91c1c;
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
+.scenePillSolidBlue {
+  border: 1px solid #0859d4;
+  background-color: #0859d4;
+  color: #ffffff;
+}
+
+.scenePhone {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 344px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  flex: 1 1 auto;
+  border: 1px solid #e5e5ea;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.sceneNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f0f0f3;
+  color: #1d1d1f;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sceneMono {
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sceneBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sceneBannerPromo {
+  border: 1px solid #bfdbfe;
+  background-color: #eef4ff;
+  color: #0859d4;
+}
+
+.sceneBannerBase {
+  border: 1px solid transparent;
+  background-color: #f5f5f7;
+  color: #525258;
+}
+
+.sceneTitle {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.sceneCtaZone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+}
+
+.scenePrimaryBtn {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background-color: #0859d4;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sceneChatOverlap {
+  position: absolute;
+  right: 5px;
+  top: 2px;
+  bottom: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58%;
+  padding: 0 8px;
+  border: 2px solid #dc2626;
+  border-radius: 9px;
+  background-color: #1d1d1f;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.sceneClearNote {
+  color: #046c4e;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sceneCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  padding: 12px 14px;
+  border: 1px solid #e5e5ea;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.sceneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sceneGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sceneGridCenter {
+  flex: 1 1 auto;
+  align-content: center;
+}
+
+.sceneTile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background-color: #f5f5f7;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.sceneTileHead {
+  color: #1d1d1f;
+  font-weight: 600;
+}
+
+.sceneTileCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px solid #e5e5ea;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.sceneTileBlue {
+  border-color: #0859d4;
+}
+
+.sceneTileRed {
+  border-color: #dc2626;
+}
+
+.scenePrice {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sceneSub {
+  margin: 0;
+  color: #525258;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.sceneLinkBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sceneLinkOk {
+  background-color: #f5f5f7;
+  color: #0859d4;
+}
+
+.sceneLinkBad {
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.sceneToggleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background-color: #f5f5f7;
+  font-size: 11.5px;
+}
+
+.sceneToggleOk {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: #1d1d1f;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sceneToggleWarn {
+  padding: 3px 9px;
+  border: 1px dashed #b91c1c;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #525258;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sceneSsoBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid #e5e5ea;
+  border-radius: 8px;
+}
+
+.sceneSsoOk {
+  background-color: #f5f5f7;
+}
+
+.sceneSsoBad {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.sceneFormRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid #d2d2d7;
+  border-radius: 7px;
+  background-color: #ffffff;
+  color: #525258;
+  font-size: 11.5px;
+}
+
+.sceneFormBtnOk {
+  padding: 4px 9px;
+  border-radius: 5px;
+  background-color: #0859d4;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sceneFormBtnBad {
+  padding: 4px 9px;
+  border: 1px dashed #dc2626;
+  border-radius: 5px;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sceneErrorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background-color: #b91c1c;
+  color: #ffffff;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scenePassBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background-color: #ecfdf5;
+  color: #046c4e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sceneBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1.5px solid #e5e5ea;
+  border-radius: 8px;
+  background-color: #f5f5f7;
+}
+
+.sceneBlockBlue {
+  border-color: #bfdbfe;
+  background-color: #eef4ff;
+}
+
+.sceneBlockRed {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.sceneFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sceneToneBlue {
+  color: #0859d4;
+}
+
+.sceneToneGood {
+  color: #046c4e;
+}
+
+.sceneToneBad {
+  color: #b91c1c;
+}
+
+.sceneToneMuted {
+  color: #525258;
+}
+
+/* Highlight diff rings */
+.diffRingChange {
+  border: 1.5px dashed #0859d4;
+  background-color: rgba(8, 89, 212, 0.08);
+}
+
+.diffRingBreak {
+  border: 1.5px dashed #dc2626;
+  background-color: rgba(220, 38, 38, 0.08);
+}
+
+.diffRingClean {
+  border: 1.5px solid #046c4e;
+  background-color: rgba(4, 108, 78, 0.08);
 }
 
 /* ------------------------------------------------------------- phones */
@@ -683,4 +1824,63 @@
   .reportPage {
     margin-top: 30px;
   }
+
+  .diffFrame {
+    padding: 16px;
+  }
+
+  .diffGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .diffLeft,
+  .diffRight {
+    grid-column: span 1;
+  }
+
+  .diffRight {
+    padding: 14px;
+  }
+
+  .diffStage {
+    height: 300px;
+  }
 }
+
+@media (max-width: 639px) {
+  .diffViewerHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 58px;
+  }
+
+  .diagText {
+    font-size: 12.5px;
+  }
+
+  .scene {
+    padding: 10px 11px;
+  }
+
+  .sceneGrid2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .sceneBanner {
+    font-size: 10.5px;
+  }
+
+  .sceneChatOverlap {
+    font-size: 10.5px;
+  }
+
+  .sceneErrorBar,
+  .scenePassBar {
+    gap: 6px;
+    font-size: 10px;
+  }
+}
+
