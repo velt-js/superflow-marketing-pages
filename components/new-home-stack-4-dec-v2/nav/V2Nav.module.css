@@ -177,26 +177,60 @@
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: var(--v2-sp-10);
+  gap: 8px;
   pointer-events: auto;
 }
 
-.cta {
+.ctaDemo,
+.ctaScan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  border-radius: var(--v2-r-pill);
+  font-family: var(--v2-font-sans);
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
   transition:
-    background-color var(--v2-d-button) var(--v2-ease-button),
-    color var(--v2-d-button) var(--v2-ease-button),
-    box-shadow var(--v2-d-hover) var(--v2-ease-theme),
-    transform var(--v2-d-press) var(--v2-ease-press),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
     opacity var(--menu-out) ease-out,
     visibility 0s;
 }
 
-/* On the dark page the near-black pill gets a faint ring, so its edge still
-   reads against the near-black bar. */
-[data-v2-theme="dark"] .cta {
-  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
+.ctaDemo {
+  padding: 0 14px;
+  font-weight: 500;
+  color: #1d1d1f;
+  background-color: #ffffff;
+  border: 1px solid #d2d2d7;
 }
 
+.ctaDemo:hover {
+  background-color: #f5f5f7;
+  border-color: #b8b8bf;
+}
+
+.ctaScan {
+  padding: 0 16px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--v2-blue);
+  border: 1px solid var(--v2-blue);
+}
+
+.ctaScan:hover {
+  background-color: #064bb5;
+  border-color: #064bb5;
+}
+
+.ctaDemo:focus-visible,
+.ctaScan:focus-visible,
 .brand:focus-visible,
 .link:focus-visible,
 .toggle:focus-visible,
@@ -597,7 +631,17 @@
 }
 
 .panelFoot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   padding: var(--v2-sp-30) 20px calc(var(--v2-sp-30) + env(safe-area-inset-bottom, 0px));
+}
+
+.panelFoot .ctaDemo,
+.panelFoot .ctaScan {
+  width: 100%;
+  height: 44px;
+  font-size: 15px;
 }
 
 /* ------------------------------------------------------------- phones */
@@ -605,10 +649,29 @@
 @media (max-width: 1023px) {
   .bar {
     grid-template-columns: 1fr auto;
+    gap: 10px;
   }
 
   .links {
     display: none;
+  }
+
+  .end {
+    gap: 6px;
+  }
+
+  .ctaDemo,
+  .ctaScan {
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .ctaDemo {
+    padding: 0 10px;
+  }
+
+  .ctaScan {
+    padding: 0 11px;
   }
 
   .toggle {
@@ -619,13 +682,20 @@
     display: flex;
   }
 
-  /* The panel carries its own Get Started while it is open. */
-  .menuOpen .cta {
+  /* The panel carries its own Book demo and Scan free CTAs while it is open. */
+  .menuOpen .ctaDemo,
+  .menuOpen .ctaScan {
     opacity: 0;
     visibility: hidden;
     transition:
       opacity var(--menu-out) ease-out,
       visibility 0s linear var(--menu-out);
+  }
+}
+
+@media (max-width: 374px) {
+  .ctaDemo {
+    display: none;
   }
 }
 
@@ -640,7 +710,9 @@
   }
 
   .chevron,
-  .toggleLine {
+  .toggleLine,
+  .ctaDemo,
+  .ctaScan {
     transition: none;
   }
 }

@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { clamp, prefersReducedMotion } from "@/components/new-home-stack-4-dec-v2/primitives";
-import { analytics } from "@/lib/analytics/analytics-service";
-import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
 import { useAudience } from "../../AudienceContext";
-import { HERO_AUDIENCES, type HeroAudienceId } from "../../content";
+import type { HeroAudienceId } from "../../content";
 import s from "./StoryTrack.module.css";
 
 export type StoryChapterId = "1a" | "1b" | "2" | "3";
@@ -57,116 +54,20 @@ export const STORY_CHAPTERS: readonly {
 /** Height of the fixed V2Nav bar plus the sticky horizontal stepper bar (px). */
 const SCROLL_JUMP_OFFSET = 122;
 
-/** Minimum top clearance under the fixed site navbar when scrolling to #hero-scan (px). */
-const HERO_SCROLL_CLEARANCE = 88;
-
 /**
  * Wraps the four core story sections (1A, 1B, 2, 3) with a slim sticky
  * horizontal stepper bar docked right beneath the navbar:
  *   - Precision circular ring indicators (no checkmarks/ticks)
  *   - Parallel verb step labels with a dot after every number
  *   - Step 1B adapts to the selected Hero audience tab
- *   - Compact right-aligned Book demo and Scan free CTAs
  *   - Full-bleed bottom blue progress hairline updated via GPU scaleX
- *   - Unpins naturally once section 3 finishes, leaving section layouts untouched
+ *   - Clean navigation bar only (CTAs live in the fixed top navbar)
  */
 export default function StoryTrack({ children }: { children: ReactNode }) {
   const { audienceId } = useAudience();
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
-  const focusRafRef = useRef<number>(0);
-
-  const activeAudience = HERO_AUDIENCES.find((item) => item.id === audienceId) ?? HERO_AUDIENCES[0];
-
-  function handleDemoClick() {
-    try {
-      analytics.trackEvent(AnalyticsEvents.BOOK_DEMO_CLICKED, {
-        audience: audienceId,
-        source: AnalyticsSource.NAVBAR,
-      });
-    } catch {
-      // Analytics errors must never block navigation.
-    }
-  }
-
-  function handleScanClick(event: ReactMouseEvent<HTMLAnchorElement>) {
-    try {
-      analytics.trackEvent(AnalyticsEvents.NAV_CTA_CLICKED, {
-        audience: audienceId,
-        source: AnalyticsSource.NAVBAR,
-      });
-    } catch {
-      // Analytics errors must never block navigation.
-    }
-
-    const target = document.getElementById("hero-scan");
-    if (!target) return;
-    event.preventDefault();
-
-    const reduced = prefersReducedMotion();
-    const rect = target.getBoundingClientRect();
-    const armedTrack = target.closest<HTMLElement>("[data-armed]");
-    const sticky = armedTrack?.firstElementChild as HTMLElement | null;
-
-    let top: number;
-    if (armedTrack && sticky) {
-      // Hero sits inside Busywork's armed sticky stage; scroll back into the unscanned rest window.
-      const trackTop = window.scrollY + armedTrack.getBoundingClientRect().top;
-      const offsetInSticky = rect.top - sticky.getBoundingClientRect().top;
-      const maxUnscannedScroll = trackTop + Math.max(0, sticky.offsetHeight - window.innerHeight);
-      const desiredTop = Math.max(
-        0,
-        trackTop + offsetInSticky - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
-      );
-      top = Math.min(desiredTop, maxUnscannedScroll);
-    } else {
-      top = Math.max(
-        0,
-        window.scrollY + rect.top - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
-      );
-    }
-
-    const targetTop = Math.round(top);
-    window.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
-
-    const input = target.querySelector<HTMLInputElement>("input");
-    if (!input) return;
-
-    const canFocusNow = () => {
-      const style = window.getComputedStyle(input);
-      return style.visibility !== "hidden" && style.display !== "none";
-    };
-
-    if (focusRafRef.current) {
-      window.cancelAnimationFrame(focusRafRef.current);
-      focusRafRef.current = 0;
-    }
-
-    if ((reduced || Math.abs(window.scrollY - targetTop) <= 8) && canFocusNow()) {
-      input.focus({ preventScroll: true });
-      return;
-    }
-
-    const started = performance.now();
-    const pollFocus = () => {
-      const arrived = Math.abs(window.scrollY - targetTop) <= 8;
-      if (arrived && canFocusNow()) {
-        input.focus({ preventScroll: true });
-        focusRafRef.current = 0;
-        return;
-      }
-      if (performance.now() - started > 1800) {
-        if (Math.abs(window.scrollY - targetTop) <= 80 && canFocusNow()) {
-          input.focus({ preventScroll: true });
-        }
-        focusRafRef.current = 0;
-        return;
-      }
-      focusRafRef.current = window.requestAnimationFrame(pollFocus);
-    };
-    focusRafRef.current = window.requestAnimationFrame(pollFocus);
-  }
 
   useEffect(() => {
     const track = trackRef.current;
@@ -313,10 +214,6 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
       listen(false);
       resized.disconnect();
       window.cancelAnimationFrame(raf);
-      if (focusRafRef.current) {
-        window.cancelAnimationFrame(focusRafRef.current);
-        focusRafRef.current = 0;
-      }
       for (const btn of stepBtns) btn.removeEventListener("click", onJump);
       delete track.dataset.visible;
     };
@@ -327,40 +224,30 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
       <div ref={trackRef} className={s.track}>
         <nav ref={barRef} className={s.bar} aria-label="How Superflow works">
           <div className={s.inner}>
-            <div className={s.steps}>
-              {STORY_CHAPTERS.map((ch, idx) => {
-                const label = ch.id === "1b" ? STEP_1B_LABEL_BY_AUDIENCE[audienceId] : ch.label;
-                const ariaLabel = ch.id === "1b" ? `Jump to ${ch.code} ${label}` : ch.ariaLabel;
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className={s.step}
-                    data-step-id={ch.id}
-                    data-step-target={ch.sectionId}
-                    data-state={idx === 0 ? "current" : "next"}
-                    aria-current={idx === 0 ? "step" : undefined}
-                    aria-label={ariaLabel}
-                  >
-                    <span className={s.ring} data-step-ring="" aria-hidden="true">
-                      <span className={s.dot} />
-                    </span>
-                    <span className={s.text}>
-                      <span className={s.code}>{ch.code}</span>
-                      <span className={s.label}>{label}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className={s.actions}>
-              <Link href={activeAudience.demoHref} className={s.ctaDemo} onClick={handleDemoClick}>
-                Book demo
-              </Link>
-              <a href="#hero-scan" className={s.ctaScan} onClick={handleScanClick}>
-                Scan free
-              </a>
-            </div>
+            {STORY_CHAPTERS.map((ch, idx) => {
+              const label = ch.id === "1b" ? STEP_1B_LABEL_BY_AUDIENCE[audienceId] : ch.label;
+              const ariaLabel = ch.id === "1b" ? `Jump to ${ch.code} ${label}` : ch.ariaLabel;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={s.step}
+                  data-step-id={ch.id}
+                  data-step-target={ch.sectionId}
+                  data-state={idx === 0 ? "current" : "next"}
+                  aria-current={idx === 0 ? "step" : undefined}
+                  aria-label={ariaLabel}
+                >
+                  <span className={s.ring} data-step-ring="" aria-hidden="true">
+                    <span className={s.dot} />
+                  </span>
+                  <span className={s.text}>
+                    <span className={s.code}>{ch.code}</span>
+                    <span className={s.label}>{label}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <div className={s.progressTrack} aria-hidden="true">
             <span ref={fillRef} className={s.progressFill} />

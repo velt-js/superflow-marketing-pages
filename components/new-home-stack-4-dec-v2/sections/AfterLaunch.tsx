@@ -28,11 +28,11 @@ const CARDS: readonly { key: string; title: string; text: ReactNode; picture: Re
 ];
 
 /**
- * 05 / After launch, in the reference site's news-card layout. The header
- * puts the big heading on the left and the intro with the sample
- * report pill on the right. Under it, three cards: a picture panel, a 24px
- * title, and one muted line, followed by the featured full-width visual
- * change history and diff showcase.
+ * 05 / After launch. The header puts the heading on the left and the sample
+ * report pill on the right. Under it, three cards (title + line at the top
+ * inside each card, matching Sections 1A and 1B, followed by its picture
+ * panel), then the full-width visual change history and diff showcase in the
+ * same unified card shell.
  *
  * Motion is small: the header fades up, the cards rise in
  * with a stagger, and each picture plays one short story once in view.
@@ -63,21 +63,21 @@ export default function AfterLaunch() {
         <RevealGroup as="ul" className={s.cards}>
           {CARDS.map((card) => (
             <li key={card.key} className={s.card}>
-              {card.picture}
               <div className={s.cardLead}>
                 <h3 className={s.cardTitle}>{card.title}.</h3>{" "}
                 <p className={s.cardText}>{card.text}</p>
               </div>
+              {card.picture}
             </li>
           ))}
         </RevealGroup>
 
         <Reveal className={s.diffFeature}>
-          <VisualDiffShowcase />
           <div className={`${s.cardLead} ${s.diffLead}`}>
             <h3 className={s.cardTitle}>{AFTER_CARDS.history.title}.</h3>{" "}
             <p className={s.cardText}>{AFTER_CARDS.history.text}</p>
           </div>
+          <VisualDiffShowcase />
         </Reveal>
       </V2Section>
     );
