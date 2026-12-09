@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HERO_CTA, LAST_ASK_HEADING, LAST_ASK_SUB } from "@/components/new-home-stack-4-dec/content";
 import { SolutionsFooterLinks } from "@/components/solutions-2026/SolutionsChrome";
-import { BRAND_NAME, START_APP_URL } from "../content";
+import { APP_URL, BRAND_NAME } from "../content";
 import { DottedGrid, MonoLabel, PillButton, RuledHeading, V2Container, V2Text } from "../primitives";
 import FooterCursors from "./footer/FooterCursors";
 import { FOOTER_COLUMNS, FOOTER_COPYRIGHT, FOOTER_TAGLINE, LEGAL_LINKS, type FooterColumn } from "./footer/footer.links";
@@ -72,7 +72,7 @@ export default function Footer() {
               <V2Text variant="intro" align="center" className={s.askSub}>
                 {LAST_ASK_SUB}
               </V2Text>
-              <PillButton href={START_APP_URL} blockOnMobile className={s.askCta}>
+              <PillButton href={APP_URL} blockOnMobile className={s.askCta}>
                 {HERO_CTA}
               </PillButton>
               <FooterCursors />

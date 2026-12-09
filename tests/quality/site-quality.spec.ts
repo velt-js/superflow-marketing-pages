@@ -210,7 +210,7 @@ test.describe("Superflow homepage quality gate", () => {
     const bookDemoCta = navHeader.getByRole("link", { name: "Book demo", exact: true });
     const scanFreeCta = navHeader.getByRole("link", { name: "Scan free", exact: true });
     await expect(bookDemoCta).toHaveAttribute("href", "/book-demo");
-    await expect(scanFreeCta).toHaveAttribute("href", "/#hero-scan");
+    await expect(scanFreeCta).toHaveAttribute("href", "https://app.usesuperflow.com");
     await expect(navHeader.getByRole("link", { name: "Get Started", exact: true })).toHaveCount(0);
 
     const stepper = page.locator('nav[aria-label="How Superflow works"]');
