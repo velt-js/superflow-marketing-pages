@@ -7,7 +7,7 @@
  * style is the end state, so server HTML, no JS and reduced motion all show
  * the finished hero. Times are from the first paint:
  *   0      the grid fades in
- *   80+    the words rise, line by line; each picture pops after its word
+ *   80+    the headline rises, line by line
  *   520+   the points rise
  *   480    an agent's cursor drags the selection open (to 1180)
  *   1140+  the handles pop, the form's rows drop in, the strip fades up
@@ -90,96 +90,26 @@
   animation: v2-hero-rise 0.7s var(--v2-ease-rise) backwards;
 }
 
-/* A real space for the h1's text, drawn at no width: the pictures' margins set the gaps. */
+/* The space between the lines, for the h1's text: the lines are blocks, so it takes no room. */
 .space {
   font-size: 0;
 }
 
-/* Centred on the line, as the design's flex rows centre them: top of the
-   line box, then down by half the room left. */
-.icon {
-  position: relative;
-  display: inline-block;
-  margin-top: calc((1.1em - var(--slot)) / 2);
-  vertical-align: top;
-  animation: v2-hero-pop 0.7s var(--v2-ease-pop) backwards;
-}
-
-/* The yellow comment: 42px in a 68px slot at the design's 70px. */
-.bubbleSlot {
-  --slot: 0.972em;
-  width: var(--slot);
-  height: var(--slot);
-  margin-inline: 0.086em;
-}
-
-/* 42px with its 3.25px white stroke centred on the edge, as Figma draws it. */
-.bubble {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  box-sizing: content-box;
-  width: 0.5536em;
-  height: 0.5536em;
-  border: 0.0464em solid #ffffff;
-  border-radius: 0.457em 0.457em 0.457em 0.0464em;
-  background-color: #ffd166;
-  box-shadow: 0 0.059em 0.177em rgba(0, 0, 0, 0.35);
-  transform: translate(-50%, -50%);
-}
-
-/* The robot: a 56px slot; its vector (with its own shadow) spills past it. */
-.robotSlot {
-  --slot: 0.8em;
-  width: var(--slot);
-  height: var(--slot);
-  margin-inline: 0.171em;
-}
-
-.robot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0.856em;
-  max-width: none;
-  height: auto;
-  transform: translate(-50%, -50%);
-}
-
 /* The intro, word by word: line one, then line two. */
-.line[data-line="0"] > :nth-child(1) {
+.line[data-line="0"] > .word:nth-child(1) {
   animation-delay: 80ms;
 }
 
-.line[data-line="0"] > :nth-child(3) {
-  animation-delay: 300ms;
-}
-
-.line[data-line="0"] > :nth-child(5) {
+.line[data-line="0"] > .word:nth-child(2) {
   animation-delay: 180ms;
 }
 
-.line[data-line="1"] > :nth-child(1) {
+.line[data-line="1"] > .word:nth-child(1) {
   animation-delay: 260ms;
 }
 
-.line[data-line="1"] > :nth-child(3) {
-  animation-delay: 480ms;
-}
-
-.line[data-line="1"] > :nth-child(5) {
+.line[data-line="1"] > .word:nth-child(2) {
   animation-delay: 360ms;
-}
-
-/* Play: the comment wags and the robot bobs under the pointer. */
-@media (hover: hover) and (pointer: fine) {
-  .bubbleSlot:hover .bubble {
-    animation: v2-hero-wag 0.6s var(--v2-ease-pop);
-  }
-
-  .robotSlot:hover .robot {
-    animation: v2-hero-bob 0.6s var(--v2-ease-pop);
-  }
 }
 
 .points {
@@ -413,43 +343,6 @@
   }
 }
 
-@keyframes v2-hero-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4) rotate(-24deg);
-  }
-}
-
-@keyframes v2-hero-wag {
-  0%,
-  100% {
-    transform: translate(-50%, -50%);
-  }
-
-  30% {
-    transform: translate(-50%, -50%) rotate(-14deg) scale(1.08);
-  }
-
-  60% {
-    transform: translate(-50%, -50%) rotate(9deg);
-  }
-}
-
-@keyframes v2-hero-bob {
-  0%,
-  100% {
-    transform: translate(-50%, -50%);
-  }
-
-  35% {
-    transform: translate(-50%, -62%) rotate(-8deg);
-  }
-
-  70% {
-    transform: translate(-50%, -46%) rotate(5deg);
-  }
-}
-
 /* The box opens from its top left corner to its bottom right, as a drag does. */
 @keyframes v2-hero-draw {
   from {
@@ -555,14 +448,11 @@
 @media (prefers-reduced-motion: reduce) {
   .grid,
   .word,
-  .icon,
   .points > li,
   .selection,
   .handle,
   .form form > div > *,
-  .trusted,
-  .bubbleSlot:hover .bubble,
-  .robotSlot:hover .robot {
+  .trusted {
     animation: none;
   }
 

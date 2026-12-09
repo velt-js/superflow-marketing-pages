@@ -1,10 +1,11 @@
 // Words for the v2 trust section.
 //
-// They are the shared home-2026 TrustSection's, character for character. That
-// component keeps them as unexported constants (SECTION_HEADING, PILLARS and
-// the CTA labels), so they cannot be imported, and the shared file is not ours
-// to change. They are mirrored here instead: if the shared copy changes,
-// change it here too, or export it from there and import it here.
+// They started as a mirror of the shared home-2026 TrustSection's, which
+// keeps them as unexported constants, and that shared file is not ours to
+// change. The homepage has since moved on: the heading, its highlight and the
+// fifth pillar (self-hosting) are this page's own. The four other pillars and
+// the CTAs still match the shared copy: if that changes, decide here whether
+// this page follows.
 
 export const TRUST_HEADING = "What your security team will ask.";
 

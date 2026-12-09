@@ -1,5 +1,7 @@
-/* v2 trust: the original layout (heading centered over four cards, buttons
-   below) in the v2 style. */
+/* v2 trust: the original layout (heading centered over the cards, buttons
+   below) in the v2 style. Five cards: one row of five from 1280px; three
+   over two between 1024px and 1279px, where five would be too narrow and
+   two columns would leave the fifth alone; one column on phones. */
 
 .head {
   display: flex;
@@ -104,10 +106,26 @@
   margin-top: var(--v2-sp-50);
 }
 
-/* Two by two between the phone layout and the full desktop width. */
+/* One row of five is narrower per card than the old four: a little less padding. */
+@media (min-width: 1280px) {
+  .card {
+    padding: 26px;
+  }
+}
+
+/* Three over two between the phone layout and the full desktop width: six
+   tracks, the first three cards take two each, the last two take three. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-column: span 2;
+  }
+
+  .card:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 

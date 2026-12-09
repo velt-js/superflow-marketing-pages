@@ -1,7 +1,7 @@
-// v2 section: trust. The shared home-2026 TrustSection's words (mirrored in
-// ./trust/trust.content.ts) in that section's own layout - the heading
-// centered over four cards, the buttons under them - drawn in the v2 style:
-// "a human" selected in blue, gray cards, each icon in a small white tile.
+// v2 section: trust. Words in ./trust/trust.content.ts, in the shared
+// home-2026 TrustSection's own layout - the heading centered over the cards,
+// the buttons under them - drawn in the v2 style: "security team" selected in
+// blue, gray cards, each icon in a small white tile.
 
 import {
   PillButton,

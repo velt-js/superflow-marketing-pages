@@ -413,6 +413,17 @@
   animation: v2-ai-pop 0.45s var(--v2-ease-pop) 4.25s both;
 }
 
+/* The second turn, once the tick has landed: the same rise and the same gap
+   between ask and answer as the first turn. These come after .ask and
+   .answer and outrank them, so the shared classes keep only their look. */
+.chat[data-state="play"] .ask.sendAsk {
+  animation: v2-ai-rise 0.6s var(--v2-ease-rise) 5s both;
+}
+
+.chat[data-state="play"] .answer.sendAnswer {
+  animation: v2-ai-rise 0.6s var(--v2-ease-rise) 5.8s both;
+}
+
 @keyframes v2-ai-rise {
   from {
     opacity: 0;

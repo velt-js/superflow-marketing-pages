@@ -24,17 +24,17 @@ export const BUBBLE_TIME_NOW = "just now";
 /* ------------------------------------------------------------------ Hero */
 
 /**
- * The hero headline, as the Figma design sets it: two lines, each with a
- * picture between its words (`icon`). The pictures are decoration; the h1
- * reads "Faster Reviews with AI checks".
+ * The hero headline, as two lines (each held on one line on desktop). A line
+ * can be split into `before` and `after`, drawn as two words; the h1 reads
+ * "Review, monitor, and fix your site."
  */
-export const HERO_HEADLINE: readonly { before: string; icon?: "bubble" | "robot"; after?: string }[] = [
+export const HERO_HEADLINE: readonly { before: string; after?: string }[] = [
   { before: "Review, monitor," },
   { before: "and fix your site." },
 ];
 
 /** The headline as one plain sentence, for the page's Markdown copy. */
-export const HERO_HEADLINE_TEXT = HERO_HEADLINE.map((line) => `${line.before} ${line.after}`).join(" ");
+export const HERO_HEADLINE_TEXT = HERO_HEADLINE.flatMap((line) => (line.after ? [line.before, line.after] : [line.before])).join(" ");
 
 /** The three points under the headline. */
 export const HERO_POINTS: readonly string[] = [

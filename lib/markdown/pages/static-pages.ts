@@ -336,7 +336,7 @@ function stackHomeDoc(version: "home" | "draft"): AgentDoc {
     sections: [
       // The homepage's hero (from the Figma design) has a headline and three points instead of the subhead.
       home
-        ? { heading: "What it does", body: [`${HERO_HEADLINE_TEXT}.`], bullets: [...HERO_POINTS] }
+        ? { heading: "What it does", body: [HERO_HEADLINE_TEXT.replace(/\.?$/, ".")], bullets: [...HERO_POINTS] }
         : { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
       { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
       {
