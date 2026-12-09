@@ -16,7 +16,7 @@
   /* ---------------------------------------------------------------- color */
   --v2-ink: #1d1d1f; /* headings, dark pill, comment text */
   --v2-text: #424242; /* body copy, captions */
-  --v2-muted: #98989c; /* section intros, footnotes */
+  --v2-muted: #5c5c62; /* section intros, footnotes (WCAG AA) */
   --v2-meta: #888888; /* time stamps */
   --v2-blue: #0859d4; /* the one accent: buttons, links, handles */
   --v2-blue-hover: #1a59f9;
@@ -82,9 +82,9 @@
   --v2-fs-mono: 10px; /* eyebrow labels, footer */
   --v2-fs-mono-micro: 8px;
 
-  --v2-lh-tight: 0.95;
-  --v2-lh-heading: 1;
-  --v2-lh-snug: 1.1;
+  --v2-lh-tight: 1.08;
+  --v2-lh-heading: 1.16;
+  --v2-lh-snug: 1.2;
   --v2-lh-lead: 1.25;
   --v2-lh-body: 1.4;
   --v2-lh-intro: 1.35;
@@ -187,7 +187,7 @@
     --v2-fs-btn: 16px;
     --v2-fs-chip: 11px;
     --v2-fs-mono-micro: 7px;
-    --v2-lh-heading: 1.1;
+    --v2-lh-heading: 1.2;
     --v2-section-y: 80px;
     --v2-nav-h: 72px;
   }

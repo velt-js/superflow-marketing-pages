@@ -26,11 +26,11 @@ export const BUBBLE_TIME_NOW = "just now";
 /**
  * The hero headline, as two lines (each held on one line on desktop). A line
  * can be split into `before` and `after`, drawn as two words; the h1 reads
- * "Review, monitor, and fix your site."
+ * "Review, monitor, and fix every site."
  */
 export const HERO_HEADLINE: readonly { before: string; after?: string }[] = [
   { before: "Review, monitor," },
-  { before: "and fix your site." },
+  { before: "and fix every site." },
 ];
 
 /** The headline as one plain sentence, for the page's Markdown copy. */
@@ -38,28 +38,75 @@ export const HERO_HEADLINE_TEXT = HERO_HEADLINE.flatMap((line) => (line.after ? 
 
 /** The three points under the headline. */
 export const HERO_POINTS: readonly string[] = [
-  "Review: agents and people check every page before launch.",
+  "Review: QA agents and people check every page before launch.",
   "Monitor: agents keep checking after launch.",
-  "Fix: your AI agent fixes the issues. Agents recheck.",
+  "Fix with MCP: Claude or Cursor fixes issues. Superflow rechecks.",
+];
+
+/** Quiet audience self-selection lenses in the hero, tracked in Amplitude. */
+export type HeroAudienceId = "all" | "agencies" | "web-teams";
+
+export type HeroAudience = {
+  id: HeroAudienceId;
+  label: string;
+  points: readonly string[];
+  demoPrompt: string;
+  demoCta: string;
+  demoHref: string;
+};
+
+export const HERO_AUDIENCES: readonly HeroAudience[] = [
+  {
+    id: "all",
+    label: "All teams",
+    points: HERO_POINTS,
+    demoPrompt: "25+ sites or need SSO?",
+    demoCta: "Book a demo",
+    demoHref: "/book-demo",
+  },
+  {
+    id: "agencies",
+    label: "Agencies",
+    points: [
+      "Review: QA agents review first. Clients sign off from one link, no login.",
+      "Monitor: daily checks after launch, plus a monthly report with your logo.",
+      "Fix with MCP: Claude or Cursor fixes repo issues. Superflow rechecks.",
+    ],
+    demoPrompt: "Managing 25+ client sites?",
+    demoCta: "Book an agency demo",
+    demoHref: "/book-demo?segment=agencies",
+  },
+  {
+    id: "web-teams",
+    label: "Web teams",
+    points: [
+      "Review: QA agents check compliance, brand, and WCAG. Teams comment live.",
+      "Monitor: agents recheck after every deploy across editors. Alerts hit Slack.",
+      "Fix with MCP: Claude or Cursor drafts code fixes. Superflow rechecks.",
+    ],
+    demoPrompt: "Need SSO, VPN staging, or self-hosting?",
+    demoCta: "Book an enterprise demo",
+    demoHref: "/book-demo?segment=web-teams",
+  },
 ];
 
 /** Placeholder and accessible name of the hero's URL field. */
 export const HERO_URL_PLACEHOLDER = "Enter Website URL";
 
 /** The hero form's button. */
-export const HERO_SUBMIT = "Scan for Free";
+export const HERO_SUBMIT = "Scan a site free";
 
 /** The hero form's agents row: "7 Agents". */
 export const HERO_AGENTS_ROW = (count: number) => `${count} Agents`;
 
 /* ------------------------------------------------------------ Trusted by */
 
-/** The line over the hero's logo strip; the two `accent` parts are blue. Same words as the live homepage. */
+/** The line over the hero's logo strip; the two `accent` parts are blue. */
 export const HERO_TRUSTED_LINE: readonly { text: string; accent?: boolean }[] = [
   { text: "Trusted by " },
-  { text: "web", accent: true },
+  { text: "agencies", accent: true },
   { text: " and " },
-  { text: "marketing teams", accent: true },
+  { text: "web teams", accent: true },
   { text: "." },
 ];
 
@@ -95,4 +142,4 @@ export const URL_INVALID_MESSAGE = "That doesn't look like a valid URL. Try some
  * Where the hero form sends the URL, and where the nav pill points. The same
  * address HeroUrlForm hands off to (components/home-2026/HeroUrlForm.tsx).
  */
-export const START_APP_URL = "http://app.usesuperflow.com/start";
+export const START_APP_URL = "https://app.usesuperflow.com/start";

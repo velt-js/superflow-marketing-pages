@@ -19,16 +19,16 @@ import {
 
 /* ------------------------------------------------------------ header */
 
-export const HUMAN_EYEBROW = "1. Review";
+export const HUMAN_EYEBROW = "1B. Review by humans";
 export const HUMAN_HEADING = "Then your team and reviewers comment on the page.";
-export const HUMAN_HEADER_SUB = "Right on the page. Screenshots are captured automatically.";
+export const HUMAN_HEADER_SUB = "Click any element. Superflow grabs the screenshot.";
 
 /* ------------------------------------------------------------- cards */
 
 export const HUMAN_CARDS = {
-  tag: { title: "Click to comment", text: "Your comment stays on that element." },
-  mobile: { title: "Works on a phone", text: "Open the link. Tap. Type." },
-  guest: { title: "No account needed", text: "Reviewers type a name and start." },
+  tag: { title: "Click to comment", text: "Your note stays pinned to that element." },
+  mobile: { title: "Works on a phone", text: "Tap the page to leave a comment." },
+  guest: { title: "No account needed", text: "Type a name and start free." },
 } as const satisfies Record<string, StackCardCopy>;
 
 /* ---------------------------------------------------------- pictures */

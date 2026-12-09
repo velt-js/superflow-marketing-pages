@@ -26,9 +26,9 @@ import { FREE_SITE_TIER, PAID_SITE_TIER } from "@/components/pricing-2026/site-a
 
 export const STACK_HOME_PATH = "/new-home-stack-4-dec";
 
-export const PAGE_TITLE = "QA for agency client sites, before handoff and after launch";
+export const PAGE_TITLE = "Website QA, review, and monitoring for agencies and web teams";
 export const PAGE_DESCRIPTION =
-  "Superflow's agents check every page of your client sites, before handoff and after launch, so your team spends its time on judgment and your client signs off from one link.";
+  "Superflow's QA agents and your team review every page before launch, keep monitoring after every deploy, and fix open issues with Claude or Cursor over MCP.";
 
 /** Seat price on the yearly plan, read from /pricing. */
 const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ?? ""}`;
@@ -38,7 +38,7 @@ const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ??
 export const HERO_HEADLINE_LINES: readonly string[] = ["Your first round of QA,", "done before you start."];
 export const HERO_SUBHEAD = "AI agents check every page of your client sites. Your team keeps the final say.";
 export const HERO_CTA = "Scan a site free";
-export const HERO_SMALL_PRINT = "Free up to 100 pages. No credit card.";
+export const HERO_SMALL_PRINT = "Free up to 100 pages. No credit card. Custom page limits on Enterprise.";
 /** The agents a first scan runs. All of them, not two. */
 export const HERO_AGENTS = FIRST_SCAN_AGENTS;
 export const HERO_PROOF_LINE = "Agents trained on 15,000+ website reviews.";
@@ -46,7 +46,7 @@ export const HERO_PROOF_LINE = "Agents trained on 15,000+ website reviews.";
 /* ------------------------------------------------- 2. Busywork, judgment */
 
 export const BUSYWORK_HEADING = "Review. Fix. Recheck.";
-export const BUSYWORK_SUB = "Agents and people find the issues. Your AI agent fixes them. Agents recheck.";
+export const BUSYWORK_SUB = "QA agents and people find the issues. Claude or Cursor fixes them. Superflow rechecks.";
 
 /** Who left a pin on the sample page: an agent or a person on the team. */
 export type PinBy = "agent" | "team";
@@ -69,20 +69,20 @@ export const SAMPLE_AGENCY = "Northwind Studio";
 
 /* --------------------------------------------------- 3. Before handoff */
 
-export const BEFORE_EYEBROW = "1. Review";
+export const BEFORE_EYEBROW = "1A. Review by agents";
 export const BEFORE_HEADING = "Agents check every page before launch.";
-export const BEFORE_SUB = "Seven agents check every page. Add your own checks. Accept or reject what they find.";
+export const BEFORE_SUB = "Seven QA agents check every page. Add your own rules. Accept or reject what they find.";
 export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number.";
 
 /** One card under a section's centered header, as laid out in the Figma frame. */
 export type StackCardCopy = { title: string; text: string };
 
 /** Header line for the section, shorter than BEFORE_SUB (which the .md keeps). */
-export const BEFORE_HEADER_SUB = "They do the manual checks for you.";
+export const BEFORE_HEADER_SUB = "Seven QA agents review first. Your team decides what to fix.";
 export const BEFORE_CARDS = {
-  agents: { title: "Seven agents", text: "Links, images, mobile, accessibility, spelling and more." },
-  custom: { title: "Your own checks", text: "Write a rule in plain words." },
-  decide: { title: "You decide", text: "Accept or reject each issue." },
+  agents: { title: "Built-in QA agents", text: "Compliance, accessibility, privacy, links, images, mobile, and AI visibility." },
+  custom: { title: "Your own rules", text: "Write brand or legal checks in plain English." },
+  decide: { title: "You decide", text: "Accept or reject each issue before it's actioned." },
 } as const satisfies Record<string, StackCardCopy>;
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
@@ -116,12 +116,12 @@ export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 
 export const AFTER_EYEBROW = "2. Monitor";
 export const AFTER_HEADING = "Agents keep checking after launch.";
-export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Your client gets a monthly report.";
+export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Share a monthly report with your logo.";
 export const AFTER_HEADER_SUB = "You hear about a break before your visitors do.";
 export const AFTER_CARDS = {
-  schedule: { title: "Daily or weekly", text: "Plus uptime every 5 minutes." },
+  schedule: { title: "Daily or weekly", text: "Every page checked, plus uptime every 5 minutes." },
   deploy: { title: "After each deploy", text: "New issues go to Slack, email, GitHub or a webhook." },
-  report: { title: "Monthly report", text: "With your logo, ready to share." },
+  report: { title: "Monthly report", text: "With your logo, ready for clients or leadership." },
 } as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
 export const AFTER_CTA = "See a sample report";
@@ -129,16 +129,16 @@ export const AFTER_CTA = "See a sample report";
 /* ----------------------------------------------------- 6. Your AI agent */
 
 export const AI_EYEBROW = "3. Fix with MCP";
-export const AI_HEADING = "Your AI agent fixes the issues.";
-export const AI_SUB = "Claude or Cursor reads each finding over MCP and drafts the fix. You approve it before it ships.";
-export const AI_HEADER_SUB = "Claude or Cursor writes the fix. You approve it. Agents recheck.";
+export const AI_HEADING = "Fix open issues with MCP.";
+export const AI_SUB = "Claude or Cursor reads each finding over MCP and drafts the fix. You approve it before it ships, and Superflow rechecks.";
+export const AI_HEADER_SUB = "Claude or Cursor writes the fix. You approve it. Superflow rechecks.";
 export const AI_CHAT = {
   tool: "Claude",
   ask: `Fix the open Superflow issues on ${SAMPLE_SITE}`,
   answer: "Book a visit goes to a 404. I pointed it to /book in Header.tsx.",
   approve: "Approve change",
   reject: "Reject",
-  recheck: "Agents checked /services again: fixed",
+  recheck: "Superflow checked /services again: fixed",
   sendAsk: "Add the issues from my own check to Superflow",
   sendAnswer: `Added 4 comments on ${SAMPLE_SITE}.`,
 } as const;
@@ -146,7 +146,7 @@ export const AI_CHAT = {
 /* ------------------------------------------------ 7. Ask, with the price */
 
 export const ASK_HEADING = `Free on every site. ${PAID_SITE_TIER.price} a site for full monitoring.`;
-export const ASK_SUB = `Team seats from ${SEAT_FROM}. Clients review free.`;
+export const ASK_SUB = `Team seats from ${SEAT_FROM}. Guests review free.`;
 export const ASK_CTA = HERO_CTA;
 export const ASK_SMALL_PRINT = HERO_SMALL_PRINT;
 /** Kept for the Markdown copy, which states both tiers in words. */
@@ -154,8 +154,8 @@ export const ASK_TIERS = [FREE_SITE_TIER, PAID_SITE_TIER] as const;
 
 /* ------------------------------------------ 9. Questions and last ask */
 
-export const LAST_ASK_HEADING = "Catch issues before your visitors do.";
-export const LAST_ASK_SUB = "No credit card.";
+export const LAST_ASK_HEADING = "Ship every site with less manual QA.";
+export const LAST_ASK_SUB = "Free up to 100 pages. No credit card.";
 
 export type StackFaq = { question: string; answer: string };
 
@@ -166,17 +166,17 @@ export type StackFaq = { question: string; answer: string };
 export function buildStackFaq(priceLabel: string): StackFaq[] {
   return [
     {
-      question: "Do my clients need an account?",
-      answer: "No. They open one link, comment on the page, and approve it. Clients and guests review free.",
+      question: "Do clients or stakeholders need an account?",
+      answer: "No. They open one link, comment on the page, and approve it. External reviewers are free on every plan.",
     },
     {
       question: "Do I need to install anything?",
       answer:
-        "Not for the agents or monitoring: add a site by its URL. Pinned comments and client review on your own pages use a small snippet.",
+        "Not for the agents or monitoring: add a site by its URL. Pinned comments and live review on your own pages use a small snippet.",
     },
     {
-      question: "Does a person sign off before my client sees anything?",
-      answer: "Yes. Your team accepts or rejects each finding. You choose what your client sees.",
+      question: "Does a person sign off before external reviewers see anything?",
+      answer: "Yes. Your team accepts or rejects each finding. You choose what clients and stakeholders see.",
     },
     {
       question: "How is this different from an uptime monitor?",
@@ -185,12 +185,12 @@ export function buildStackFaq(priceLabel: string): StackFaq[] {
     },
     {
       question: "What does it cost after the free scan?",
-      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Team seats from ${SEAT_FROM}; clients and guests review free.`,
+      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Team seats from ${SEAT_FROM}; clients and stakeholders review free. Enterprise covers 25+ sites, VPN staging, and self-hosting.`,
     },
     {
       question: "Does it make a site compliant?",
       answer:
-        "No tool can promise that. Superflow flags the common gaps so your team and your client can act. Accessibility still needs a person to test by hand too.",
+        "No tool can promise that. Superflow flags the common gaps so your team can act. Accessibility still needs a person to test by hand too.",
     },
   ];
 }

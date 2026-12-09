@@ -46,7 +46,7 @@
 .box .heading {
   max-width: 470px;
   font-size: 64px;
-  line-height: 1;
+  line-height: var(--v2-lh-heading);
 }
 
 .copy .lead {

@@ -8,7 +8,7 @@ const URL_PLACEHOLDER = "Enter your website URL";
 const START_LABEL = "Start";
 
 /** Superflow app onboarding entry point the hero form hands the URL off to. */
-const START_APP_URL = "http://app.usesuperflow.com/start";
+const START_APP_URL = "https://app.usesuperflow.com/start";
 
 const EMPTY_URL_MESSAGE = "Please enter your website URL.";
 const INVALID_URL_MESSAGE =
@@ -67,7 +67,7 @@ export interface HeroUrlFormProps {
  * A client component so submitting can validate the entered URL (showing an
  * inline warning when it is missing or malformed) and redirect the browser to
  * the Superflow app's onboarding start page with the URL attached as the
- * `url` query param (e.g. `http://app.usesuperflow.com/start?url=...`).
+ * `url` query param (e.g. `https://app.usesuperflow.com/start?url=...`).
  */
 export default function HeroUrlForm({ submitLabel = START_LABEL, tone = "dark" }: HeroUrlFormProps = {}) {
   const [websiteUrl, setWebsiteUrl] = useState<string>("");

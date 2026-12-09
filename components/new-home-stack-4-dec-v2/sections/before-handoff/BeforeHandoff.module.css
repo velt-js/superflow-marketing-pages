@@ -8,24 +8,32 @@
 /* ------------------------------------------------------------ header */
 
 .header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--v2-sp-40);
-  margin-bottom: var(--v2-sp-80);
+  margin-bottom: var(--v2-sp-75);
 }
 
 .headerMain {
+  max-width: 720px;
   min-width: 0;
 }
 
 .eyebrow {
-  margin-bottom: var(--v2-sp-20);
+  margin-bottom: 14px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.heading {
+  font-size: clamp(36px, 3.9vw, 54px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
 .headerSub {
-  flex: 0 1 380px;
-  padding-bottom: 6px;
+  max-width: 560px;
+  margin-top: 16px;
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.45;
 }
 
 /* ------------------------------------------------------------- cards */
@@ -60,26 +68,41 @@
   flex: 1;
   flex-direction: column;
   box-sizing: border-box;
-  min-height: 520px;
-  padding: var(--v2-sp-54);
+  min-height: 460px;
+  padding: 40px 36px;
   overflow: hidden;
   border-radius: var(--v2-r-card);
   background-color: var(--v2-surface);
   transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
+.cardLead {
+  margin: 0;
+  max-width: 340px;
+  font-family: var(--v2-font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
 .card .cardTitle {
+  display: inline;
+  margin: 0;
+  color: var(--v2-ink);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
   transition: color var(--v2-d-hover) var(--v2-ease-theme);
 }
 
 .cardText {
-  margin: var(--v2-sp-25) 0 0;
-  max-width: 360px;
-  color: var(--v2-text);
-  font-family: var(--v2-font-sans);
-  font-size: var(--v2-fs-card-body);
-  line-height: var(--v2-lh-body);
-  opacity: 0.8;
+  display: inline;
+  margin: 0;
+  color: var(--v2-muted);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
 }
 
 /* The picture sits at the foot of the card. */

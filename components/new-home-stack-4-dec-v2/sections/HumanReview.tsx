@@ -55,12 +55,14 @@ export default function HumanReview() {
       >
         <Reveal className={s.header}>
           <div className={s.headerMain}>
-            <MonoLabel className={s.eyebrow}>{HUMAN_EYEBROW}</MonoLabel>
-            <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} />
+            <MonoLabel tone="blue" className={s.eyebrow}>
+              {HUMAN_EYEBROW}
+            </MonoLabel>
+            <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+            <V2Text variant="intro" className={s.headerSub}>
+              {HUMAN_HEADER_SUB}
+            </V2Text>
           </div>
-          <V2Text variant="intro" className={s.headerSub}>
-            {HUMAN_HEADER_SUB}
-          </V2Text>
         </Reveal>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
@@ -68,10 +70,10 @@ export default function HumanReview() {
             <div key={card.key} className={s.item} data-replay-host="">
               <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
                 <article className={s.card}>
-                  <RuledHeading as="h3" size="card" className={s.cardTitle}>
-                    {HUMAN_CARDS[card.key].title}
-                  </RuledHeading>
-                  <p className={s.cardText}>{HUMAN_CARDS[card.key].text}</p>
+                  <div className={s.cardLead}>
+                    <h3 className={s.cardTitle}>{HUMAN_CARDS[card.key].title}.</h3>{" "}
+                    <p className={s.cardText}>{HUMAN_CARDS[card.key].text}</p>
+                  </div>
                   <div className={s.slot}>{card.picture(PICTURE_DELAY + index * STAGGER)}</div>
                 </article>
               </SelectionBox>

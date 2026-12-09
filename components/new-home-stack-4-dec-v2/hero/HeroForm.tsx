@@ -2,7 +2,9 @@
 
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { GlobeIcon } from "@/components/home-2026/HeroIcons";
-import { START_APP_URL, URL_EMPTY_MESSAGE, URL_INVALID_MESSAGE, URL_PLACEHOLDER } from "../content";
+import { analytics } from "@/lib/analytics/analytics-service";
+import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
+import { START_APP_URL, URL_EMPTY_MESSAGE, URL_INVALID_MESSAGE, URL_PLACEHOLDER, type HeroAudienceId } from "../content";
 import s from "./HeroForm.module.css";
 
 /** The world icon the Figma design puts in the stacked field. */
@@ -54,12 +56,15 @@ export default function HeroForm({
   variant = "row",
   placeholder = URL_PLACEHOLDER,
   middle,
+  segment,
 }: {
   submitLabel: string;
   variant?: "row" | "stack";
   placeholder?: string;
   /** Stack only: what sits between the field and the button. */
   middle?: ReactNode;
+  /** Selected hero audience lens, passed to onboarding and Amplitude. */
+  segment?: HeroAudienceId;
 }) {
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -86,7 +91,12 @@ export default function HeroForm({
         setErrorMessage(URL_INVALID_MESSAGE);
         return;
       }
-      window.location.href = `${START_APP_URL}?url=${encodeURIComponent(normalizedUrl)}`;
+      analytics.trackEvent(AnalyticsEvents.HERO_CTA_CLICKED, {
+        source: variant === "stack" ? AnalyticsSource.HERO : AnalyticsSource.CTA_BANNER,
+        audience: segment ?? "all",
+      });
+      const segmentParam = segment && segment !== "all" ? `&segment=${encodeURIComponent(segment)}` : "";
+      window.location.href = `${START_APP_URL}?url=${encodeURIComponent(normalizedUrl)}${segmentParam}`;
     } catch {
       setErrorMessage(URL_INVALID_MESSAGE);
     }

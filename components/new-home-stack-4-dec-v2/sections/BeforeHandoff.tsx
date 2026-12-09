@@ -54,12 +54,14 @@ export default function BeforeHandoff() {
       >
         <Reveal className={s.header}>
           <div className={s.headerMain}>
-            <MonoLabel className={s.eyebrow}>{BEFORE_EYEBROW}</MonoLabel>
-            <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} />
+            <MonoLabel tone="blue" className={s.eyebrow}>
+              {BEFORE_EYEBROW}
+            </MonoLabel>
+            <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+            <V2Text variant="intro" className={s.headerSub}>
+              {BEFORE_HEADER_SUB}
+            </V2Text>
           </div>
-          <V2Text variant="intro" className={s.headerSub}>
-            {BEFORE_HEADER_SUB}
-          </V2Text>
         </Reveal>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
@@ -67,10 +69,10 @@ export default function BeforeHandoff() {
             <div key={card.key} className={s.item} data-replay-host="">
               <SelectionBox pad="none" className={s.cardBox} frameClassName={s.hoverFrame}>
                 <article className={s.card}>
-                  <RuledHeading as="h3" size="card" className={s.cardTitle}>
-                    {BEFORE_CARDS[card.key].title}
-                  </RuledHeading>
-                  <p className={s.cardText}>{BEFORE_CARDS[card.key].text}</p>
+                  <div className={s.cardLead}>
+                    <h3 className={s.cardTitle}>{BEFORE_CARDS[card.key].title}.</h3>{" "}
+                    <p className={s.cardText}>{BEFORE_CARDS[card.key].text}</p>
+                  </div>
                   <div className={s.slot}>{card.picture(PICTURE_DELAY + index * STAGGER)}</div>
                 </article>
               </SelectionBox>

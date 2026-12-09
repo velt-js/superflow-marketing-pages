@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AudienceProvider } from "./AudienceContext";
 import { v2DmSans, v2Inter, v2Mono } from "./fonts";
 import theme from "./theme.module.css";
 
@@ -14,7 +15,7 @@ export default function V2Root({ children }: { children: ReactNode }) {
   try {
     return (
       <main data-v2-root="" data-v2-theme="light" className={`${v2Inter.variable} ${v2DmSans.variable} ${v2Mono.variable} ${theme.root}`}>
-        {children}
+        <AudienceProvider>{children}</AudienceProvider>
       </main>
     );
   } catch {

@@ -8,8 +8,8 @@
  */
 export const BUSYWORK_STEPS = [
   { full: "Agents and people review", short: "Review" },
-  { full: "Your AI agent fixes", short: "Fix" },
-  { full: "Agents recheck", short: "Recheck" },
+  { full: "Claude or Cursor fixes", short: "Fix" },
+  { full: "Superflow rechecks", short: "Recheck" },
 ] as const;
 
 /** What the AI agent reports, one line per fix, in the panel. Keyed by finding. */

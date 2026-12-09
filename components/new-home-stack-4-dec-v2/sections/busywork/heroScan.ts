@@ -112,8 +112,10 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
 
   /** Every part the line clips away, twin or not. */
   const parts = [
+    pick("[data-hero-lens]"),
     heading,
     points,
+    pick("[data-hero-demo]"),
     // The selection box holds the form: clipping it clips the rows with it.
     pick(`.${hs.selection}`),
     field,
