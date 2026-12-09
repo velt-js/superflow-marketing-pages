@@ -305,10 +305,7 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
  * for Section 2. Monitor. Adapts live to the Hero audience tab while locking
  * panel heights so switching snapshots, modes, or audiences causes 0px shift.
  */
-/** "columns" is the live homepage layout; the others are layout options under review. */
-export type VisualDiffLayout = "columns" | "tabs" | "rail" | "pair";
-
-export function VisualDiffShowcase({ layout = "columns" }: { layout?: VisualDiffLayout }) {
+export function VisualDiffShowcase() {
   const { audienceId } = useAudience();
   const data = VISUAL_DIFF_BY_AUDIENCE[audienceId] ?? VISUAL_DIFF_BY_AUDIENCE.all;
 
@@ -539,126 +536,24 @@ export function VisualDiffShowcase({ layout = "columns" }: { layout?: VisualDiff
     </div>
   );
 
-  const viewer = (extraCls = "") => (
-    <div className={`${s.diffRight} ${extraCls}`}>
-      {viewerHead}
-      {strip}
-      {stage}
-    </div>
-  );
-
   try {
-    // Option A: tabs across the top, full-width viewer, notes in two columns.
-    if (layout === "tabs") {
-      return (
-        <div className={`${s.diffFrame} ${s.optStack}`}>
-          {listHead}
-          <div className={`${s.diffList} ${s.optTabs}`} role="group" aria-label="Snapshot history">
-            {snapshotButtons}
-          </div>
-          {viewer(s.optWide)}
-          <div className={`${s.diffDiag} ${s.optNotes}`}>
-            {changedBlock}
-            {brokeBlock}
-          </div>
-        </div>
-      );
-    }
-
-    // Option B: wide viewer, timeline rail on the right; the open snapshot holds its notes.
-    if (layout === "rail") {
-      return (
-        <div className={s.diffFrame}>
-          <div className={s.diffGrid}>
-            {viewer(s.optRailViewer)}
-            <div className={s.optRail}>
-              {listHead}
-              <div className={`${s.diffList} ${s.optRailList}`} role="group" aria-label="Snapshot history">
-                {data.snapshots.map((snap, i) => {
-                  const active = snap.id === ver.id;
-                  return (
-                    <div key={snap.id} className={s.optRailItem} data-active={active || undefined}>
-                      {snapshotButtons[i]}
-                      {active ? (
-                        <div className={s.optRailDetail}>
-                          {changedBlock}
-                          {brokeBlock}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // Option C: tabs on top, before and after shown side by side, notes below.
-    if (layout === "pair") {
-      return (
-        <div className={`${s.diffFrame} ${s.optStack}`}>
-          {listHead}
-          <div className={`${s.diffList} ${s.optTabs}`} role="group" aria-label="Snapshot history">
-            {snapshotButtons}
-          </div>
-          <div
-            className={s.optPair}
-            role="region"
-            aria-label={`${ver.prevLabel} vs. ${ver.shortLabel}. ${ver.changed} ${ver.broke}`}
-          >
-            <div className={s.optPane}>
-              <div className={s.diffStrip}>
-                <span className={s.diffStripSide}>
-                  <strong>Before</strong> {ver.prevLabel} · {ver.prevTimeLabel}
-                </span>
-              </div>
-              <div className={s.diffStage}>
-                <div className={s.diffLayer} aria-hidden="true">
-                  <SnapshotScene scene={ver.scene} variant="before" />
-                </div>
-              </div>
-            </div>
-            <div className={s.optPane}>
-              <div className={s.diffStrip}>
-                <span className={s.diffStripSide}>
-                  <strong>After</strong> {ver.shortLabel} · {ver.timeLabel}
-                </span>
-                {legend}
-              </div>
-              <div className={s.diffStage}>
-                <div className={s.diffLayer} aria-hidden="true">
-                  <SnapshotScene scene={ver.scene} variant="highlight" />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className={`${s.diffDiag} ${s.optNotes}`}>
-            {changedBlock}
-            {brokeBlock}
-          </div>
-        </div>
-      );
-    }
-
     return (
-      <div className={s.diffFrame}>
-        <div className={s.diffGrid}>
-          {/* Left column: snapshot list + what changed / what broke */}
-          <div className={s.diffLeft}>
-            {listHead}
-            <div className={s.diffList} role="group" aria-label="Snapshot history">
-              {snapshotButtons}
-            </div>
-            <div className={s.diffDiag}>
-              {changedBlock}
-              {brokeBlock}
-            </div>
-          </div>
+      <div className={`${s.diffFrame} ${s.diffStack}`}>
+        {listHead}
+        <div className={`${s.diffList} ${s.diffTabs}`} role="group" aria-label="Snapshot history">
+          {snapshotButtons}
+        </div>
 
-          {/* Right column: before/after viewer, fixed height in both modes */}
-          {viewer()}
+        {/* Viewer: fixed height in both modes */}
+        <div className={s.diffViewer}>
+          {viewerHead}
+          {strip}
+          {stage}
+        </div>
+
+        <div className={`${s.diffDiag} ${s.diffNotes}`}>
+          {changedBlock}
+          {brokeBlock}
         </div>
       </div>
     );
