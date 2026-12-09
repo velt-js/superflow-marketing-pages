@@ -84,7 +84,7 @@
 }
 
 .tabTitle {
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 22px;
   letter-spacing: -0.4px;
 }

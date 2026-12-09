@@ -3,7 +3,7 @@
    components/feature-2026/RelatedCapabilities.module.css. */
 
 .section {
-    --ucp-serif: var(--font-adamina), Georgia, serif;
+    --ucp-serif: var(--font-display);
     --ucp-display: var(--font-urbanist), system-ui, sans-serif;
     --ucp-body: var(--font-poppins), system-ui, sans-serif;
     --ucp-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
@@ -48,7 +48,7 @@
     margin: 0 0 56px;
     max-width: 780px;
     font-family: var(--ucp-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.14;
     letter-spacing: -0.5px;

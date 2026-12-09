@@ -5,7 +5,7 @@
 
 .hero {
   --persona-hero-card: #feffff;
-  --persona-hero-font-display: var(--font-adamina), Georgia, serif;
+  --persona-hero-font-display: var(--font-display);
   --persona-hero-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --persona-hero-font-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
   /* Height of the fixed SiteNav overlay; reserved as top padding so hero
@@ -70,7 +70,7 @@
   margin: 0;
   max-width: 1000px;
   font-family: var(--persona-hero-font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(38px, 4.4vw, 58px);
   line-height: 1.15;
   letter-spacing: -1.4px;

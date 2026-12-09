@@ -225,7 +225,7 @@
   border-radius: 8px;
   background: var(--wl-agency);
   color: #ffffff;
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 15px;
   line-height: 1;
 }
@@ -343,7 +343,7 @@
 }
 
 .reportScore {
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 34px;
   line-height: 1;
 }

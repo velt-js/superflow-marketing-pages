@@ -26,8 +26,8 @@
 .heading,
 .bandHeading {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 52px;
   line-height: 1.2;
   letter-spacing: -1.56px;
@@ -92,7 +92,7 @@
   border-radius: 7px;
   background: var(--wl-agency);
   color: #ffffff;
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 13px;
   line-height: 1;
 }
@@ -169,7 +169,7 @@
 }
 
 .visualScore {
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 34px;
   line-height: 1;
   color: var(--wl-ink);

@@ -5,7 +5,7 @@
    components/feature-2026/RelatedCapabilities.module.css. */
 
 .page {
-    --blog-serif: var(--font-adamina), Georgia, serif;
+    --blog-serif: var(--font-display);
     --blog-ui: var(--font-urbanist), system-ui, sans-serif;
     --blog-body: var(--font-poppins), system-ui, sans-serif;
     --blog-ink: #16171a;
@@ -63,7 +63,7 @@
 .headline {
     margin: 0;
     font-family: var(--blog-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(38px, 5vw, 58px);
     line-height: 1.12;
     letter-spacing: -1.4px;
@@ -149,7 +149,7 @@
 .featuredTitle {
     margin: 0;
     font-family: var(--blog-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(24px, 2.8vw, 32px);
     line-height: 1.2;
     letter-spacing: -0.4px;
@@ -199,7 +199,7 @@
 .gridHeading {
     margin: 0 0 32px;
     font-family: var(--blog-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(26px, 3vw, 34px);
     line-height: 1.15;
     letter-spacing: -0.4px;

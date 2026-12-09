@@ -47,8 +47,8 @@
 
 .headline {
     margin: 0;
-    font-family: var(--font-adamina), Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(38px, 5vw, 58px);
     line-height: 1.12;
     letter-spacing: -1.4px;
@@ -254,7 +254,7 @@
 
 .emptyText {
     margin: 0;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     font-size: 22px;
     color: #16171a;
 }

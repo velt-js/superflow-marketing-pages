@@ -3,7 +3,7 @@
    #fbfbfd cards, #ececf1 border, 20px radius, accent hover border + lift. */
 
 .section {
-  --pp-serif: var(--font-adamina), Georgia, serif;
+  --pp-serif: var(--font-display);
   --pp-body: var(--font-poppins), system-ui, sans-serif;
   --pp-ink: #16171a;
   --pp-muted: #6b7079;
@@ -37,7 +37,7 @@
   max-width: 780px;
   text-align: center;
   font-family: var(--pp-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(28px, 3.6vw, 42px);
   line-height: 1.2;
   letter-spacing: -0.5px;

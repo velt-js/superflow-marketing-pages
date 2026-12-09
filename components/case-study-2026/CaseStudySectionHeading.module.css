@@ -4,7 +4,7 @@
    components/feature-2026/RelatedCapabilities.module.css. */
 
 .header {
-    --csh-serif: var(--font-adamina), Georgia, serif;
+    --csh-serif: var(--font-display);
     --csh-body: var(--font-poppins), system-ui, sans-serif;
     --csh-ink: #16171a;
     --csh-muted: #6b7079;
@@ -21,7 +21,7 @@
     margin: 0;
     max-width: 780px;
     font-family: var(--csh-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.14;
     letter-spacing: -0.5px;

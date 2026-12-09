@@ -2,7 +2,7 @@
    light 2026 section. Type tokens mirror RelatedCapabilities.module.css. */
 
 .section {
-  --pf-serif: var(--font-adamina), Georgia, serif;
+  --pf-serif: var(--font-display);
   --pf-body: var(--font-poppins), system-ui, sans-serif;
   --pf-ink: #16171a;
   --pf-muted: #6b7079;
@@ -53,7 +53,7 @@
 .title {
   margin: 0;
   font-family: var(--pf-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(24px, 2.6vw, 32px);
   line-height: 1.25;
   letter-spacing: -0.4px;

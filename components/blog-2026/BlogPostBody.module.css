@@ -5,7 +5,7 @@
    components/feature-2026/RelatedCapabilities.module.css. */
 
 .page {
-    --post-serif: var(--font-adamina), Georgia, serif;
+    --post-serif: var(--font-display);
     --post-ui: var(--font-urbanist), system-ui, sans-serif;
     --post-body: var(--font-poppins), system-ui, sans-serif;
     --post-ink: #16171a;
@@ -48,7 +48,7 @@
 .headline {
     margin: 0;
     font-family: var(--post-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(32px, 4.6vw, 52px);
     line-height: 1.14;
     letter-spacing: -1px;

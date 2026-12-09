@@ -28,7 +28,7 @@
 }
 
 .scheduleLabel {
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 28px;
   letter-spacing: -0.5px;
   color: #1e1e1f;
@@ -69,9 +69,9 @@
 
 .priceTitle {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 36px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -1px;
   color: #1e1e1f;
