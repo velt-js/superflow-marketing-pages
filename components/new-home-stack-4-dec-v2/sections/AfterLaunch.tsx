@@ -6,18 +6,24 @@ import {
   AFTER_HEADER_SUB,
   AFTER_HEADING,
 } from "@/components/new-home-stack-4-dec/content";
+import { AudienceText } from "../AudienceContext";
 import { MonoLabel, PillButton, Reveal, RevealGroup, RuledHeading, V2Section, V2Text } from "../primitives";
 import { DeployPicture, ReportPicture, SchedulePicture } from "./after-launch/Pictures";
-import { SAMPLE_REPORT_HREF } from "./after-launch/afterLaunch.content";
+import { REPORT_TEXT_BY_AUDIENCE, SAMPLE_REPORT_HREF } from "./after-launch/afterLaunch.content";
 import s from "./after-launch/AfterLaunch.module.css";
 
 const HEADING_ID = "v2-after-launch-heading";
 
 /** The three ideas, each with its picture. */
-const CARDS: readonly { key: string; title: string; text: string; picture: ReactNode }[] = [
+const CARDS: readonly { key: string; title: string; text: ReactNode; picture: ReactNode }[] = [
   { key: "schedule", ...AFTER_CARDS.schedule, picture: <SchedulePicture /> },
   { key: "deploy", ...AFTER_CARDS.deploy, picture: <DeployPicture /> },
-  { key: "report", ...AFTER_CARDS.report, picture: <ReportPicture /> },
+  {
+    key: "report",
+    title: AFTER_CARDS.report.title,
+    text: <AudienceText byAudience={REPORT_TEXT_BY_AUDIENCE} />,
+    picture: <ReportPicture />,
+  },
 ];
 
 /**
@@ -36,16 +42,20 @@ export default function AfterLaunch() {
         <div className={s.head}>
           <div className={s.headMain}>
             <Reveal variant="fade">
-              <MonoLabel className={s.eyebrow}>{AFTER_EYEBROW}</MonoLabel>
+              <MonoLabel tone="blue" className={s.eyebrow}>
+                {AFTER_EYEBROW}
+              </MonoLabel>
             </Reveal>
             <Reveal>
               <RuledHeading id={HEADING_ID} size="h2" className={s.heading}>
                 {AFTER_HEADING}
               </RuledHeading>
+              <V2Text variant="intro" className={s.headerSub}>
+                {AFTER_HEADER_SUB}
+              </V2Text>
             </Reveal>
           </div>
           <Reveal className={s.headSide} delay={120}>
-            <V2Text variant="intro">{AFTER_HEADER_SUB}</V2Text>
             <PillButton href={SAMPLE_REPORT_HREF} variant="outline" blockOnMobile className={s.cta}>
               {AFTER_CTA}
             </PillButton>
@@ -56,12 +66,10 @@ export default function AfterLaunch() {
           {CARDS.map((card) => (
             <li key={card.key} className={s.card}>
               {card.picture}
-              <RuledHeading as="h3" size="row" className={s.cardTitle}>
-                {card.title}
-              </RuledHeading>
-              <V2Text variant="small" className={s.cardText}>
-                {card.text}
-              </V2Text>
+              <div className={s.cardLead}>
+                <h3 className={s.cardTitle}>{card.title}.</h3>{" "}
+                <p className={s.cardText}>{card.text}</p>
+              </div>
             </li>
           ))}
         </RevealGroup>

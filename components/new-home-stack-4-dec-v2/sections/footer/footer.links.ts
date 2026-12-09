@@ -19,7 +19,7 @@ export type FooterLink = { label: string; href: string; paid?: boolean };
 export type FooterColumn = { title: string; links: FooterLink[]; solutions?: boolean };
 
 /** The line beside the mark, as in the site footer. */
-export const FOOTER_TAGLINE = "The AI QA reviewer for agencies. AI reviews first, your team and your client sign off.";
+export const FOOTER_TAGLINE = "AI website QA, live review, and post-launch monitoring for agencies and web teams.";
 
 /** The copyright at the start of the last line. */
 export const FOOTER_COPYRIGHT = "© 2026 Superflow. All rights reserved.";

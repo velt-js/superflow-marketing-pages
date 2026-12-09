@@ -16,21 +16,21 @@
 import { TESTIMONIALS as SITE_TESTIMONIALS } from "@/lib/testimonials";
 import { SIGNUP_URL } from "@/lib/use-case-types";
 
-/** "Real agencies. / Real hours back." */
-export const TESTIMONIALS_HEADING_LINES = ["Real agencies.", "Real hours back."] as const;
+/** "Real teams. / Real hours back." */
+export const TESTIMONIALS_HEADING_LINES = ["Real teams.", "Real hours back."] as const;
 
 export type AgencyMetric = { id: string; value: string; label: string };
 
 export const AGENCY_METRICS: readonly AgencyMetric[] = [
-  { id: "hours", value: "47 Hours", label: "back every month" },
+  { id: "reviews", value: "15,000+", label: "website reviews trained on" },
+  { id: "hours", value: "47 Hours", label: "saved monthly at Wonderist" },
   { id: "rounds", value: "3 fewer rounds", label: "of feedback" },
   { id: "days", value: "3 Days", label: "to approval" },
-  { id: "projects", value: "61 Projects", label: "shipped every month" },
 ];
 
 export const TESTIMONIALS_CTAS = {
-  secondary: { label: "Book Demo", href: "/book-demo" },
-  primary: { label: "Start Free", href: SIGNUP_URL },
+  secondary: { label: "Book a demo", href: "/book-demo" },
+  primary: { label: "Start free", href: SIGNUP_URL },
 } as const;
 
 export type QuoteStat = { value: string; label: string };

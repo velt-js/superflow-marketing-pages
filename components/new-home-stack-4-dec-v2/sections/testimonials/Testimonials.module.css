@@ -130,7 +130,7 @@
   color: var(--v2-ink);
   font-size: 28px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.22;
   letter-spacing: var(--v2-ls-heading);
   text-wrap: balance;
   quotes: "\201C" "\201D";
@@ -140,7 +140,7 @@
 .featured .quoteText {
   font-size: 32px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.18;
 }
 
 .nowrap {

@@ -16,7 +16,7 @@ export default function AiAgent() {
     return (
       <DarkPage id="your-ai-agent" labelledBy="v2-ai-heading" className={s.section}>
         <V2Container width="narrow">
-          <div className={s.panel} data-v2-drag-bounds="">
+          <div className={s.panel} data-v2-drag-bounds="" data-v2-dark-target="">
             <div className={s.copy}>
               <MonoLabel className={s.eyebrow}>{AI_EYEBROW}</MonoLabel>
               <SelectionBox draggable pad="sm" className={s.box}>

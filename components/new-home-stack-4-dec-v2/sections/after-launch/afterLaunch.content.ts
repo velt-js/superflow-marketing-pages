@@ -5,8 +5,9 @@
 //
 // House rules: short plain words, one idea per sentence, no dashes.
 
-import { SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
+import { AFTER_CARDS, SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
 import { SAMPLE_REPORT_PATH } from "@/components/sample-report/sampleReport.content";
+import type { HeroAudienceId } from "../../content";
 
 /** Where "See a sample report" goes: the sample report page, on made-up data. */
 export const SAMPLE_REPORT_HREF = SAMPLE_REPORT_PATH;
@@ -43,3 +44,10 @@ export const REPORT_MONTH = "October";
 /** First letter of the agency's name, drawn as its logo mark. */
 export const AGENCY_MARK = SAMPLE_AGENCY.slice(0, 1).toUpperCase();
 export const REPORT_PICTURE_LABEL = `The monthly report for ${SAMPLE_CLIENT}, with the ${SAMPLE_AGENCY} logo at the top.`;
+
+/** Monthly report card description tailored to the selected hero audience tab. */
+export const REPORT_TEXT_BY_AUDIENCE: Record<HeroAudienceId, string> = {
+  all: AFTER_CARDS.report.text,
+  agencies: "With your logo, ready for clients.",
+  "web-teams": "With your logo, ready for leadership.",
+};

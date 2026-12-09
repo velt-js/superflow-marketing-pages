@@ -72,7 +72,7 @@
   font-size: clamp(40px, 4.86vw, 70px);
   font-weight: 700;
   font-variation-settings: "opsz" 14;
-  line-height: 1.1;
+  line-height: 1.14;
   letter-spacing: -0.06em;
   white-space: nowrap;
 }
@@ -82,7 +82,7 @@
 }
 
 .line + .line {
-  margin-top: 0.23em;
+  margin-top: 0.06em;
 }
 
 .word {
@@ -137,6 +137,73 @@
 
 .points > li:nth-child(3) {
   animation-delay: 700ms;
+}
+
+.lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 22px;
+  padding: 3px;
+  border: 1px solid rgba(18, 18, 19, 0.12);
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.88);
+  animation: v2-hero-rise-small 0.5s var(--v2-ease-rise) 40ms backwards;
+}
+
+.lensButton {
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #66666b;
+  font-family: var(--v2-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.lensButton:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.lensButton[data-active] {
+  background-color: #1d1d1f;
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lensButton:not([data-active]):hover {
+    color: #1d1d1f;
+  }
+}
+
+.demoLine {
+  margin: 18px 0 0;
+  color: #66666b;
+  font-family: var(--v2-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: v2-hero-rise-small 0.6s var(--v2-ease-rise) 780ms backwards;
+}
+
+.demoLink {
+  color: var(--v2-blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(8, 89, 212, 0.35);
+  transition: text-decoration-color 180ms ease;
+}
+
+.demoLink:hover,
+.demoLink:focus-visible {
+  text-decoration-color: var(--v2-blue);
 }
 
 /* ----------------------------------------------------- the selection box */
@@ -416,6 +483,15 @@
     font-size: 16px;
   }
 
+  .lens {
+    margin-bottom: 16px;
+  }
+
+  .demoLine {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
   .selection {
     align-self: center;
     width: 100%;
@@ -447,8 +523,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .grid,
+  .lens,
   .word,
   .points > li,
+  .demoLine,
   .selection,
   .handle,
   .form form > div > *,

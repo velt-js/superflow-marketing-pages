@@ -1,15 +1,11 @@
 // Words, groups and links for the v2 integrations section.
 //
-// They are the shared home-2026 IntegrationsSection's, character for character
-// and link for link. That component keeps them as unexported constants
-// (SECTION_TITLE, SECTION_SUBTITLE, CTA_LABEL, CATEGORIES), so they cannot be
-// imported, and the shared file is not ours to change. They are mirrored here
-// instead: if the shared list changes, change it here too, or export it from
-// there and import it here. The 12 in the subtitle counts Delivery (3),
-// Installation (4) and Task Management (5); Developer lists API surfaces.
+// Matches the live integrations listed in pricing-data.ts (Asana, ClickUp,
+// Monday, Slack, Email, WhatsApp, CMS installs, Webhooks, REST API). Unbuilt
+// task connectors (Trello, Jira) are omitted until they ship in the portal.
 
 export const INTEGRATIONS_TITLE = "Works with your existing tools";
-export const INTEGRATIONS_SUBTITLE = "12 integrations verified, two-way where it counts";
+export const INTEGRATIONS_SUBTITLE = "Two-way sync with your stack, plus webhooks and a REST API.";
 export const INTEGRATIONS_CTA = { label: "View All Integrations", href: "/integrations" } as const;
 
 const INDEX = INTEGRATIONS_CTA.href;
@@ -63,10 +59,8 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
     label: "Task Management",
     tools: [
       { name: "Asana", icon: { kind: "file", src: `${ASSET_BASE}/asana.png` }, href: `${INDEX}/asana` },
-      { name: "Trello", icon: { kind: "file", src: `${ASSET_BASE}/trello.png` }, href: INDEX },
       { name: "Monday.com", icon: { kind: "mark", mark: "monday" }, href: `${INDEX}/monday` },
       { name: "ClickUp", icon: { kind: "file", src: `${ASSET_BASE}/clickup.png` }, href: `${INDEX}/clickup` },
-      { name: "Jira", icon: { kind: "file", src: `${ASSET_BASE}/jira.svg` }, href: INDEX },
     ],
   },
 ];

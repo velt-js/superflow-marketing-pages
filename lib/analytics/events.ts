@@ -40,6 +40,7 @@ export const AnalyticsEvents = {
   PACK_CTA_CLICKED: "pack_cta_clicked",
   AGENT_CARD_EXPANDED: "agent_card_expanded",
   HOME_AGENT_TAB_CLICKED: "home_agent_tab_clicked",
+  HERO_AUDIENCE_SELECTED: "hero_audience_selected",
 } as const;
 
 /** Where in the UI an event originated, attached as an event property. */
