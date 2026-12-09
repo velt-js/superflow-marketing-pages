@@ -33,19 +33,23 @@ export default function V2Hero() {
                 {HERO_HEADLINE.map((line, index) => (
                   <span key={line.before} className={s.line} data-line={index}>
                     <span className={s.word}>{line.before}</span>
-                    <span className={s.space}> </span>
+                    {line.icon ? <span className={s.space}> </span> : null}
                     {line.icon === "bubble" ? (
                       <span className={`${s.icon} ${s.bubbleSlot}`} aria-hidden="true">
                         <span className={s.bubble} />
                       </span>
-                    ) : (
+                    ) : line.icon === "robot" ? (
                       <span className={`${s.icon} ${s.robotSlot}`} aria-hidden="true">
                         {/* eslint-disable-next-line @next/next/no-img-element -- the design's vector, drawn at its own size */}
                         <img src={ROBOT_SRC} alt="" width={60} height={65} className={s.robot} />
                       </span>
-                    )}
-                    <span className={s.space}> </span>
-                    <span className={s.word}>{line.after}</span>
+                    ) : null}
+                    {line.after ? (
+                      <>
+                        <span className={s.space}> </span>
+                        <span className={s.word}>{line.after}</span>
+                      </>
+                    ) : null}
                     {index < HERO_HEADLINE.length - 1 ? <span className={s.space}> </span> : null}
                   </span>
                 ))}

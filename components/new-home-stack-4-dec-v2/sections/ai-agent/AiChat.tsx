@@ -134,6 +134,15 @@ export default function AiChat() {
             </span>
             {AI_CHAT.recheck}
           </p>
+
+          <p className={`${s.step} ${s.ask}`}>{AI_CHAT.sendAsk}</p>
+
+          <div className={`${s.step} ${s.answer}`}>
+            <span className={s.answerAvatar}>
+              <Spark size={11} />
+            </span>
+            <p>{AI_CHAT.sendAnswer}</p>
+          </div>
         </div>
       </div>
     );

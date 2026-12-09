@@ -7,9 +7,9 @@
  * `short` is what a phone shows; the full words stay for screen readers.
  */
 export const BUSYWORK_STEPS = [
-  { full: "Human + agent review", short: "Review" },
-  { full: "Fix with Superflow MCP", short: "Fix with MCP" },
-  { full: "Recheck", short: "Recheck" },
+  { full: "Agents and people review", short: "Review" },
+  { full: "Your AI agent fixes", short: "Fix" },
+  { full: "Agents recheck", short: "Recheck" },
 ] as const;
 
 /** What the AI agent reports, one line per fix, in the panel. Keyed by finding. */

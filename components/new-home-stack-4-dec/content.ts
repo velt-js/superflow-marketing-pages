@@ -45,8 +45,8 @@ export const HERO_PROOF_LINE = "Agents trained on 15,000+ website reviews.";
 
 /* ------------------------------------------------- 2. Busywork, judgment */
 
-export const BUSYWORK_HEADING = "Agents do the busywork. Your team keeps the judgment.";
-export const BUSYWORK_SUB = "Agents check every link and image. Your team checks what needs a person.";
+export const BUSYWORK_HEADING = "Review. Fix. Recheck.";
+export const BUSYWORK_SUB = "Agents and people find the issues. Your AI agent fixes them. Agents recheck.";
 
 /** Who left a pin on the sample page: an agent or a person on the team. */
 export type PinBy = "agent" | "team";
@@ -69,8 +69,8 @@ export const SAMPLE_AGENCY = "Northwind Studio";
 
 /* --------------------------------------------------- 3. Before handoff */
 
-export const BEFORE_EYEBROW = "Before handoff";
-export const BEFORE_HEADING = "Agents review first. Your team decides.";
+export const BEFORE_EYEBROW = "1. Review";
+export const BEFORE_HEADING = "Agents check every page before launch.";
 export const BEFORE_SUB = "Seven agents check every page. Add your own checks. Accept or reject what they find.";
 export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number.";
 
@@ -78,11 +78,11 @@ export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number."
 export type StackCardCopy = { title: string; text: string };
 
 /** Header line for the section, shorter than BEFORE_SUB (which the .md keeps). */
-export const BEFORE_HEADER_SUB = "Seven agents check every page before your team looks.";
+export const BEFORE_HEADER_SUB = "They do the manual checks for you.";
 export const BEFORE_CARDS = {
-  agents: { title: "Seven agents run first", text: "Links, images, mobile, accessibility, spelling and more." },
-  custom: { title: "Add your own checks", text: "Write a rule in plain words." },
-  decide: { title: "Accept or reject each finding", text: "Then add your own comments." },
+  agents: { title: "Seven agents", text: "Links, images, mobile, accessibility, spelling and more." },
+  custom: { title: "Your own checks", text: "Write a rule in plain words." },
+  decide: { title: "You decide", text: "Accept or reject each issue." },
 } as const satisfies Record<string, StackCardCopy>;
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
@@ -114,31 +114,33 @@ export const HANDOFF_APPROVED_AT = "14 Oct, 4:12 pm";
 
 /* ----------------------------------------------------- 5. After launch */
 
-export const AFTER_EYEBROW = "After launch";
-export const AFTER_HEADING = "Maintain your website after launch day.";
+export const AFTER_EYEBROW = "2. Monitor";
+export const AFTER_HEADING = "Agents keep checking after launch.";
 export const AFTER_SUB = "Superflow checks every page daily or weekly, and after each deploy. Your client gets a monthly report.";
-export const AFTER_HEADER_SUB = "Superflow keeps checking every page.";
+export const AFTER_HEADER_SUB = "You hear about a break before your visitors do.";
 export const AFTER_CARDS = {
-  schedule: { title: "Daily or weekly checks", text: "Plus uptime every 5 minutes." },
-  deploy: { title: "Checked again after each deploy", text: "Issues go to Slack or email." },
-  report: { title: "A monthly report for your client", text: "With your logo on it." },
+  schedule: { title: "Daily or weekly", text: "Plus uptime every 5 minutes." },
+  deploy: { title: "After each deploy", text: "New issues go to Slack, email, GitHub or a webhook." },
+  report: { title: "Monthly report", text: "With your logo, ready to share." },
 } as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
 export const AFTER_CTA = "See a sample report";
 
 /* ----------------------------------------------------- 6. Your AI agent */
 
-export const AI_EYEBROW = "Your AI agent";
-export const AI_HEADING = "Hand the fix to your AI agent.";
+export const AI_EYEBROW = "3. Fix with MCP";
+export const AI_HEADING = "Your AI agent fixes the issues.";
 export const AI_SUB = "Claude or Cursor reads each finding over MCP and drafts the fix. You approve it before it ships.";
-export const AI_HEADER_SUB = "It drafts the fix. You approve it before it ships.";
+export const AI_HEADER_SUB = "Claude or Cursor writes the fix. You approve it. Agents recheck.";
 export const AI_CHAT = {
   tool: "Claude",
   ask: `Fix the open Superflow issues on ${SAMPLE_SITE}`,
   answer: "Book a visit goes to a 404. I pointed it to /book in Header.tsx.",
   approve: "Approve change",
   reject: "Reject",
-  recheck: "Superflow checked /services again: fixed",
+  recheck: "Agents checked /services again: fixed",
+  sendAsk: "Add the issues from my own check to Superflow",
+  sendAnswer: `Added 4 comments on ${SAMPLE_SITE}.`,
 } as const;
 
 /* ------------------------------------------------ 7. Ask, with the price */
@@ -152,8 +154,8 @@ export const ASK_TIERS = [FREE_SITE_TIER, PAID_SITE_TIER] as const;
 
 /* ------------------------------------------ 9. Questions and last ask */
 
-export const LAST_ASK_HEADING = "Catch issues before your client does.";
-export const LAST_ASK_SUB = "Free up to 100 pages. No credit card.";
+export const LAST_ASK_HEADING = "Catch issues before your visitors do.";
+export const LAST_ASK_SUB = "No credit card.";
 
 export type StackFaq = { question: string; answer: string };
 

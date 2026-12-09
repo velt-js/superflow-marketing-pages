@@ -6,7 +6,7 @@
 // to change. They are mirrored here instead: if the shared copy changes,
 // change it here too, or export it from there and import it here.
 
-export const TRUST_HEADING = "AI-first, with a human on every decision.";
+export const TRUST_HEADING = "What your security team will ask.";
 
 export const TRUST_CTAS = {
   primary: { label: "Book Demo", href: "/book-demo" },
@@ -14,7 +14,7 @@ export const TRUST_CTAS = {
 } as const;
 
 /** The words in the heading the selection highlight sweeps across. */
-export const TRUST_HIGHLIGHT = "a human";
+export const TRUST_HIGHLIGHT = "security team";
 
 export type TrustPillar = { id: string; title: string; description: string };
 
@@ -41,5 +41,10 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     id: "access-identity",
     title: "Access and identity",
     description: "Roles for Admin, Member, and Guest, per-project access, unlimited guest seats, SSO and SCIM on Enterprise.",
+  },
+  {
+    id: "self-hosting",
+    title: "Self-hosting",
+    description: "Run Superflow in your own cloud. Available on Enterprise.",
   },
 ];

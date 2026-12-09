@@ -28,9 +28,9 @@ export const BUBBLE_TIME_NOW = "just now";
  * picture between its words (`icon`). The pictures are decoration; the h1
  * reads "Faster Reviews with AI checks".
  */
-export const HERO_HEADLINE: readonly { before: string; icon: "bubble" | "robot"; after: string }[] = [
-  { before: "Faster", icon: "bubble", after: "Reviews" },
-  { before: "with", icon: "robot", after: "AI checks" },
+export const HERO_HEADLINE: readonly { before: string; icon?: "bubble" | "robot"; after?: string }[] = [
+  { before: "Review, monitor," },
+  { before: "and fix your site." },
 ];
 
 /** The headline as one plain sentence, for the page's Markdown copy. */
@@ -38,9 +38,9 @@ export const HERO_HEADLINE_TEXT = HERO_HEADLINE.map((line) => `${line.before} ${
 
 /** The three points under the headline. */
 export const HERO_POINTS: readonly string[] = [
-  "Run automated checks",
-  "Review manually with teammates and clients",
-  "Maintain website quality after launch.",
+  "Review: agents and people check every page before launch.",
+  "Monitor: agents keep checking after launch.",
+  "Fix: your AI agent fixes the issues. Agents recheck.",
 ];
 
 /** Placeholder and accessible name of the hero's URL field. */
@@ -59,7 +59,7 @@ export const HERO_TRUSTED_LINE: readonly { text: string; accent?: boolean }[] = 
   { text: "Trusted by " },
   { text: "web", accent: true },
   { text: " and " },
-  { text: "marketing agencies", accent: true },
+  { text: "marketing teams", accent: true },
   { text: "." },
 ];
 
