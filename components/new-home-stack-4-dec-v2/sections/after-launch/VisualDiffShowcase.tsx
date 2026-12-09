@@ -19,14 +19,8 @@ type SceneVariant = "before" | "after" | "highlight";
 
 const SPLIT_MIN = 8;
 const SPLIT_MAX = 92;
-const SPLIT_DEFAULT = 48;
+const SPLIT_DEFAULT = 50;
 const SPLIT_STEP = 5;
-
-const SPLIT_PRESETS: readonly { label: string; pct: number }[] = [
-  { label: "Before", pct: 86 },
-  { label: "50 / 50", pct: 50 },
-  { label: "After", pct: 14 },
-];
 
 function clampSplit(value: number): number {
   return Math.max(SPLIT_MIN, Math.min(SPLIT_MAX, Math.round(value)));
@@ -75,20 +69,14 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
           </div>
           <p className={s.sceneTitle}>Book your skin consultation</p>
           <div className={ctaCls}>
-            <span className={s.scenePrimaryBtn}>Book a visit</span>
-            {isAfter ? (
-              <span className={s.sceneChatOverlap}>Chat widget · Blocked</span>
-            ) : (
-              <span className={s.sceneClearNote}>CTA clear · Chat docked</span>
-            )}
+            <div className={s.sceneBtnRow}>
+              <span className={s.scenePrimaryBtn}>Book a visit</span>
+              {isAfter ? <span className={s.sceneChatOverlap}>Chat widget</span> : null}
+            </div>
+            <span className={isAfter ? s.sceneNoteBad : s.sceneNoteGood}>
+              {isAfter ? "Chat covers the CTA" : "CTA clear, chat docked"}
+            </span>
           </div>
-        </div>
-
-        <div className={s.sceneFoot}>
-          {isAfter ? "v14 · Today 2:14 PM" : "v13 · Yesterday"}
-          <strong className={isAfter ? s.sceneToneBad : s.sceneToneGood}>
-            {isAfter ? "2 regressions found" : "0 regressions"}
-          </strong>
         </div>
       </div>
     );
@@ -128,13 +116,6 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
             </div>
           </div>
         </div>
-
-        <div className={s.sceneFoot}>
-          {isAfter ? "v13 · Yesterday" : "v12 · Tue 11:05 AM"}
-          <strong className={isAfter ? s.sceneToneGood : s.sceneToneBad}>
-            {isAfter ? "Clean baseline" : "1 regression"}
-          </strong>
-        </div>
       </div>
     );
   }
@@ -156,7 +137,7 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
           <span className={`${s.scenePill} ${s.scenePillMuted}`}>/book</span>
         </div>
 
-        <div className={`${s.sceneGrid2} ${s.sceneGridCenter}`}>
+        <div className={s.sceneGrid2}>
           <div className={priceCls}>
             <div className={s.sceneRow}>
               HydraFacial
@@ -181,13 +162,6 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
               <strong>{isAfter ? "Dead link" : "Valid"}</strong>
             </div>
           </div>
-        </div>
-
-        <div className={s.sceneFoot}>
-          {isAfter ? "v12 · Tue 11:05 AM" : "v11 · Mon 9:00 AM"}
-          <strong className={isAfter ? s.sceneToneBad : s.sceneToneGood}>
-            {isAfter ? "1 broken link (HTTP 404)" : "All clinic links 200 OK"}
-          </strong>
         </div>
       </div>
     );
@@ -221,7 +195,7 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
               {isAfter ? "Annual · 3.1:1 fail" : "Annual · 5.4:1 AA"}
             </span>
             <strong className={isAfter ? s.sceneToneBlue : s.sceneToneGood}>
-              {isAfter ? "CMS script changed" : "Toggle crisp"}
+              {isAfter ? "Script changed" : "Toggle crisp"}
             </strong>
           </div>
 
@@ -235,17 +209,10 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
               <strong className={isAfter ? s.sceneFormBtnBad : s.sceneFormBtnOk}>Request SSO Demo</strong>
             </div>
             <div className={isAfter ? s.sceneErrorBar : s.scenePassBar}>
-              {isAfter ? "TypeError: tier handler null" : "Form submits cleanly (200 OK)"}
+              {isAfter ? "TypeError on submit" : "Form submits, 200 OK"}
               <strong>{isAfter ? "Blocked" : "Pass"}</strong>
             </div>
           </div>
-        </div>
-
-        <div className={s.sceneFoot}>
-          {isAfter ? "v14 · Today 3:40 PM" : "v13 · Yesterday"}
-          <strong className={isAfter ? s.sceneToneBad : s.sceneToneGood}>
-            {isAfter ? "2 regressions found" : "0 regressions"}
-          </strong>
         </div>
       </div>
     );
@@ -283,13 +250,6 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
             </div>
           </div>
         </div>
-
-        <div className={s.sceneFoot}>
-          {isAfter ? "v13 · Yesterday" : "v12 · Mon 4:15 PM"}
-          <strong className={isAfter ? s.sceneToneGood : s.sceneToneBad}>
-            {isAfter ? "Clean baseline" : "1 regression"}
-          </strong>
-        </div>
       </div>
     );
   }
@@ -316,7 +276,7 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
           <div className={s.sceneRow}>
             Footer Legal Template
             <span className={`${s.scenePill} ${isAfter ? s.scenePillSolidBlue : s.scenePillMuted}`}>
-              {isAfter ? "v2.4 · Changed" : "v2.3"}
+              {isAfter ? "v2.4" : "v2.3"}
             </span>
           </div>
           <p className={s.sceneSub}>
@@ -332,16 +292,9 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
             </span>
           </div>
           <p className={s.sceneSub}>
-            {isAfter ? "Privacy opt-out link returns 404 on EU locales." : "All EU footer links return 200 OK."}
+            {isAfter ? "Opt-out link returns 404 in the EU." : "All EU footer links return 200 OK."}
           </p>
         </div>
-      </div>
-
-      <div className={s.sceneFoot}>
-        {isAfter ? "v12 · Mon 4:15 PM" : "v11 · Fri 10:00 AM"}
-        <strong className={isAfter ? s.sceneToneBad : s.sceneToneGood}>
-          {isAfter ? "1 EU link broken" : "All EU links valid"}
-        </strong>
       </div>
     </div>
   );
@@ -421,11 +374,11 @@ export function VisualDiffShowcase() {
     return (
       <div className={s.diffFrame}>
         <div className={s.diffGrid}>
-          {/* Left column: snapshot timeline + fixed-height diagnosis boxes */}
+          {/* Left column: snapshot list + what changed / what broke */}
           <div className={s.diffLeft}>
             <div className={s.diffLeftHead}>
               <span className={s.diffLeftTitle}>Snapshot history</span>
-              <span className={s.diffPathPill}>{data.pagePath}</span>
+              <span className={s.diffPath}>{data.pagePath}</span>
             </div>
 
             <div className={s.diffList} role="group" aria-label="Snapshot history">
@@ -436,13 +389,13 @@ export function VisualDiffShowcase() {
                     key={snap.id}
                     type="button"
                     aria-pressed={active}
-                    data-status={snap.status}
                     className={`${s.diffSnapBtn} ${active ? s.diffSnapActive : ""}`}
                     onClick={() => setSelectedId(snap.id)}
                   >
                     <span className={s.diffSnapMain}>
                       <span className={s.diffSnapTop}>
-                        <code className={s.diffSnapVer}>{snap.shortLabel}</code> · {snap.timeLabel}
+                        <code className={s.diffSnapVer}>{snap.shortLabel}</code>
+                        <span className={s.diffSnapTime}>{snap.timeLabel}</span>
                       </span>
                       <span className={s.diffSnapSource}>{snap.source}</span>
                     </span>
@@ -459,9 +412,9 @@ export function VisualDiffShowcase() {
             </div>
 
             <div className={s.diffDiag}>
-              <div className={`${s.diagBox} ${s.diagChanged}`}>
+              <div className={s.diagSection}>
                 <div className={s.diagHead}>
-                  <span className={`${s.diagLabel} ${s.diagLabelBlue}`}>What changed</span>
+                  <span className={s.diagLabel}>What changed</span>
                   <span className={s.diagRange}>
                     {ver.prevLabel} to {ver.shortLabel}
                   </span>
@@ -469,19 +422,21 @@ export function VisualDiffShowcase() {
                 <p className={s.diagText}>{ver.changed}</p>
               </div>
 
-              <div className={`${s.diagBox} ${isClean ? s.diagClean : s.diagBroken}`}>
+              <div className={s.diagSection}>
                 <span className={`${s.diagLabel} ${isClean ? s.diagLabelGreen : s.diagLabelRed}`}>
-                  {isClean ? "Status: Clean baseline" : "What broke"}
+                  {isClean ? "Nothing broke" : "What broke"}
                 </span>
                 <p className={s.diagText}>{ver.broke}</p>
               </div>
             </div>
           </div>
 
-          {/* Right column: visual diff viewer with locked heights in both modes */}
+          {/* Right column: before/after viewer, fixed height in both modes */}
           <div className={s.diffRight}>
             <div className={s.diffViewerHead}>
-              <span className={s.diffCompareTitle}>{ver.compareTitle}</span>
+              <span className={s.diffCompareTitle}>
+                {ver.prevLabel} vs. {ver.shortLabel}
+              </span>
               <div className={s.diffModeGroup} role="group" aria-label="Diff view mode">
                 <button
                   type="button"
@@ -505,20 +460,24 @@ export function VisualDiffShowcase() {
             <div className={s.diffStrip}>
               {isSplit ? (
                 <>
-                  <span className={s.diffStripBefore}>Before: {ver.prevLabel}</span>
-                  <span className={s.diffStripAfter} data-status={ver.status}>
-                    After: {ver.shortLabel} ({ver.statusBadge})
+                  <span className={s.diffStripSide}>
+                    <strong>Before</strong> {ver.prevLabel}
+                    <span className={s.diffStripTime}> · {ver.prevTimeLabel}</span>
+                  </span>
+                  <span className={s.diffStripSide}>
+                    <strong>After</strong> {ver.shortLabel}
+                    <span className={s.diffStripTime}> · {ver.timeLabel}</span>
                   </span>
                 </>
               ) : (
                 <>
-                  <span className={s.diffStripOverlay}>
-                    Overlay: {ver.prevLabel} vs. {ver.shortLabel}
+                  <span className={s.diffStripSide}>
+                    <strong>Changes</strong> since {ver.prevLabel}
                   </span>
                   <span className={s.diffLegend}>
                     <span className={s.diffLegendChanged}>Changed</span>
                     <span className={isClean ? s.diffLegendClean : s.diffLegendBroken}>
-                      {isClean ? "Clean" : "Broke"}
+                      {isClean ? "Fixed" : "Broke"}
                     </span>
                   </span>
                 </>
@@ -528,7 +487,7 @@ export function VisualDiffShowcase() {
             <div
               ref={stageRef}
               role="region"
-              aria-label={`${ver.compareTitle}. ${ver.changed} ${ver.broke}`}
+              aria-label={`${ver.prevLabel} vs. ${ver.shortLabel}. ${ver.changed} ${ver.broke}`}
               className={`${s.diffStage} ${isSplit ? s.diffStageSplit : ""}`}
               onPointerDown={handleStagePointerDown}
               onPointerMove={handleStagePointerMove}
@@ -560,8 +519,8 @@ export function VisualDiffShowcase() {
                       onKeyDown={handleSliderKeyDown}
                     >
                       <svg
-                        width="16"
-                        height="16"
+                        width="14"
+                        height="14"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -579,35 +538,6 @@ export function VisualDiffShowcase() {
                 <div className={s.diffLayer} aria-hidden="true">
                   <SnapshotScene scene={ver.scene} variant="highlight" />
                 </div>
-              )}
-            </div>
-
-            <div className={s.diffFooter}>
-              {isSplit ? (
-                <>
-                  <div className={s.diffPresets} role="group" aria-label="Split position presets">
-                    {SPLIT_PRESETS.map((preset) => {
-                      const active = splitPct === preset.pct;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          aria-pressed={active}
-                          className={`${s.diffPresetBtn} ${active ? s.diffPresetActive : ""}`}
-                          onClick={() => setSplitPct(preset.pct)}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className={s.diffReadout}>Split: {splitPct}%</span>
-                </>
-              ) : (
-                <>
-                  <span className={s.diffFootNote}>Highlighted visual changes and broken elements</span>
-                  <span className={s.diffReadout}>Overlay active</span>
-                </>
               )}
             </div>
           </div>

@@ -331,7 +331,7 @@ test.describe("Superflow homepage quality gate", () => {
     const highlightBtn = afterSection.getByRole("button", { name: "Highlight diff", exact: true });
     const splitBtn = afterSection.getByRole("button", { name: "Split", exact: true });
     await highlightBtn.click();
-    await expect(afterSection).toContainText("Overlay active");
+    await expect(afterSection.locator('[role="slider"]')).toHaveCount(0);
     expect(
       Math.abs((await afterSection.boundingBox())!.height - afterHeightBaseline),
       "Section 2 shifted height when switching to Highlight diff",
