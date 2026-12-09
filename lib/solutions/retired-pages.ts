@@ -18,7 +18,7 @@ export const RETIRED_PAGE_REDIRECTS: ReadonlyArray<readonly [string, string]> = 
   ["/use-case/ux-ui-optimization", "/solutions"],
   ["/user-persona", "/solutions"],
   ["/user-persona/qa-teams", "/solutions/pre-launch-qa"],
-  ["/user-persona/project-managers", "/solutions/site-care"],
+  ["/user-persona/project-managers", "/monitoring"],
   ["/user-persona/founders", "/"],
   ["/user-persona/developers", "/solutions/website-migration-qa"],
   ["/user-persona/product-companies", "/"],
@@ -26,5 +26,10 @@ export const RETIRED_PAGE_REDIRECTS: ReadonlyArray<readonly [string, string]> = 
   ["/user-persona/designers", "/solutions/pre-launch-qa"],
   ["/user-persona/product-managers", "/"],
   ["/user-persona/marketers", "/solutions"],
+  // /solutions/site-care overlapped /monitoring; consolidate onto /monitoring.
+  ["/solutions/site-care", "/monitoring"],
 ];
+
+/** Solution slugs retired in code so CMS entries never resurface in nav/sitemap. */
+export const RETIRED_SOLUTION_SLUGS: ReadonlySet<string> = new Set(["site-care"]);
 
