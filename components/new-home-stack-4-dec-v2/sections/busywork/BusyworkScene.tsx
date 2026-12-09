@@ -403,7 +403,100 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       schedule();
     };
 
+    /** Auto-settle if the reader stops mid-transition (scan or morph wireframe). */
+    const SETTLE_IDLE_MS = 180;
+    const SETTLE_DURATION_MS = 420;
+    let idleTimer: number | null = null;
+    let autoRaf = 0;
+    let autoScrolling = false;
+    let pointerHeld = false;
+    let lastScrollY = window.scrollY;
+    let scrollDir = 1;
+
+    const clearIdle = () => {
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    };
+
+    const cancelAutoScroll = () => {
+      clearIdle();
+      if (autoRaf) {
+        window.cancelAnimationFrame(autoRaf);
+        autoRaf = 0;
+      }
+      autoScrolling = false;
+    };
+
+    const animateScrollTo = (targetY: number) => {
+      cancelAutoScroll();
+      const startY = window.scrollY;
+      const delta = Math.round(targetY) - startY;
+      if (Math.abs(delta) < 2) return;
+      const startTime = performance.now();
+      autoScrolling = true;
+
+      const tick = (now: number) => {
+        const t = clamp((now - startTime) / SETTLE_DURATION_MS, 0, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        window.scrollTo(0, Math.round(startY + delta * eased));
+        if (t < 1) {
+          autoRaf = window.requestAnimationFrame(tick);
+        } else {
+          autoRaf = 0;
+          autoScrolling = false;
+        }
+      };
+      autoRaf = window.requestAnimationFrame(tick);
+    };
+
+    const settleIfMidIntro = () => {
+      idleTimer = null;
+      if (pointerHeld || autoScrolling) return;
+      const { q } = splitProgress(whole());
+      if (q <= 0.02 || q >= 0.99) return;
+      const trackTop = window.scrollY + track.getBoundingClientRect().top + before();
+      const finishForward = scrollDir >= 0 || q >= 0.4;
+      const targetWhole = finishForward ? storyToWhole(0.05) : 0;
+      animateScrollTo(trackTop + targetWhole * range());
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastScrollY) {
+        if (!autoScrolling) scrollDir = y > lastScrollY ? 1 : -1;
+        lastScrollY = y;
+      }
+      schedule();
+      if (autoScrolling) return;
+      clearIdle();
+      const { q } = splitProgress(whole());
+      if (q > 0.02 && q < 0.99) {
+        idleTimer = window.setTimeout(settleIfMidIntro, SETTLE_IDLE_MS);
+      }
+    };
+
+    const onPointerDown = () => {
+      pointerHeld = true;
+      cancelAutoScroll();
+    };
+
+    const onPointerUp = () => {
+      pointerHeld = false;
+      const { q } = splitProgress(whole());
+      if (q > 0.02 && q < 0.99) {
+        clearIdle();
+        idleTimer = window.setTimeout(settleIfMidIntro, SETTLE_IDLE_MS);
+      }
+    };
+
+    const onUserInterrupt = () => {
+      if (autoScrolling) cancelAutoScroll();
+    };
+
     const goTo = (event: MouseEvent) => {
+      cancelAutoScroll();
       const target = STEP_TARGETS[Number((event.currentTarget as HTMLElement).dataset.goto)];
       if (target === undefined) return;
       const top = window.scrollY + track.getBoundingClientRect().top + before() + storyToWhole(target) * range();
@@ -435,11 +528,24 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       if (on === listening) return;
       listening = on;
       if (on) {
-        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", relayout, { passive: true });
+        window.addEventListener("wheel", onUserInterrupt, { passive: true });
+        window.addEventListener("touchstart", onPointerDown, { passive: true });
+        window.addEventListener("touchend", onPointerUp, { passive: true });
+        window.addEventListener("pointerdown", onPointerDown, { passive: true });
+        window.addEventListener("pointerup", onPointerUp, { passive: true });
+        window.addEventListener("keydown", onUserInterrupt);
       } else {
-        window.removeEventListener("scroll", schedule);
+        cancelAutoScroll();
+        window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", relayout);
+        window.removeEventListener("wheel", onUserInterrupt);
+        window.removeEventListener("touchstart", onPointerDown);
+        window.removeEventListener("touchend", onPointerUp);
+        window.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("keydown", onUserInterrupt);
       }
     };
     // Off screen, stop listening, after one last update so a fast scroll
@@ -452,6 +558,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     return () => {
       stopWatching();
       listen(false);
+      cancelAutoScroll();
       resized.disconnect();
       phone.removeEventListener("change", relayout);
       window.cancelAnimationFrame(frame);

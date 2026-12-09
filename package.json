@@ -11,8 +11,12 @@
     "og": "node scripts/og-image/generate-og.mjs",
     "og:pages": "node scripts/og-image/generate-og.mjs --manifest scripts/og-image/pages.json",
     "og:tools": "node scripts/og-image/generate-og.mjs --manifest scripts/og-image/tools.json",
-    "prebuild": "node scripts/check-copy-rules.mjs",
+    "prebuild": "node scripts/check-copy-rules.mjs && node scripts/score-site-quality.mjs",
     "check:copy": "node scripts/check-copy-rules.mjs",
+    "score:site": "node scripts/score-site-quality.mjs",
+    "score:site:md": "node scripts/score-site-quality.mjs --markdown",
+    "test:quality": "playwright test tests/quality",
+    "prepare": "git config core.hooksPath .githooks || true",
     "solutions:validate": "node scripts/solutions-import/validate.mjs",
     "solutions:import": "node --env-file=.env.local scripts/solutions-import/import-to-sanity.mjs"
   },
