@@ -90,20 +90,17 @@
   display: none;
 }
 
-/* Until the story starts, the frame and its address follow the intro
-   (--bw-chrome, written as it plays), the page's own blocks wait under the
-   overlay's twins, and the progress bar is hidden. */
+/* Until the story starts, the frame, its address and the flow track follow
+   the intro (--bw-chrome, written as it plays), so there is never an
+   unlabeled wireframe dead zone. */
 .track[data-armed] .sticky:not([data-intro="story"]) .frame,
-.track[data-armed] .sticky:not([data-intro="story"]) .url {
+.track[data-armed] .sticky:not([data-intro="story"]) .url,
+.track[data-armed] .sticky:not([data-intro="story"]) .flowWrap {
   opacity: var(--bw-chrome, 0);
 }
 
 .track[data-armed] .sticky:not([data-intro="story"]) .page {
   visibility: hidden;
-}
-
-.track[data-armed] .sticky:not([data-intro="story"]) .steps {
-  opacity: 0;
 }
 
 .track[data-armed] .sticky[data-intro="story"] .steps {
@@ -203,7 +200,7 @@
 
 .scene {
   /* The frame's width: as wide as the reference's canvas, and when pinned
-     never taller than the screen (bar, gaps and the 22px browser bar off). */
+     never taller than the screen (header, flow rail, gaps and 22px bar off). */
   --bw-w: min(820px, 100% - 240px);
   position: relative;
   z-index: 1;
@@ -218,7 +215,7 @@
 }
 
 .track[data-armed] .scene {
-  --bw-w: min(820px, 100% - 240px, (100svh - var(--bw-nav) - 190px) * 1.6);
+  --bw-w: min(820px, 100% - 240px, (100svh - var(--bw-nav) - 210px) * 1.6);
 }
 
 .canvas {
@@ -230,15 +227,16 @@
   box-shadow: var(--v2-chip-shadow);
 }
 
-/* The address, over the browser's bar (1px frame + 20px bar). */
+/* The address and multi-site queue cue, over the browser's bar (1px frame + 20px bar). */
 .url {
   position: absolute;
   top: 1px;
-  left: 0;
-  right: 0;
+  left: 56px;
+  right: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   height: 20px;
   color: var(--v2-muted);
   font-family: var(--v2-font-sans);
@@ -248,44 +246,114 @@
   pointer-events: none;
 }
 
-/* ------------------------------------------------------ the progress bar */
+.urlDomain {
+  color: var(--v2-text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-/* Three steps over the frame: a numbered circle and the step's name, on a
-   rounded track the scroll fills. Outlined ahead, filled ink once reached. */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--v2-sp-20);
+.siteQueue {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 19, 0.1);
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------- continuous flow track */
+
+.flowWrap {
   width: var(--bw-w);
-  margin: 0 0 var(--v2-sp-30);
-  padding: 0;
-  list-style: none;
+  margin: 0 0 22px;
   transition: opacity 240ms var(--bw-ease);
 }
 
-.step {
+.flowHead {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 12px;
+}
+
+.flowHeading {
+  margin: 0;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.loopBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--v2-r-pill);
+  background-color: #f7f8fa;
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 19, 0.1);
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease;
+}
+
+.scene[data-done] .loopBadge {
+  background-color: #ecfdf5;
+  box-shadow: inset 0 0 0 1px rgba(20, 168, 101, 0.55);
+  color: #0f7a4a;
+}
+
+/* Single unbroken horizontal flow line connecting the 3 stages. Connecting
+   rails darken smoothly left to right with scroll (--p). */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  flex: 0 0 auto;
   min-width: 0;
 }
 
 .stepButton {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--v2-muted);
   font-family: var(--v2-font-sans);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.25;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
   transition: color 200ms ease;
 }
@@ -300,23 +368,17 @@
   border-radius: 2px;
 }
 
-.stepNum {
-  display: inline-grid;
+.stepDot {
   flex: 0 0 auto;
-  place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--v2-line-strong);
-  color: var(--v2-muted);
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0;
+  background-color: var(--v2-bg);
+  box-shadow: inset 0 0 0 1.5px var(--v2-line-strong);
   transition:
     background-color 200ms ease,
     box-shadow 200ms ease,
-    color 200ms ease;
+    transform 200ms ease;
 }
 
 /* Phones show the short label; the full one stays for screen readers. */
@@ -330,13 +392,13 @@
 
 .step[data-state="current"] .stepButton {
   color: var(--v2-ink);
+  font-weight: 600;
 }
 
-.step[data-state="done"] .stepNum,
-.step[data-state="current"] .stepNum {
+.step[data-state="done"] .stepDot,
+.step[data-state="current"] .stepDot {
   background-color: var(--v2-ink);
-  box-shadow: inset 0 0 0 1px var(--v2-ink);
-  color: var(--v2-bg);
+  box-shadow: inset 0 0 0 1.5px var(--v2-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -345,23 +407,24 @@
   }
 }
 
-/* A rounded gray track per step; the ink fills it with the scroll. */
-.stepLine {
+/* Hairline rail between stages: darkens progressively from light gray to ink
+   as scroll progress (--p) advances across its segment. */
+.flowRail {
   position: relative;
-  display: block;
-  height: 4px;
+  flex: 1 1 24px;
+  height: 2px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 999px;
   background-color: var(--v2-wire);
 }
 
-.stepFill {
+.flowFill {
   position: absolute;
   inset: 0;
-  border-radius: 2px;
+  border-radius: 999px;
   background-color: var(--v2-ink);
   transform-origin: 0 50%;
-  transform: scaleX(clamp(0, var(--p, 1) * 3 - var(--i, 0), 1));
+  transform: scaleX(clamp(0, (var(--p, 1) - var(--from, 0)) / var(--span, 0.35), 1));
 }
 
 /* ------------------------------------------------- the sample page */
@@ -473,9 +536,14 @@
   background-color: var(--v2-frame);
 }
 
-/* Fixed: the button links somewhere now. */
-.scene[data-fixed~="link"] .wButton {
+/* Fixed: Checkout CTA clears the mobile widget and turns active blue. */
+.scene[data-fixed~="mobile"] .wButton {
   background-color: var(--v2-blue);
+  transition-duration: 260ms;
+}
+
+.scene[data-fixed~="privacy"] .wNavBtn {
+  background-color: #0859d4;
   transition-duration: 260ms;
 }
 
@@ -546,10 +614,10 @@
   left: 67%;
 }
 
-/* Alt text, added by the fix: a small tag on each image. */
+/* WCAG contrast pass badge, added by the fix onto the CTA/media cards. */
 .altTag {
   position: absolute;
-  padding: 1px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   background-color: var(--v2-ink);
   color: var(--v2-bg);
@@ -565,7 +633,7 @@
     transform 260ms var(--bw-ease);
 }
 
-.scene[data-fixed~="alt"] .altTag {
+.scene[data-fixed~="wcag"] .altTag {
   opacity: 1;
   transform: none;
   transition-delay: 200ms;
@@ -573,17 +641,17 @@
 
 .alt1 {
   left: 7%;
-  top: 88%;
+  top: 87%;
 }
 
 .alt2 {
   left: 38%;
-  top: 88%;
+  top: 87%;
 }
 
 .alt3 {
   left: 69%;
-  top: 88%;
+  top: 87%;
 }
 
 /* ------------------------------------------------------------ pins */
@@ -618,22 +686,82 @@
   height: 0;
 }
 
-/* The bubble opens from the pin: its tail corner sits on it. */
+/* Visible comment pin anchored on the element itself: blue robot pin for QA
+   agents, ink photo pin for humans. Hides once the bubble shrinks to Fixed /
+   Passed / face. */
+.pinMarker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 3px;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 4px 12px rgba(10, 10, 12, 0.18);
+  overflow: hidden;
+  transform-origin: 0 100%;
+  transition:
+    opacity 200ms var(--bw-ease) 160ms,
+    transform 240ms var(--bw-ease) 160ms;
+}
+
+.pin[data-side="left"] .pinMarker {
+  right: 0;
+  left: auto;
+  border-radius: 50% 50% 3px 50%;
+  transform-origin: 100% 100%;
+}
+
+.agentPin {
+  background-color: #0859d4;
+  color: #ffffff;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 4px 12px rgba(8, 89, 212, 0.34);
+}
+
+.humanPin {
+  background-color: #111215;
+  color: #ffffff;
+}
+
+.pinPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pin:not([data-stage="open"]):not([data-stage="pinned"]) .pinMarker {
+  opacity: 0;
+  transform: scale(0.55);
+  transition-delay: 0ms;
+}
+
+/* The bubble opens from the comment pin: offset past the 24px pin marker so
+   both the pin and the comment bubble stay clearly visible. */
 .bubbleAnchor {
   position: absolute;
-  bottom: 3px;
-  left: 3px;
+  bottom: 0;
+  left: 0;
   width: max-content;
 }
 
 .pin[data-side="left"] .bubbleAnchor {
-  right: 3px;
+  right: 0;
   left: auto;
 }
 
 /* In: after a beat, so the cursor gets there first. Out: at once. */
 .bubbleWrap {
   position: relative;
+  left: 24px;
+  bottom: 16px;
   transform-origin: 0 100%;
   transition:
     opacity 240ms var(--bw-ease) 260ms,
@@ -641,6 +769,8 @@
 }
 
 .pin[data-side="left"] .bubbleWrap {
+  right: 24px;
+  left: auto;
   transform-origin: 100% 100%;
 }
 
@@ -650,11 +780,12 @@
   transition-delay: 0ms;
 }
 
-/* Fixed: the comment shrinks into its chip, so the page stays clear. */
+/* Pinned (previous comment closed) or fixed: bubble folds back into its pin/chip. */
+.pin[data-stage="pinned"] .bubbleWrap,
 .pin[data-stage="fixed"] .bubbleWrap,
 .pin[data-stage="passed"] .bubbleWrap {
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.88);
   transition-delay: 0ms;
 }
 
@@ -666,34 +797,38 @@
   white-space: nowrap;
 }
 
+/* QA Agent comment: unmistakably blue-tinted comment bubble with solid blue
+   robot avatar so visitors tell agents apart from humans in 0.1s. */
+.agentBubble {
+  background-color: #eaf2ff;
+  box-shadow:
+    inset 0 0 0 1.5px #a4c6ff,
+    0 10px 24px rgba(8, 89, 212, 0.14);
+}
+
+.robotAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background-color: #0859d4;
+  color: #ffffff;
+}
+
+/* Human comment: crisp pure white speech bubble with real face photo. */
+.humanBubble {
+  background-color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(18, 18, 19, 0.12),
+    0 10px 26px rgba(18, 18, 19, 0.1);
+}
+
 .bubblePhoto {
   display: block;
   width: 30px;
   height: 30px;
   object-fit: cover;
-}
-
-/* The typo comment: the misspelled word gives way to the right one. */
-.swap {
-  display: inline-grid;
-}
-
-.wordOld,
-.wordNew {
-  grid-area: 1 / 1;
-  transition: opacity 220ms var(--bw-ease);
-}
-
-.wordOld {
-  opacity: 0;
-}
-
-.scene:not([data-fixed~="typo"]) .wordOld {
-  opacity: 1;
-}
-
-.scene:not([data-fixed~="typo"]) .wordNew {
-  opacity: 0;
 }
 
 /* What a fix shrinks to: a white Fixed chip, green Passed once rechecked. */
@@ -738,7 +873,8 @@
 }
 
 .pin[data-stage="hidden"] .chip,
-.pin[data-stage="open"] .chip {
+.pin[data-stage="open"] .chip,
+.pin[data-stage="pinned"] .chip {
   opacity: 0;
   transform: scale(0.85);
   transition-delay: 0ms;
@@ -803,7 +939,8 @@
 }
 
 .pin[data-stage="hidden"] .face,
-.pin[data-stage="open"] .face {
+.pin[data-stage="open"] .face,
+.pin[data-stage="pinned"] .face {
   opacity: 0;
   transform: scale(0.85);
   transition-delay: 0ms;
@@ -1204,6 +1341,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cursor,
+  .pinMarker,
   .bubbleWrap,
   .chip,
   .chip svg,
@@ -1211,8 +1349,6 @@
   .dot,
   .chipFixed,
   .chipPassed,
-  .wordOld,
-  .wordNew,
   .altTag,
   .scan,
   .summary,
@@ -1222,7 +1358,9 @@
   .approveIcon,
   .approveTo,
   .approveDone,
-  .stepButton {
+  .stepButton,
+  .stepDot,
+  .loopBadge {
     transition: none;
   }
 
@@ -1239,32 +1377,43 @@
   }
 
   .track[data-armed] .section {
-    padding-block: calc(var(--bw-nav) + 16px) 16px;
+    padding-block: calc(var(--bw-nav) + 14px) 14px;
   }
 
   .scene,
   .track[data-armed] .scene {
-    --bw-w: min(100%, (100svh - var(--bw-nav) - 136px) * 0.75);
+    --bw-w: min(100%, (100svh - var(--bw-nav) - 160px) * 0.75);
+  }
+
+  .flowWrap {
+    margin-bottom: 14px;
+  }
+
+  .flowHead {
+    margin-bottom: 8px;
+  }
+
+  .flowHeading {
+    font-size: 13.5px;
+  }
+
+  .loopBadge {
+    padding: 2px 7px;
+    font-size: 9.5px;
   }
 
   .steps {
-    gap: var(--v2-sp-10);
-    margin-bottom: var(--v2-sp-20);
-  }
-
-  .step {
-    gap: 10px;
+    gap: 8px;
   }
 
   .stepButton {
-    gap: 7px;
-    font-size: 13px;
+    gap: 6px;
+    font-size: 12.5px;
   }
 
-  .stepNum {
-    width: 22px;
-    height: 22px;
-    font-size: 10px;
+  .stepDot {
+    width: 8px;
+    height: 8px;
   }
 
   .stepFull {
@@ -1281,6 +1430,18 @@
     display: inline;
   }
 
+  .url {
+    left: 44px;
+    right: 8px;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .siteQueue {
+    padding: 1px 5px;
+    font-size: 8.5px;
+  }
+
   .page {
     aspect-ratio: 3 / 4;
   }
@@ -1294,13 +1455,35 @@
     transform: translate(var(--mx), var(--my)) translate(var(--mox), var(--moy));
   }
 
+  .pinMarker {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pin[data-m-side="right"] .pinMarker {
+    right: auto;
+    left: 0;
+    border-radius: 50% 50% 50% 3px;
+    transform-origin: 0 100%;
+  }
+
+  .pin[data-m-side="left"] .pinMarker {
+    right: 0;
+    left: auto;
+    border-radius: 50% 50% 3px 50%;
+    transform-origin: 100% 100%;
+  }
+
   .pin[data-m-side="right"] .bubbleAnchor {
     right: auto;
-    left: 3px;
+    left: 0;
     transform-origin: 0 100%;
   }
 
   .pin[data-m-side="right"] .bubbleWrap {
+    right: auto;
+    left: 20px;
+    bottom: 14px;
     transform-origin: 0 100%;
   }
 
@@ -1330,12 +1513,15 @@
   }
 
   .pin[data-m-side="left"] .bubbleAnchor {
-    right: 3px;
+    right: 0;
     left: auto;
     transform-origin: 100% 100%;
   }
 
   .pin[data-m-side="left"] .bubbleWrap {
+    right: 20px;
+    left: auto;
+    bottom: 14px;
     transform-origin: 100% 100%;
   }
 
@@ -1352,7 +1538,7 @@
 
   /* Smaller comments on the smaller page; still readable. */
   .bubbleAnchor {
-    scale: 0.82;
+    scale: 0.78;
   }
 
   .tip > * {

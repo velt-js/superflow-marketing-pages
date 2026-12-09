@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { AI_CHAT, HERO_AGENTS, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { AI_CHAT, HERO_AGENTS } from "@/components/new-home-stack-4-dec/content";
 import {
   AgentCursor,
   BrowserFrame,
@@ -12,17 +12,20 @@ import {
   prefersReducedMotion,
   watchVisibility,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
+import { useAudience } from "@/components/new-home-stack-4-dec-v2/AudienceContext";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
 import { APPROVER_NAME, CHAT_SOURCE } from "../ai-agent/ai-agent.content";
 import {
-  BUSYWORK_ALT_TAG,
+  BUSYWORK_AGENT_BADGE,
   BUSYWORK_APPROVED,
-  BUSYWORK_SCAN_LABEL,
   BUSYWORK_CHIPS,
   BUSYWORK_FIX_LINES,
+  BUSYWORK_LOOP_LABEL,
+  BUSYWORK_SCAN_LABEL,
+  BUSYWORK_SITES_BY_AUDIENCE,
   BUSYWORK_STEPS,
   BUSYWORK_TEAM_LINE,
-  BUSYWORK_TYPO_FIXED,
+  BUSYWORK_WCAG_TAG,
   busyworkApprove,
   busyworkSummary,
 } from "./busywork.content";
@@ -33,8 +36,15 @@ import { PersonAvatar, PersonCursor } from "./PersonCursor";
 import { FINDING_IDS, placeVars, STORY_PINS, storyAt, type Story } from "./story";
 import s from "./Busywork.module.css";
 
-/** The agent's cursor color: the same one it wears in the hero. */
+const AGENT_COLOR_INDEX: Readonly<Record<string, number>> = {
+  "Data Privacy": 5,
+  "Mobile Inspector": 2,
+  Accessibility: 3,
+};
+
+/** The agent's cursor color: distinct per QA agent across the canvas. */
 function agentColor(who: string) {
+  if (who in AGENT_COLOR_INDEX) return cursorColor(AGENT_COLOR_INDEX[who]);
   const index = HERO_AGENTS.indexOf(who);
   return cursorColor(index < 0 ? 0 : index);
 }
@@ -47,6 +57,12 @@ const FINAL = storyAt(1);
 
 /** The phone layout's media query: the style's one breakpoint. */
 const PHONE_QUERY = "(max-width: 1023px)";
+
+/** Scroll windows for the two connecting rails in Track C (Review -> Fix -> Recheck). */
+const RAIL_SEGMENTS = [
+  { from: 0, span: 0.35 },
+  { from: 0.35, span: 0.33 },
+] as const;
 
 function Check({ size = 10 }: { size?: number }) {
   return (
@@ -70,6 +86,30 @@ function Spark({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
       <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+    </svg>
+  );
+}
+
+/** Crisp robot icon for AI QA agent comments and pins so they separate from humans at a glance. */
+function RobotIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3.5v2.5" />
+      <circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none" />
+      <rect x="4" y="6" width="16" height="13" rx="3.5" />
+      <circle cx="9.2" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="14.8" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <path d="M9.5 15.6h5" />
+    </svg>
+  );
+}
+
+/** Continuous loop icon for the post-deploy repeat badge. */
+function LoopIcon({ size = 11 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+      <path d="M13.5 2.5v3h-3" />
     </svg>
   );
 }
@@ -99,16 +139,16 @@ const WIRES: readonly { id: string; className: string }[] = [
   { id: "card3", className: `${s.wCard} ${s.wCard3}` },
 ];
 
-/** The sample client page: the hero it was scanned from, as gray wireframe blocks, with the alt tags the fix adds. Decorative. */
+/** The sample page: the hero it was scanned from, as gray wireframe blocks, with WCAG pass tags once fixed. Decorative. */
 function SamplePage() {
   return (
     <div className={s.page} aria-hidden="true">
       {WIRES.map((wire) => (
         <span key={wire.id} className={`${s.wire} ${wire.className}`} data-wire={wire.id} />
       ))}
-      <span className={`${s.altTag} ${s.alt1}`}>{BUSYWORK_ALT_TAG}</span>
-      <span className={`${s.altTag} ${s.alt2}`}>{BUSYWORK_ALT_TAG}</span>
-      <span className={`${s.altTag} ${s.alt3}`}>{BUSYWORK_ALT_TAG}</span>
+      <span className={`${s.altTag} ${s.alt1}`}>{BUSYWORK_WCAG_TAG}</span>
+      <span className={`${s.altTag} ${s.alt2}`}>{BUSYWORK_WCAG_TAG}</span>
+      <span className={`${s.altTag} ${s.alt3}`}>{BUSYWORK_WCAG_TAG}</span>
     </div>
   );
 }
@@ -137,13 +177,23 @@ function ScanLayer() {
 }
 
 /**
- * One comment on the page: the click ring, the bubble, and what it shrinks
- * to, so each step leaves less on the page than the one before. A finding
- * shrinks to a Fixed chip, turns Passed when the recheck reaches it, and once
- * the summary says all passed, to a green check. A team comment shrinks to
- * its author's face once the panel hands it to people.
+ * One comment on the page: the click ring, a visible comment pin marker on
+ * the element, the comment bubble (distinct blue robot bubble for QA agents,
+ * crisp white photo bubble for humans), and what it shrinks to once handled.
  */
-function Pin({ id, face, tone, children }: { id: PinId; face?: ReactNode; tone: string; children: ReactNode }) {
+function Pin({
+  id,
+  who,
+  face,
+  tone,
+  children,
+}: {
+  id: PinId;
+  who: string;
+  face?: ReactNode;
+  tone: string;
+  children: ReactNode;
+}) {
   const team = Boolean(face);
   const spot = PIN_SPOTS[id];
   return (
@@ -157,6 +207,9 @@ function Pin({ id, face, tone, children }: { id: PinId; face?: ReactNode; tone: 
       style={{ "--dx": `${spot.d.x}%`, "--dy": `${spot.d.y}%`, "--mx": `${spot.m.x}%`, "--my": `${spot.m.y}%`, "--tone": tone } as CSSProperties}
     >
       <span className={s.ring} aria-hidden="true" />
+      <span className={`${s.pinMarker} ${team ? s.humanPin : s.agentPin}`} aria-hidden="true">
+        {team ? <PersonAvatar who={who} size={18} className={s.pinPhoto} /> : <RobotIcon size={12} />}
+      </span>
       <div className={s.bubbleAnchor}>
         <div className={s.bubbleWrap}>{children}</div>
         {team ? (
@@ -225,6 +278,8 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
  * whole story.
  */
 export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; heading: string }) {
+  const { audienceId } = useAudience();
+  const site = BUSYWORK_SITES_BY_AUDIENCE[audienceId] ?? BUSYWORK_SITES_BY_AUDIENCE.all;
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
@@ -423,88 +478,110 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
         <div ref={stickyRef} className={s.sticky}>
           {hero}
           <section id="busywork" className={s.section} data-story="" aria-labelledby="busywork-heading">
-            <h2 id="busywork-heading" className={s.srOnly}>
-              {heading}
-            </h2>
             <DottedGrid trail className={s.grid} />
             <div className={s.scene} data-scene="" data-step={FINAL.step} data-fixed={FINAL.fixed.join(" ")} data-done="">
-            <ol className={s.steps} data-steps="" style={{ "--p": 1 } as CSSProperties}>
-              {BUSYWORK_STEPS.map((label, index) => {
-                const n = index + 1;
-                const state = n < FINAL.step ? "done" : n === FINAL.step ? "current" : "next";
-                return (
-                  <li
-                    key={label.full}
-                    className={s.step}
-                    data-step-item=""
-                    data-state={state}
-                    aria-current={state === "current" ? "step" : undefined}
-                    style={{ "--i": index } as CSSProperties}
-                  >
-                    <button type="button" className={s.stepButton} data-goto={index} disabled>
-                      <span className={s.stepNum}>{String(n).padStart(2, "0")}</span>
-                      <span className={s.stepFull}>{label.full}</span>
-                      <span className={s.stepShort} aria-hidden="true">
-                        {label.short}
-                      </span>
-                    </button>
-                    <span className={s.stepLine} aria-hidden="true">
-                      <span className={s.stepFill} />
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+              <div className={s.flowWrap}>
+                <div className={s.flowHead}>
+                  <h2 id="busywork-heading" className={s.flowHeading}>
+                    {heading}
+                  </h2>
+                  <span className={s.loopBadge}>
+                    <LoopIcon size={11} />
+                    <span>{BUSYWORK_LOOP_LABEL}</span>
+                  </span>
+                </div>
 
-            <div className={s.canvas}>
-              <BrowserFrame skeleton="none" className={s.frame} style={{ width: "100%" }}>
-                <SamplePage />
-              </BrowserFrame>
-              <span className={s.url} aria-hidden="true">
-                {SAMPLE_SITE}
-              </span>
-
-              <div className={s.scanClip} aria-hidden="true">
-                <span className={s.scan} data-scan="" />
+                <ol className={s.steps} data-steps="" style={{ "--p": 1 } as CSSProperties}>
+                  {BUSYWORK_STEPS.map((label, index) => {
+                    const n = index + 1;
+                    const state = n < FINAL.step ? "done" : n === FINAL.step ? "current" : "next";
+                    const seg = RAIL_SEGMENTS[index];
+                    return (
+                      <Fragment key={label.full}>
+                        <li
+                          className={s.step}
+                          data-step-item=""
+                          data-state={state}
+                          aria-current={state === "current" ? "step" : undefined}
+                        >
+                          <button type="button" className={s.stepButton} data-goto={index} disabled>
+                            <span className={s.stepDot} aria-hidden="true" />
+                            <span className={s.stepFull}>{label.full}</span>
+                            <span className={s.stepShort} aria-hidden="true">
+                              {label.short}
+                            </span>
+                          </button>
+                        </li>
+                        {seg ? (
+                          <li
+                            className={s.flowRail}
+                            aria-hidden="true"
+                            style={{ "--from": seg.from, "--span": seg.span } as CSSProperties}
+                          >
+                            <span className={s.flowFill} />
+                          </li>
+                        ) : null}
+                      </Fragment>
+                    );
+                  })}
+                </ol>
               </div>
 
-              <ul className={s.pins} aria-label={SAMPLE_SITE}>
-                {STORY_PINS.map(({ id, pin }) => {
-                  const team = pin.by === "team";
-                  return (
-                    <Pin
-                      key={id}
-                      id={id}
-                      face={team ? <PersonAvatar who={pin.who} size={32} className={s.facePhoto} /> : undefined}
-                      tone={team ? "var(--v2-ink)" : `var(--v2-c-${agentColor(pin.who)})`}>
-                      {team ? (
-                        <CommentBubble
-                          author={pin.who}
-                          avatar={<PersonAvatar who={pin.who} size={30} className={s.bubblePhoto} />}
-                          time={BUBBLE_TIME_NOW}
-                          width="auto"
-                          className={s.bubble}
-                        >
-                          {pin.text}
-                        </CommentBubble>
-                      ) : (
-                        <CommentBubble author={pin.who} agent={pin.who} time={BUBBLE_TIME_NOW} width="auto" className={s.bubble}>
-                          {id === "typo" ? (
-                            <span className={s.swap}>
-                              <span className={s.wordOld}>{pin.text}</span>
-                              <span className={s.wordNew} aria-hidden="true">
-                                {BUSYWORK_TYPO_FIXED}
+              <div className={s.canvas}>
+                <BrowserFrame skeleton="none" className={s.frame} style={{ width: "100%" }}>
+                  <SamplePage />
+                </BrowserFrame>
+                <div className={s.url} aria-hidden="true">
+                  <span className={s.urlDomain}>{site.domain}</span>
+                  <span className={s.siteQueue}>{site.queue}</span>
+                </div>
+
+                <div className={s.scanClip} aria-hidden="true">
+                  <span className={s.scan} data-scan="" />
+                </div>
+
+                <ul className={s.pins} aria-label={site.domain}>
+                  {STORY_PINS.map(({ id, pin }) => {
+                    const team = pin.by === "team";
+                    return (
+                      <Pin
+                        key={id}
+                        id={id}
+                        who={pin.who}
+                        face={team ? <PersonAvatar who={pin.who} size={32} className={s.facePhoto} /> : undefined}
+                        tone={team ? "var(--v2-ink)" : "#0859d4"}
+                      >
+                        {team ? (
+                          <CommentBubble
+                            author={pin.who}
+                            avatar={<PersonAvatar who={pin.who} size={30} className={s.bubblePhoto} />}
+                            time={BUBBLE_TIME_NOW}
+                            width="auto"
+                            className={`${s.bubble} ${s.humanBubble}`}
+                          >
+                            {pin.text}
+                          </CommentBubble>
+                        ) : (
+                          <CommentBubble
+                            author={pin.who}
+                            agent={pin.who}
+                            badge={BUSYWORK_AGENT_BADGE}
+                            avatar={
+                              <span className={s.robotAvatar}>
+                                <RobotIcon size={16} />
                               </span>
-                            </span>
-                          ) : (
-                            pin.text
-                          )}
-                        </CommentBubble>
-                      )}
-                    </Pin>
-                  );
-                })}
-              </ul>
+                            }
+                            time={BUBBLE_TIME_NOW}
+                            width="auto"
+                            className={`${s.bubble} ${s.agentBubble}`}
+                          >
+                            {pin.text}
+                          </CommentBubble>
+                        )}
+                      </Pin>
+                    );
+                  })}
+                </ul>
 
               <div className={s.cursors} aria-hidden="true">
                 {STORY_PINS.map(({ id, pin }) => (

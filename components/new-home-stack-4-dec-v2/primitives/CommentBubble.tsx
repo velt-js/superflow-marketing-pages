@@ -17,6 +17,7 @@ export function CommentBubble({
   time,
   agent,
   avatar,
+  badge,
   width = "md",
   className,
   style,
@@ -24,24 +25,27 @@ export function CommentBubble({
 }: {
   author: string;
   time?: string;
-  /** Agent name; shows its icon as the avatar. */
+  /** Agent name; shows its icon as the avatar when no custom avatar is given. */
   agent?: string;
   avatar?: ReactNode;
+  /** Optional short pill beside the author (for example, "AI"). */
+  badge?: string;
   width?: "md" | "auto";
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
 }) {
   try {
-    const tint = agent ? agentColors(agent).tint : undefined;
+    const tint = agent && !avatar ? agentColors(agent).tint : undefined;
     return (
       <div className={[s.bubble, width === "auto" ? s.auto : "", className].filter(Boolean).join(" ")} style={style}>
         <span className={s.avatar} style={tint ? { backgroundColor: tint } : undefined} aria-hidden="true">
-          {agent ? <AgentIcon name={agent} size={16} /> : avatar}
+          {avatar ?? (agent ? <AgentIcon name={agent} size={16} /> : null)}
         </span>
         <div className={s.body}>
           <p className={s.meta}>
             <span className={s.author}>{author}</span>
+            {badge ? <span className={s.badge}>{badge}</span> : null}
             {time ? <span className={s.time}>{time}</span> : null}
           </p>
           <p className={s.message}>{children}</p>

@@ -2,8 +2,10 @@
 // comments come from BUSYWORK_PINS and the chat's tool name and ask from
 // AI_CHAT, both in components/new-home-stack-4-dec/content.ts.
 
+import type { HeroAudienceId } from "../../content";
+
 /**
- * The three steps of the story, in the progress bar above the picture.
+ * The three stages of the continuous flow line above the picture.
  * `short` is what a phone shows; the full words stay for screen readers.
  */
 export const BUSYWORK_STEPS = [
@@ -12,21 +14,31 @@ export const BUSYWORK_STEPS = [
   { full: "Superflow rechecks", short: "Recheck" },
 ] as const;
 
+/** Quiet loop indicator on the right of the flow header; illuminates once Recheck passes. */
+export const BUSYWORK_LOOP_LABEL = "Repeats after every deploy";
+
+/** Browser bar domain and multi-site queue cue, tailored to the selected hero tab. */
+export const BUSYWORK_SITES_BY_AUDIENCE: Record<HeroAudienceId, { domain: string; queue: string }> = {
+  all: { domain: "lumieremedspa.com/checkout", queue: "1 of 24 sites" },
+  agencies: { domain: "brightsmile.com/book", queue: "1 of 24 client sites" },
+  "web-teams": { domain: "meridiancloud.com/checkout", queue: "1 of 18 sites" },
+};
+
 /** What the AI agent reports, one line per fix, in the panel. Keyed by finding. */
 export const BUSYWORK_FIX_LINES = {
-  link: "Pointed Book a visit to /book",
-  typo: "Changed “recieve” to “receive”",
-  alt: "Added alt text to 3 images",
+  privacy: "Gated Meta Pixel behind consent banner",
+  mobile: "Moved chat widget clear of Checkout CTA",
+  wcag: "Raised CTA contrast to 5.2:1 (WCAG AA)",
 } as const;
 
 /** The panel's last line: what it leaves to people. */
-export const BUSYWORK_TEAM_LINE = "Left tone and design to your team";
+export const BUSYWORK_TEAM_LINE = "Left pricing copy and campaign photo to your team";
 
-/** The typo, fixed, as the Proofreader's comment shows it once the fix lands. */
-export const BUSYWORK_TYPO_FIXED = "“receive”";
+/** The small pass tag added to media/CTA cards once WCAG contrast passes. */
+export const BUSYWORK_WCAG_TAG = "AA 5.2:1";
 
-/** The small tag each image gets once it has alt text. */
-export const BUSYWORK_ALT_TAG = "alt";
+/** Short label pill shown on AI agent comments to separate them from human comments. */
+export const BUSYWORK_AGENT_BADGE = "AI";
 
 /** The chip a fixed comment shrinks to: Fixed, then Passed once rechecked. */
 export const BUSYWORK_CHIPS = { fixed: "Fixed", passed: "Passed" } as const;
