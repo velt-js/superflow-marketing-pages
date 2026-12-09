@@ -1,4 +1,4 @@
-// /llms-full.txt — the expanded companion to /llms.txt (referenced from
+// /llms-full.txt - the expanded companion to /llms.txt (referenced from
 // robots.txt). Where llms.txt is a link index, this endpoint inlines
 // the content itself so an agent gets everything in one fetch:
 //
@@ -6,7 +6,7 @@
 //   data modules the /pricing page uses (so it can never drift),
 // - title + meta description for every Sanity-backed landing page,
 // - the full text of every blog post, flattened server-side with
-//   GROQ's pt::text() — one query per document type, no N+1.
+//   GROQ's pt::text() - one query per document type, no N+1.
 
 import { NextResponse } from "next/server";
 
@@ -26,8 +26,10 @@ import {
 import type { SolutionPage } from "@/lib/solutions/types";
 import { TIERS } from "@/components/pricing/pricing-data";
 import {
+  AI_CREDITS_INCLUDED,
   SITE_AGENTS_AVAILABILITY,
   SITE_AGENTS_CAPABILITIES,
+  SITE_AGENTS_NAME,
   SITE_AGENTS_PRICE_LABEL,
   FREE_SITE_TIER,
 } from "@/components/pricing-2026/site-agents-data";
@@ -161,10 +163,10 @@ async function fetchSolutionPages(): Promise<SolutionPage[]> {
 }
 
 /**
- * The /solutions index plus one row per page: the nav label linked, then the
- * meta description (the hero subhead stands in when a page has none). One
- * field per row: the two strings share sentences, so joining them repeats
- * the same sentence twice.
+ * The /solutions index plus one bullet per page: the nav label linked, then the
+ * meta description (the hero subhead stands in when a page has none). Only one
+ * description field is shown: the two strings share sentences, so joining them
+ * repeats the same sentence twice.
  */
 function solutionsSection(pages: SolutionPage[]): string {
   const rows = [
@@ -195,13 +197,13 @@ function pricingSection(): string {
 
   return `## Pricing
 
-Simple, predictable pricing. Superflow is priced per team seat. Guests and clients are free and unlimited on every plan. Yearly billing is two months free.
+Simple pricing. Pay per team seat, and pay only for pages you scan. Guests and clients are free and unlimited on every plan. Yearly billing is two months free.
 
 ${plans}
 
-Every site includes basic monitoring and version history for free, on all plans: ${FREE_SITE_TIER.description.charAt(0).toLowerCase()}${FREE_SITE_TIER.description.slice(1)}
+Human reviews, guest approvals, and unchanged pages use 0 credits on every plan: ${FREE_SITE_TIER.description.charAt(0).toLowerCase()}${FREE_SITE_TIER.description.slice(1)}
 
-Full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}. ${SITE_AGENTS_AVAILABILITY} Not available on Starter. It adds:
+${SITE_AGENTS_NAME} are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page scanned). ${SITE_AGENTS_AVAILABILITY} Each credit includes:
 
 ${capabilities}
 `;
@@ -280,7 +282,7 @@ export async function GET() {
     "",
     "> Superflow is a website and creative-asset review tool for agencies and marketing teams. Teams leave contextual feedback on live websites, videos, PDFs, images, and Lottie animations, record videos, sync tasks to PM tools, run AI agent reviews, and ship faster with fewer review rounds.",
     "",
-    `Comments go to Slack and email on every plan and sync two-way with Asana, ClickUp, and Monday on the Growth plan and above; Superflow also works with Webflow and Google Tag Manager. AI QA agents catch issues (spelling, layout, links, brand) before clients do: every site gets basic monitoring for free, and full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}. The link index version of this file is at ` +
+    `Comments go to Slack and email on every plan and sync two-way with Asana, ClickUp, and Monday on the Growth plan and above; Superflow also works with Webflow and Google Tag Manager. AI QA agents catch issues (spelling, layout, links, brand) before clients do: ${SITE_AGENTS_NAME} are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page), with ${AI_CREDITS_INCLUDED.starter} free on Starter, ${AI_CREDITS_INCLUDED.growth}/month on Growth, and ${AI_CREDITS_INCLUDED.scale}/month on Scale, while unchanged pages and human reviews are free. The link index version of this file is at ` +
       `${SITE_URL}/llms.txt`,
     "",
     pricingSection(),

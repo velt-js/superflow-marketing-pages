@@ -1,18 +1,16 @@
-// /pricing — 2026 light redesign. Static page (no Sanity); tier copy +
-// comparison-table content live in components/pricing/pricing-data.ts,
-// the per-site monitoring price and wording in
-// components/pricing-2026/site-agents-data.ts, and FAQ copy in
-// components/pricing-2026/faq-data.ts.
+// /pricing: Zen v2 light-canvas pricing page. Static page (no Sanity); tier
+// copy and comparison-table rows live in components/pricing/pricing-data.ts,
+// AI page credit pricing lives in components/pricing-2026/site-agents-data.ts,
+// and FAQ copy lives in components/pricing-2026/faq-data.ts.
 
-import SiteNav from "@/components/home-2026/SiteNav";
-import SiteFooter from "@/components/home-2026/SiteFooter";
-import TestimonialsSection from "@/components/home-2026/TestimonialsSection";
-import FaqSection from "@/components/home-2026/FaqSection";
+import V2Root from "@/components/new-home-stack-4-dec-v2/V2Root";
+import V2Nav from "@/components/new-home-stack-4-dec-v2/nav/V2Nav";
+import Footer from "@/components/new-home-stack-4-dec-v2/sections/Footer";
 import IntercomButton from "@/components/home/IntercomButton";
-import ListingHero from "@/components/listing-2026/ListingHero";
 import PricingTiers from "@/components/pricing-2026/PricingTiers";
-import PricingComparisonTable from "@/components/pricing-2026/PricingComparisonTable";
 import SiteAgentsSection from "@/components/pricing-2026/SiteAgentsSection";
+import PricingComparisonTable from "@/components/pricing-2026/PricingComparisonTable";
+import PricingFaq from "@/components/pricing-2026/PricingFaq";
 import {
   SITE_AGENTS_AVAILABILITY,
   SITE_AGENTS_CAPABILITIES_SENTENCE,
@@ -36,28 +34,20 @@ import {
 
 export const revalidate = 60;
 
-// The headline and its paragraph: the whole pricing model in plain words.
-const HERO_HEADING = "Simple, predictable pricing";
-const HERO_SUBHEADING =
-  `Pay per team seat. Guests and clients review for free. Basic monitoring and version history are free on every site. Unlock full monitoring and version history for $${SITE_AGENTS_PRICE_USD}/site/month.`;
-
-// No em dashes in visible copy.
-const PAGE_TITLE = "Pricing: Simple Seat & Site Pricing | Superflow";
-const PAGE_DESCRIPTION = `Pay per team seat with unlimited free guests. Every site includes basic monitoring and version history for free, or unlock full monitoring and version history for $${SITE_AGENTS_PRICE_USD}/site/month.`;
+const PAGE_TITLE = "Pricing: Simple Seat & Page Credit Pricing | Superflow";
+const PAGE_DESCRIPTION = `Simple pricing. Pay per team seat with unlimited free guests, and pay only for AI pages scanned (${SITE_AGENTS_PRICE_LABEL}, 1 credit = 1 page).`;
 
 /**
  * Images for the two Product nodes below.
  *
  * `image` is REQUIRED on Product: without it Search Console reports the item
- * invalid and drops it from rich results entirely, which is what happened to
- * both of these between 2026-08-08 and 2026-09-17. Google also asks for more
+ * invalid and drops it from rich results entirely. Google also asks for more
  * than one aspect ratio, so this is the wide card and the square mark rather
  * than either alone.
  *
  * `/brand/logo.png` is the square one on purpose, not `/logo.png`: the brand
  * file carries an opaque background plate and literal hex fills, built for
- * renderers outside this site (see README.md). The other one is transparent
- * and disappears on a dark surface.
+ * renderers outside this site (see README.md).
  *
  * Absolute URLs, because a consumer of this JSON-LD has no base to resolve a
  * relative path against.
@@ -74,7 +64,7 @@ const PRICING_PRODUCT_SCHEMA = {
   "@type": "Product",
   name: "Superflow",
   description:
-    "Superflow plans - Starter (free), Growth, Scale, and Enterprise. Pay per team seat; guests are free. Every site includes basic monitoring and version history for free.",
+    "Superflow plans: Starter (free), Growth, Scale, and Enterprise. Pay per team seat with unlimited free guests, plus included monthly AI page credits.",
   brand: { "@id": ORG_ID },
   image: PRODUCT_IMAGES,
   url: `${SITE_URL}/pricing`,
@@ -82,35 +72,34 @@ const PRICING_PRODUCT_SCHEMA = {
     const offerUrl = tier.cta.href.startsWith("http")
       ? tier.cta.href
       : `${SITE_URL}${tier.cta.href}`;
-    const base: Record<string, unknown> = {
+    return {
       "@type": "Offer",
       name: tier.name,
       url: offerUrl,
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    };
-    base.price = tier.annualPrice;
-    base.priceSpecification = {
-      "@type": "UnitPriceSpecification",
       price: tier.annualPrice,
       priceCurrency: "USD",
-      unitText: "per seat per month, billed yearly",
+      availability: "https://schema.org/InStock",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: tier.annualPrice,
+        priceCurrency: "USD",
+        unitText:
+          tier.monthlyPrice === "0"
+            ? "free forever"
+            : "per seat per month, billed yearly",
+      },
     };
-    return base;
   }),
 };
 
-// Separate Product schema for full monitoring and version history, the
-// per-site price (in components/pricing-2026/site-agents-data.ts, also shown
-// in the monitoring section, the comparison table and the pricing FAQ).
+// Separate Product schema for AI page credits ($0.20 per page scanned,
+// 1 credit = 1 page), sourced from components/pricing-2026/site-agents-data.ts.
 const SITE_AGENTS_PRODUCT_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Product",
   name: `Superflow ${SITE_AGENTS_NAME}`,
-  description: `Full monitoring and version history for a site in Superflow, at ${SITE_AGENTS_PRICE_LABEL}. ${SITE_AGENTS_AVAILABILITY} Includes ${SITE_AGENTS_CAPABILITIES_SENTENCE}.`,
+  description: `${SITE_AGENTS_NAME} in Superflow at ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page scanned). ${SITE_AGENTS_AVAILABILITY} Includes ${SITE_AGENTS_CAPABILITIES_SENTENCE}.`,
   brand: { "@id": ORG_ID },
-  // The agents are sold on this page and have no artwork of their own, so
-  // they carry the same pair rather than an invented image.
   image: PRODUCT_IMAGES,
   url: `${SITE_URL}/pricing`,
   offers: [
@@ -125,7 +114,7 @@ const SITE_AGENTS_PRODUCT_SCHEMA = {
         "@type": "UnitPriceSpecification",
         price: SITE_AGENTS_PRICE_USD,
         priceCurrency: "USD",
-        unitText: "per site per month",
+        unitText: "per page scanned",
       },
     },
   ],
@@ -148,7 +137,7 @@ export const metadata = buildPageMetadata({
 
 export default function PricingPage() {
   return (
-    <main>
+    <V2Root>
       {/* Breadcrumb emitted by the hand-rolled PRICING_BREADCRUMB block
           below, so PageJsonLd is called without a trail to avoid a
           duplicate BreadcrumbList. */}
@@ -162,19 +151,17 @@ export default function PricingPage() {
       <JsonLd id="ld-pricing-faq" data={PRICING_FAQ_SCHEMA} />
       <JsonLd id="ld-pricing-breadcrumb" data={PRICING_BREADCRUMB} />
 
-      <SiteNav />
-      <ListingHero heading={HERO_HEADING} subheading={HERO_SUBHEADING} hideCta />
-
-      <BillingProvider>
-        <PricingTiers />
-        <SiteAgentsSection />
-        <PricingComparisonTable />
-      </BillingProvider>
-
-      <TestimonialsSection />
-      <FaqSection items={PRICING_FAQ_ITEMS} />
-      <SiteFooter />
+      <V2Nav />
+      <main>
+        <BillingProvider>
+          <PricingTiers />
+          <SiteAgentsSection />
+          <PricingComparisonTable />
+          <PricingFaq items={PRICING_FAQ_ITEMS} />
+        </BillingProvider>
+      </main>
+      <Footer />
       <IntercomButton />
-    </main>
+    </V2Root>
   );
 }

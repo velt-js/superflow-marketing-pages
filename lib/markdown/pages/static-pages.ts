@@ -12,6 +12,7 @@
 import type { AgentDoc, AgentDocSection } from "../types";
 import { SECTIONS, TIERS, type CellValue } from "@/components/pricing/pricing-data";
 import {
+  AI_CREDITS_INCLUDED,
   SITE_AGENTS_AVAILABILITY,
   SITE_AGENTS_CAPABILITIES,
   SITE_AGENTS_NAME,
@@ -154,7 +155,7 @@ function placingFacts(): NonNullable<AgentDoc["facts"]> {
     {
       label: "Integrations",
       value:
-        "Email and Slack on every plan; Asana, ClickUp, Monday.com, webhooks, and the REST API on Growth and above. Installs on Webflow, WordPress, Shopify, Framer, and custom sites. MCP for Claude, Cursor, and coding agents.",
+        "Email and Slack on every plan; Asana, ClickUp, and Monday.com on Growth and above; webhooks and the REST API on Scale and above. Installs on Webflow, WordPress, Shopify, Framer, and custom sites. MCP for Claude, Cursor, and coding agents.",
     },
     {
       label: "Guest accounts required",
@@ -163,7 +164,7 @@ function placingFacts(): NonNullable<AgentDoc["facts"]> {
     { label: "Free tier", value: "Yes. Starter is $0 forever." },
     {
       label: "Pricing model",
-      value: `Per team seat (from $${GROWTH_ANNUAL_PRICE}/seat/mo billed yearly); guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}. Enterprise covers 25+ sites, SSO, SCIM, VPN staging, HIPAA with BAA, and self-hosting.`,
+      value: `Per team seat (from $${GROWTH_ANNUAL_PRICE}/seat/mo billed yearly); guests and unchanged pages are free. AI page credits are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page scanned), with ${AI_CREDITS_INCLUDED.starter} free on Starter, ${AI_CREDITS_INCLUDED.growth}/month on Growth, and ${AI_CREDITS_INCLUDED.scale}/month on Scale. Enterprise covers 25+ seats or 1,000+ pages/month, custom volume credit pools, SSO, SCIM, VPN staging, HIPAA with BAA, and self-hosting.`,
     },
   ];
 }
@@ -247,7 +248,10 @@ function monitoringDoc(): AgentDoc {
       { label: "Schedules", value: SCHEDULES.map((schedule) => schedule.label).join(", ") },
       { label: "Also runs", value: "When a page changes" },
       { label: "Code on the site", value: "None. Agents check from the outside." },
-      { label: "Price", value: `Basic monitoring free on every site. ${SITE_AGENTS_NAME}: ${SITE_AGENTS_AVAILABILITY}` },
+      {
+        label: "Price",
+        value: `${SITE_AGENTS_NAME} (${SITE_AGENTS_PRICE_LABEL}, 1 credit = 1 page): ${SITE_AGENTS_AVAILABILITY} Unchanged pages and human reviews use 0 credits.`,
+      },
     ],
     sections: [
       {
@@ -404,22 +408,30 @@ function stackHomeDoc(version: "home" | "draft"): AgentDoc {
 function pricingDoc(): AgentDoc {
   const tierRows = TIERS.map((tier) => [
     tier.name,
-    tier.customPrice ? tier.monthlyPrice : `$${tier.monthlyPrice}/seat/mo`,
-    tier.customPrice ? tier.annualPrice : `$${tier.annualPrice}/seat/mo`,
+    tier.customPrice
+      ? tier.monthlyPrice
+      : tier.monthlyPrice === "0"
+        ? "$0"
+        : `$${tier.monthlyPrice}/seat/mo`,
+    tier.customPrice
+      ? tier.annualPrice
+      : tier.annualPrice === "0"
+        ? "$0"
+        : `$${tier.annualPrice}/seat/mo`,
     tier.bestFor,
   ]);
 
   return {
     title: "Superflow pricing",
-    summary: `Simple, predictable pricing. Pay per team seat; guests and clients review for free. Basic monitoring and version history are free on every site, and full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}.`,
+    summary: `Simple pricing. Pay per team seat; pay only for pages you scan. Guests and unchanged pages are free. AI page credits are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page), with ${AI_CREDITS_INCLUDED.starter} free on Starter, ${AI_CREDITS_INCLUDED.growth}/month on Growth, and ${AI_CREDITS_INCLUDED.scale}/month on Scale.`,
     path: "/pricing",
     kind: "Pricing page",
     facts: [
       { label: "Billing model", value: "Per seat, billed monthly or yearly (yearly is two months free)" },
-      { label: "Free tier", value: "Yes, the Starter plan, $0 forever" },
+      { label: "Free tier", value: `Yes, the Starter plan, $0 forever with ${AI_CREDITS_INCLUDED.starter} free AI page credits` },
       {
-        label: "Sites",
-        value: `Every site includes basic monitoring and version history for free. Full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}. ${SITE_AGENTS_AVAILABILITY}`,
+        label: "AI page credits",
+        value: `1 credit = 1 page scanned at ${SITE_AGENTS_PRICE_LABEL}. ${SITE_AGENTS_AVAILABILITY} Unchanged pages and human reviews use 0 credits.`,
       },
       {
         label: "Client seats needed",
@@ -438,12 +450,12 @@ function pricingDoc(): AgentDoc {
       },
       {
         heading: `${WATCH_NAME} (free)`,
-        body: [`Included on every site, on all plans: ${FREE_SITE_TIER.description.charAt(0).toLowerCase()}${FREE_SITE_TIER.description.slice(1)}`],
+        body: [`Included on every plan: ${FREE_SITE_TIER.description.charAt(0).toLowerCase()}${FREE_SITE_TIER.description.slice(1)}`],
       },
       {
         heading: `${SITE_AGENTS_NAME} (${SITE_AGENTS_PRICE_LABEL})`,
         body: [
-          `${SITE_AGENTS_AVAILABILITY} Not available on Starter. Upgrading a site is instant; moving it back to basic monitoring takes effect at the end of the billing cycle. No usage limits.`,
+          `1 credit = 1 page scanned across desktop and mobile. ${SITE_AGENTS_AVAILABILITY} Unchanged pages, human reviews, and guest approvals use 0 credits.`,
         ],
         bullets: SITE_AGENTS_CAPABILITIES.map(
           (capability) => `**${capability.label}.** ${capability.description}`,
@@ -563,7 +575,7 @@ function calculatorDoc(): AgentDoc {
       {
         heading: "What this page does",
         body: [
-          "Takes your review volume and billing rate and estimates the billable hours agents give back from the manual QA pass, set against the per-site agents price published on /pricing.",
+          `Takes your review volume and billing rate and estimates the billable hours agents give back from the manual QA pass, set against the per-page AI credit pricing (${SITE_AGENTS_PRICE_LABEL}, 1 credit = 1 page) published on /pricing.`,
         ],
       },
     ],

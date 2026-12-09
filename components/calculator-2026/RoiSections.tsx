@@ -5,10 +5,11 @@
 // Three sections, composed under the CostSection calculator:
 //   RoiHowItWorks - the four steps behind the calculator's math
 //   RoiOutputs    - what each of the three result numbers means
-//   RoiCost       - the per-site QA agents price set against the recovery
+//   RoiCost       - the per-page AI credits price set against the recovery
 
 import styles from "./RoiSections.module.css";
 import {
+  AI_CREDITS_INCLUDED,
   SITE_AGENTS_CAPABILITIES_SENTENCE,
   SITE_AGENTS_PRICE_LABEL,
   SITE_AGENTS_PRICE_USD,
@@ -60,9 +61,9 @@ const OUTPUTS = [
 
 /** The cost side of the ROI story, read from the /pricing data module. */
 const COST_POINTS = [
-  `Basic monitoring and version history are free on every site. Full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}, one flat price per site, so the cost is known before the month starts.`,
-  `Full monitoring adds ${SITE_AGENTS_CAPABILITIES_SENTENCE}.`,
-  "Seats are per team member and guests are free on every plan, so clients and external reviewers never add to the bill.",
+  `AI page credits are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page scanned), with ${AI_CREDITS_INCLUDED.starter} free on Starter, ${AI_CREDITS_INCLUDED.growth}/month on Growth, and ${AI_CREDITS_INCLUDED.scale}/month on Scale.`,
+  `Each credit covers ${SITE_AGENTS_CAPABILITIES_SENTENCE}.`,
+  "Unchanged pages, human reviews, and guest approvals use 0 credits, and seats are per team member only.",
 ];
 
 /**
@@ -120,7 +121,7 @@ export function RoiOutputs() {
 }
 
 /**
- * "Set that against what it costs" - the flat per-site agents price next
+ * "Set that against what it costs" - the per-page AI credits price next
  * to the recovery, closing the ROI argument with the /pricing figures.
  */
 export function RoiCost() {
@@ -133,10 +134,11 @@ export function RoiCost() {
               Set that against what it costs
             </h2>
             <p className={styles.costLede}>
-              Superflow is priced per team seat, guests are free, every site
-              gets basic monitoring for free, and full monitoring is
-              ${SITE_AGENTS_PRICE_USD} per site per month. Full monitoring on
-              ten client sites costs at most ${SITE_AGENTS_PRICE_USD * 10} a
+              Superflow is priced per team seat, guests and unchanged pages are
+              free, and AI page scans are {SITE_AGENTS_PRICE_LABEL} (1 credit =
+              1 page, with {AI_CREDITS_INCLUDED.growth} credits/month included
+              on Growth and {AI_CREDITS_INCLUDED.scale} on Scale). Scanning 500
+              changed pages costs ${Math.round(SITE_AGENTS_PRICE_USD * 500)} a
               month while the calculator above shows five or six figures
               recovered per year.
             </p>

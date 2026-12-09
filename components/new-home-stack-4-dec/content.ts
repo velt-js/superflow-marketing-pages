@@ -22,7 +22,11 @@
 
 import { FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
 import { TIERS } from "@/components/pricing/pricing-data";
-import { FREE_SITE_TIER, PAID_SITE_TIER } from "@/components/pricing-2026/site-agents-data";
+import {
+  AI_CREDITS_INCLUDED,
+  FREE_SITE_TIER,
+  PAID_SITE_TIER,
+} from "@/components/pricing-2026/site-agents-data";
 
 export const STACK_HOME_PATH = "/new-home-stack-4-dec";
 
@@ -158,7 +162,7 @@ export const AI_CHAT = {
 
 /* ------------------------------------------------ 7. Ask, with the price */
 
-export const ASK_HEADING = `Free on every site. ${PAID_SITE_TIER.price} a site for full monitoring.`;
+export const ASK_HEADING = `Free to start. ${PAID_SITE_TIER.price} a page for AI reviews.`;
 export const ASK_SUB = `Team seats from ${SEAT_FROM}. Guests review free.`;
 export const ASK_CTA = HERO_CTA;
 export const ASK_SMALL_PRINT = HERO_SMALL_PRINT;
@@ -198,7 +202,7 @@ export function buildStackFaq(priceLabel: string): StackFaq[] {
     },
     {
       question: "What does it cost after the free scan?",
-      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Team seats start at ${SEAT_FROM}; clients and stakeholders review free. Enterprise covers 25+ sites, VPN staging, and self-hosting.`,
+      answer: `AI page credits are ${priceLabel} (1 credit = 1 page scanned). Starter includes ${AI_CREDITS_INCLUDED.starter} free credits, Growth includes ${AI_CREDITS_INCLUDED.growth}/month, and Scale includes ${AI_CREDITS_INCLUDED.scale}/month. Unchanged pages and human reviews are free. Team seats start at ${SEAT_FROM}; clients and stakeholders review free. Enterprise covers 25+ seats or 1,000+ pages/month, custom credit pools, SSO, VPN staging, and self-hosting.`,
     },
     {
       question: "Does it make a site compliant?",
