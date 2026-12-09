@@ -123,6 +123,27 @@ import {
   WATCH_AREAS,
   buildMonitoringHomeFaq,
 } from "@/components/monitoring-home-2026/content";
+import {
+  CLIENT_SETUP_OPTIONS,
+  FLAGSHIP_USE_CASES,
+  FREE_TOOLS_MCP_HREF,
+  GUARDRAILS,
+  HOSTED_MCP_ALIAS_URL,
+  HOSTED_MCP_URL,
+  LOCAL_MCP_CMD,
+  LOCAL_MCP_LOGIN_CMD,
+  LOCAL_MCP_PACKAGE,
+  MCP_DOCS_HREF,
+  MCP_FAQ_ITEMS,
+  MCP_PAGE_DESCRIPTION,
+  MCP_PAGE_PATH,
+  MCP_PAGE_TITLE,
+  PLAN_AVAILABILITY,
+  PLAYBOOKS,
+  PLAYBOOKS_EXTRAS_NOTE,
+  TOOL_CATEGORIES,
+  TRY_MCP_URL,
+} from "@/components/mcp-2026/content";
 import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
@@ -185,6 +206,7 @@ function nextStepsSection(): AgentDocSection {
   return {
     heading: "Where to go next",
     bullets: [
+      `MCP Server for Claude, Cursor, and coding agents: ${SITE_URL}${MCP_PAGE_PATH}.md`,
       `Pricing: ${SITE_URL}/pricing.md`,
       `Solutions by client and job: ${SITE_URL}/solutions.md`,
       `Always-on monitoring: ${SITE_URL}/monitoring.md`,
@@ -779,12 +801,119 @@ function sampleReportDoc(): AgentDoc {
   };
 }
 
+/** /mcp, read from components/mcp-2026/content.ts so HTML and /mcp.md never drift. */
+function mcpDoc(): AgentDoc {
+  return {
+    title: `Superflow ${MCP_PAGE_TITLE}`,
+    summary: MCP_PAGE_DESCRIPTION,
+    path: MCP_PAGE_PATH,
+    kind: "Feature page",
+    facts: [
+      {
+        label: "Hosted remote server",
+        value: `${HOSTED_MCP_URL} (Streamable HTTP, OAuth 2.1 + PKCE or Bearer API key; alias ${HOSTED_MCP_ALIAS_URL})`,
+      },
+      {
+        label: "Local stdio bridge",
+        value: `${LOCAL_MCP_CMD} (package ${LOCAL_MCP_PACKAGE}, Node.js 20+; browser login via ${LOCAL_MCP_LOGIN_CMD} or SUPERFLOW_API_KEY=sf_pat_...)`,
+      },
+      {
+        label: "No-account sandbox",
+        value: `${TRY_MCP_URL} (read-only, exposes run_site_preview and get_site_preview on any public URL)`,
+      },
+      {
+        label: "Capabilities",
+        value: "104 task-shaped tools (45 read + 56 write), 4 slash playbooks, 11 workflow prompts, and 6 readable MCP resources",
+      },
+      {
+        label: "Plan availability",
+        value: `${PLAN_AVAILABILITY.starter.plan} (${PLAN_AVAILABILITY.starter.price}): ${PLAN_AVAILABILITY.starter.access}. ${PLAN_AVAILABILITY.paid.plan} (${PLAN_AVAILABILITY.paid.price}): ${PLAN_AVAILABILITY.paid.access}.`,
+      },
+      {
+        label: "Full documentation",
+        value: `${SITE_URL}${MCP_DOCS_HREF}`,
+      },
+    ],
+    sections: [
+      {
+        heading: "Six core workflows",
+        body: [
+          "The Superflow Product MCP server is organized around six workflows agencies and web teams run directly inside Claude, Cursor, ChatGPT, and Gemini CLI.",
+        ],
+        bullets: FLAGSHIP_USE_CASES.map(
+          (item) =>
+            `**${item.number}. ${item.title}**: ${item.description} Key tools: ${item.tools.join(", ")}. Example prompt: "${item.prompt}"`,
+        ),
+      },
+      {
+        heading: "Connect in 30 seconds",
+        body: [
+          `Use the hosted Streamable HTTP endpoint (${HOSTED_MCP_URL}) for zero local install with OAuth 2.1 + PKCE, or run the local stdio bridge (${LOCAL_MCP_CMD}) for editor JSON configs and CI pipelines.`,
+        ],
+        table: {
+          headers: ["Client", "Transport", "Setup"],
+          rows: CLIENT_SETUP_OPTIONS.map((option) => [
+            option.label,
+            option.transportBadge,
+            clean(option.code.replace(/\s+/g, " ")),
+          ]),
+        },
+      },
+      {
+        heading: "Built-in playbooks and resources",
+        body: [PLAYBOOKS_EXTRAS_NOTE],
+        bullets: PLAYBOOKS.map(
+          (playbook) =>
+            `**${playbook.command}** (${playbook.badge}): ${playbook.description} Tools: ${playbook.tools.join(", ")}.`,
+        ),
+      },
+      {
+        heading: "104 task-shaped tools across 6 areas",
+        body: [
+          "45 read tools and 56 write tools organized by operational workflow instead of raw REST endpoints.",
+        ],
+        bullets: TOOL_CATEGORIES.map(
+          (category) =>
+            `**${category.label}**: ${category.tools.map((tool) => `${tool.name} (${tool.mode})`).join(", ")}.`,
+        ),
+      },
+      {
+        heading: "Security, scopes, and guardrails",
+        bullets: GUARDRAILS.map(
+          (item) => `**${item.title}** (${item.badge}): ${item.description}`,
+        ),
+      },
+      {
+        heading: "Plan availability",
+        bullets: [
+          `**${PLAN_AVAILABILITY.starter.plan} (${PLAN_AVAILABILITY.starter.price})**: ${PLAN_AVAILABILITY.starter.access}. ${PLAN_AVAILABILITY.starter.detail}`,
+          `**${PLAN_AVAILABILITY.paid.plan} (${PLAN_AVAILABILITY.paid.price})**: ${PLAN_AVAILABILITY.paid.access}. ${PLAN_AVAILABILITY.paid.detail}`,
+        ],
+      },
+      {
+        heading: "Separate Free Tools MCP server",
+        body: [
+          `Looking for no-auth SEO, structured data, and utility tools instead of authenticated workspace management? Superflow publishes a separate public Free Tools MCP server at ${SITE_URL}${MCP_PATH}; reference at ${SITE_URL}${FREE_TOOLS_MCP_HREF}.md.`,
+        ],
+      },
+    ],
+    faq: MCP_FAQ_ITEMS.map(({ question, answer }) => ({ question, answer })),
+    related: [
+      { title: "Pricing", path: "/pricing" },
+      { title: "Site monitoring", path: MONITORING_PATH },
+      { title: "Security and privacy", path: "/security" },
+      { title: "Free Tools MCP and API", path: FREE_TOOLS_MCP_HREF },
+    ],
+  };
+}
+
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [HOME_PATH]: () => stackHomeDoc("home"),
   [MONITORING_HOME_PATH]: monitoringHomeBackupDoc,
   [NEW_HOME_PATH]: homeBackupDoc,
   [STACK_HOME_PATH]: () => stackHomeDoc("draft"),
+  [MCP_PAGE_PATH]: mcpDoc,
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,

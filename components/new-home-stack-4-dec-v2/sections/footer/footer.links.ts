@@ -31,6 +31,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "AI Review Agents", href: `${FEATURE_PATH}ai-review-agents` },
       { label: "Brand Memory", href: `${FEATURE_PATH}memory` },
       { label: "Ask AI", href: `${FEATURE_PATH}ask-ai` },
+      { label: "MCP Server", href: "/mcp" },
     ],
   },
   {

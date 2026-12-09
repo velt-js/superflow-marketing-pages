@@ -105,10 +105,23 @@ test.describe("Superflow homepage quality gate", () => {
     });
     expect(insecureLinks).toEqual([]);
 
-    // 4. Hero "7 Agents" dropdown must NOT overlap the primary submit CTA
+    // 4. Hero "7 Agents" dropdown must cause ZERO layout shift and must NOT overlap the primary submit CTA
+    const heroSection = page.locator('section[aria-labelledby="v2-hero-heading"]');
+    const heroSelection = page.locator("[data-hero-selection]");
     const agentsToggle = page.locator("[data-hero-agents] button[aria-expanded]");
+    const agentsPopover = page.locator("[data-hero-agents-popover]");
     const agentsList = page.locator("[data-hero-agents] ul");
     await expect(agentsToggle).toBeVisible();
+    // Wait for fonts and hero entrance row animations to settle before recording baseline geometry.
+    await page.evaluate(() => document.fonts.ready);
+    await heroSubmit.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).catch(() => undefined));
+    await agentsToggle.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).catch(() => undefined));
+
+    const ctaBefore = await heroSubmit.boundingBox();
+    const selectionBefore = await heroSelection.boundingBox();
+    expect(ctaBefore, "Hero primary CTA baseline bounding box missing").not.toBeNull();
+    expect(selectionBefore, "Hero selection baseline bounding box missing").not.toBeNull();
+
     await agentsToggle.click();
     await expect(agentsToggle).toHaveAttribute("aria-expanded", "true");
     await expect(agentsList).toBeVisible();
@@ -116,22 +129,66 @@ test.describe("Superflow homepage quality gate", () => {
     await expect
       .poll(async () => (await agentsList.boundingBox())?.height ?? 0, { timeout: 2000 })
       .toBeGreaterThan(120);
-    // Let the max-height / padding transition settle before measuring overlap.
-    await page.waitForTimeout(300);
+    // Let the popover opacity/transform transition settle before measuring geometry.
+    await page.waitForTimeout(250);
 
     const listBox = await agentsList.boundingBox();
-    const ctaBox = await heroSubmit.boundingBox();
+    const popoverBox = await agentsPopover.boundingBox();
+    const ctaAfter = await heroSubmit.boundingBox();
+    const selectionAfter = await heroSelection.boundingBox();
+    const heroBox = await heroSection.boundingBox();
     expect(listBox, "Expanded Hero agents list bounding box missing").not.toBeNull();
-    expect(ctaBox, "Hero primary CTA bounding box missing").not.toBeNull();
+    expect(popoverBox, "Expanded Hero agents popover bounding box missing").not.toBeNull();
+    expect(ctaAfter, "Hero primary CTA bounding box missing after click").not.toBeNull();
+    expect(selectionAfter, "Hero selection bounding box missing after click").not.toBeNull();
+    expect(heroBox, "Hero section bounding box missing").not.toBeNull();
+
+    // Zero layout shift on CTA and selection frame
+    expect(
+      Math.abs(ctaAfter!.y - ctaBefore!.y),
+      "Opening Hero 7 Agents shifted primary Scan CTA vertically",
+    ).toBeLessThanOrEqual(0.5);
+    expect(
+      Math.abs(ctaAfter!.height - ctaBefore!.height),
+      "Opening Hero 7 Agents changed primary Scan CTA height",
+    ).toBeLessThanOrEqual(0.5);
+    expect(
+      Math.abs(selectionAfter!.y - selectionBefore!.y),
+      "Opening Hero 7 Agents shifted HeroSelection vertically",
+    ).toBeLessThanOrEqual(0.5);
+    expect(
+      Math.abs(selectionAfter!.height - selectionBefore!.height),
+      "Opening Hero 7 Agents resized HeroSelection",
+    ).toBeLessThanOrEqual(0.5);
+
+    // Zero overlap with the primary Scan CTA (both popover card and inner list)
     const overlapX = Math.max(
       0,
-      Math.min(listBox!.x + listBox!.width, ctaBox!.x + ctaBox!.width) - Math.max(listBox!.x, ctaBox!.x),
+      Math.min(listBox!.x + listBox!.width, ctaAfter!.x + ctaAfter!.width) - Math.max(listBox!.x, ctaAfter!.x),
     );
     const overlapY = Math.max(
       0,
-      Math.min(listBox!.y + listBox!.height, ctaBox!.y + ctaBox!.height) - Math.max(listBox!.y, ctaBox!.y),
+      Math.min(listBox!.y + listBox!.height, ctaAfter!.y + ctaAfter!.height) - Math.max(listBox!.y, ctaAfter!.y),
     );
     expect(overlapX * overlapY, "Open Hero 7 Agents list overlaps the primary Scan CTA").toBe(0);
+
+    const popoverOverlapX = Math.max(
+      0,
+      Math.min(popoverBox!.x + popoverBox!.width, ctaAfter!.x + ctaAfter!.width) -
+        Math.max(popoverBox!.x, ctaAfter!.x),
+    );
+    const popoverOverlapY = Math.max(
+      0,
+      Math.min(popoverBox!.y + popoverBox!.height, ctaAfter!.y + ctaAfter!.height) -
+        Math.max(popoverBox!.y, ctaAfter!.y),
+    );
+    expect(popoverOverlapX * popoverOverlapY, "Open Hero 7 Agents popover overlaps the primary Scan CTA").toBe(0);
+
+    // Popover fits vertically inside hero without clipping
+    expect(
+      popoverBox!.y + popoverBox!.height,
+      "Open Hero 7 Agents popover extends below hero clip boundary",
+    ).toBeLessThanOrEqual(heroBox!.y + heroBox!.height);
 
     await agentsToggle.click();
     await expect(agentsToggle).toHaveAttribute("aria-expanded", "false");
@@ -634,6 +691,63 @@ test.describe("Superflow homepage quality gate", () => {
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(1);
+
+      // Opening Hero "7 Agents" on narrow mobile keeps 0px horizontal overflow, zero shift, zero overlap, and zero clipping
+      const cookieDecline = page.locator("button", { hasText: "Decline" });
+      if (await cookieDecline.isVisible().catch(() => false)) {
+        await cookieDecline.click();
+        await page.waitForTimeout(150);
+      }
+      const heroSection = page.locator('section[aria-labelledby="v2-hero-heading"]');
+      const heroSubmit = heroSection.locator('button[type="submit"]').first();
+      const agentsToggle = page.locator("[data-hero-agents] button[aria-expanded]");
+      const agentsPopover = page.locator("[data-hero-agents-popover]");
+      await page.evaluate(() => document.fonts.ready);
+      await heroSubmit.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).catch(() => undefined));
+      await agentsToggle.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).catch(() => undefined));
+
+      const readDocRect = () =>
+        heroSubmit.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { docY: r.top + window.scrollY, height: r.height };
+        });
+
+      const ctaBefore = await readDocRect();
+      await agentsToggle.click();
+      await expect(agentsToggle).toHaveAttribute("aria-expanded", "true");
+      await expect(agentsPopover).toBeVisible();
+      await page.waitForTimeout(250);
+
+      const overflowOpen = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflowOpen, `Mobile ${vp.name} overflowed horizontally with 7 Agents open`).toBeLessThanOrEqual(1);
+
+      const ctaAfterDoc = await readDocRect();
+      const ctaAfter = await heroSubmit.boundingBox();
+      const popoverBox = await agentsPopover.boundingBox();
+      const heroBox = await heroSection.boundingBox();
+      expect(ctaAfter).not.toBeNull();
+      expect(popoverBox).not.toBeNull();
+      expect(heroBox).not.toBeNull();
+      expect(Math.abs(ctaAfterDoc.docY - ctaBefore.docY)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(ctaAfterDoc.height - ctaBefore.height)).toBeLessThanOrEqual(0.5);
+      const mobOverlapX = Math.max(
+        0,
+        Math.min(popoverBox!.x + popoverBox!.width, ctaAfter!.x + ctaAfter!.width) -
+          Math.max(popoverBox!.x, ctaAfter!.x),
+      );
+      const mobOverlapY = Math.max(
+        0,
+        Math.min(popoverBox!.y + popoverBox!.height, ctaAfter!.y + ctaAfter!.height) -
+          Math.max(popoverBox!.y, ctaAfter!.y),
+      );
+      expect(mobOverlapX * mobOverlapY, `Mobile ${vp.name} 7 Agents popover overlapped primary CTA`).toBe(0);
+      expect(
+        popoverBox!.y + popoverBox!.height,
+        `Mobile ${vp.name} 7 Agents popover clipped at bottom of hero`,
+      ).toBeLessThanOrEqual(heroBox!.y + heroBox!.height);
+
+      await agentsToggle.click();
+      await expect(agentsToggle).toHaveAttribute("aria-expanded", "false");
 
       // Scroll to Fix with MCP (#your-ai-agent) and Pricing (#ask) and confirm no surprise dark flip
       await page.locator("#your-ai-agent").scrollIntoViewIfNeeded();
