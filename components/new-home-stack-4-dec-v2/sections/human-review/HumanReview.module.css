@@ -1,9 +1,9 @@
 /*
- * Human review: header, then three tall light cards with a caption under
- * each, built like Before handoff's row. Picture motion: the base style is
- * the finished picture; JS sets data-story="waiting" (first frame) and then
- * "play" (transitions and short keyframes with per-part delays). Only
- * transform, opacity and colors move.
+ * Human review: header, then three tall light cards, built like Before
+ * handoff's row. Picture motion: the base style is the finished picture;
+ * JS sets data-story="waiting" (first frame) and then "play" (transitions
+ * and short keyframes with per-part delays). Only transform, opacity and
+ * colors move.
  */
 
 /* ------------------------------------------------------------ header */
@@ -112,11 +112,6 @@
   justify-content: center;
   margin-top: auto;
   padding-top: var(--v2-sp-40);
-}
-
-.caption {
-  margin-top: var(--v2-sp-25);
-  max-width: 420px;
 }
 
 @media (hover: hover) and (pointer: fine) {

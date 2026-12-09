@@ -36,11 +36,9 @@ export type ExampleUseCase = {
   beforeCustomCheck: string;
   beforeFindings: readonly Finding[];
   beforeTeamComment: { who: string; text: string };
-  beforeCaptions: { agents: string; custom: string; decide: string };
   humanTagPin: { who: string; text: string };
   humanMobileComment: string;
   humanGuestComment: string;
-  humanCaptions: { tag: string; mobile: string; guest: string };
   deployRows: readonly DeployRow[];
   reportText: string;
   aiChat: {
@@ -81,19 +79,9 @@ const MED_SPA_BASE: Omit<ExampleUseCase, "busyworkQueue" | "reportText"> = {
     { agent: "Your check", text: "No disclaimer on /laser-resurfacing", decision: "accept" },
   ],
   beforeTeamComment: { who: "Sam", text: "Swap the hero photo for the Q4 shoot." },
-  beforeCaptions: {
-    agents: "A first scan of lumieremedspa.com finds 13 issues.",
-    custom: "A rule for Lumiere Med Spa, checked on every page.",
-    decide: "3 accepted, 1 rejected, and a note from Sam.",
-  },
   humanTagPin: { who: "Copywriter", text: "Lead with membership pricing above fold" },
   humanMobileComment: "Can the button say Book a consult?",
   humanGuestComment: "Love the new treatment photos.",
-  humanCaptions: {
-    tag: "Your copywriter flags a heading on lumieremedspa.com.",
-    mobile: "Dana Wells comments on a button from a phone.",
-    guest: "Dana Wells from Lumiere Med Spa joins as a guest.",
-  },
   deployRows: [
     { path: "/checkout", time: "2:14 pm" },
     { path: "/treatments", time: "11:30 am" },
@@ -138,19 +126,9 @@ const ENTERPRISE_FLEET: ExampleUseCase = {
     { agent: "Your check", text: "OneTrust loads late on /de/pricing", decision: "accept" },
   ],
   beforeTeamComment: { who: "Sam", text: "Replace the legacy UI in the hero." },
-  beforeCaptions: {
-    agents: "A first scan of meridiancloud.com finds 13 issues.",
-    custom: "A rule for Meridian Cloud, checked on every region.",
-    decide: "3 accepted, 1 rejected, and a note from Sam.",
-  },
   humanTagPin: { who: "Copywriter", text: "Lead with Enterprise SSO tier on /pricing" },
   humanMobileComment: "Can this button say Request a demo?",
   humanGuestComment: "Legal copy on /de/pricing looks good.",
-  humanCaptions: {
-    tag: "Your copywriter flags a heading on meridiancloud.com.",
-    mobile: "Priya Nair comments on a button from a phone.",
-    guest: "Priya Nair from Legal joins with no seat needed.",
-  },
   deployRows: [
     { path: "/de/pricing", time: "2:14 pm" },
     { path: "/enterprise", time: "11:30 am" },

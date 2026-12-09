@@ -9,6 +9,7 @@ import {
 import { AudienceText } from "../AudienceContext";
 import { MonoLabel, PillButton, Reveal, RevealGroup, RuledHeading, V2Section, V2Text } from "../primitives";
 import { DeployPicture, ReportPicture, SchedulePicture } from "./after-launch/Pictures";
+import { VisualDiffShowcase } from "./after-launch/VisualDiffShowcase";
 import { REPORT_TEXT_BY_AUDIENCE, SAMPLE_REPORT_HREF } from "./after-launch/afterLaunch.content";
 import s from "./after-launch/AfterLaunch.module.css";
 
@@ -30,7 +31,8 @@ const CARDS: readonly { key: string; title: string; text: ReactNode; picture: Re
  * 05 / After launch, in the reference site's news-card layout. The header
  * puts the big heading on the left and the intro with the sample
  * report pill on the right. Under it, three cards: a picture panel, a 24px
- * title, and one muted line.
+ * title, and one muted line, followed by the featured full-width visual
+ * change history and diff showcase.
  *
  * Motion is small: the header fades up, the cards rise in
  * with a stagger, and each picture plays one short story once in view.
@@ -69,6 +71,14 @@ export default function AfterLaunch() {
             </li>
           ))}
         </RevealGroup>
+
+        <Reveal className={s.diffFeature}>
+          <VisualDiffShowcase />
+          <div className={`${s.cardLead} ${s.diffLead}`}>
+            <h3 className={s.cardTitle}>{AFTER_CARDS.history.title}.</h3>{" "}
+            <p className={s.cardText}>{AFTER_CARDS.history.text}</p>
+          </div>
+        </Reveal>
       </V2Section>
     );
   } catch {

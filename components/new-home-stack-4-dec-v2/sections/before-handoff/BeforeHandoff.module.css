@@ -1,6 +1,6 @@
 /*
- * Before handoff: header, then three tall light cards with a caption under
- * each. Picture motion: the base style is the finished picture; JS sets
+ * Before handoff: header, then a 2x2 bento grid of four light cards.
+ * Picture motion: the base style is the finished picture; JS sets
  * data-story="waiting" (start frame) and then "play" (transitions with
  * per-part delays). Only transform, opacity and colors move.
  */
@@ -40,8 +40,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--v2-sp-20);
+  align-items: stretch;
 }
 
 .item {
@@ -68,8 +69,8 @@
   flex: 1;
   flex-direction: column;
   box-sizing: border-box;
-  min-height: 460px;
-  padding: 40px 36px;
+  min-height: 440px;
+  padding: 36px 34px;
   overflow: hidden;
   border-radius: var(--v2-r-card);
   background-color: var(--v2-surface);
@@ -78,7 +79,7 @@
 
 .cardLead {
   margin: 0;
-  max-width: 340px;
+  max-width: 440px;
   font-family: var(--v2-font-sans);
   font-size: 18px;
   line-height: 1.5;
@@ -110,12 +111,7 @@
   display: flex;
   justify-content: center;
   margin-top: auto;
-  padding-top: var(--v2-sp-40);
-}
-
-.caption {
-  margin-top: var(--v2-sp-25);
-  max-width: 420px;
+  padding-top: var(--v2-sp-35);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -157,7 +153,7 @@
 
 .agents {
   width: 100%;
-  max-width: 320px;
+  max-width: 380px;
 }
 
 .agentList {
@@ -342,7 +338,7 @@
 
 .check {
   width: 100%;
-  max-width: 330px;
+  max-width: 380px;
 }
 
 .checkBox {
@@ -459,7 +455,7 @@
 .decide {
   position: relative;
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   padding-bottom: 46px;
 }
 
@@ -608,6 +604,241 @@
     transform 0.6s var(--v2-ease-pop) var(--note);
 }
 
+/* --------------------------------------------------------- 4. trigger */
+
+.trigger {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+}
+
+.triggerGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.triggerPill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 0;
+  padding: 0 9px;
+  box-sizing: border-box;
+  border: 1px solid rgba(18, 18, 19, 0.1);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--v2-text);
+  font-family: var(--v2-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.triggerPill:hover {
+  background-color: #ffffff;
+  color: var(--v2-ink);
+}
+
+.triggerPill:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.triggerPill[aria-pressed="true"] {
+  border-color: rgba(8, 89, 212, 0.5);
+  background-color: #ffffff;
+  color: var(--v2-ink);
+  box-shadow: 0 1px 3px rgba(8, 89, 212, 0.14);
+}
+
+.triggerIcon {
+  flex: 0 0 auto;
+  color: var(--v2-muted);
+  transition: color 150ms ease;
+}
+
+.triggerPill[aria-pressed="true"] .triggerIcon {
+  color: var(--v2-blue);
+}
+
+.triggerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.triggerFlow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.triggerFlow::before,
+.triggerFlow::after {
+  content: "";
+  width: 0;
+  border-left: 1px dashed rgba(8, 89, 212, 0.48);
+}
+
+.triggerFlow::before {
+  height: 14px;
+}
+
+.triggerFlow::after {
+  height: 10px;
+}
+
+.triggerChip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--v2-r-pill);
+  background-color: #e8f0fe;
+  color: var(--v2-blue);
+  font-family: var(--v2-font-code);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.triggerQueue {
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #e5e7ec;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.triggerQueueHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.triggerQueueTitle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.triggerQueueTitle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: var(--v2-blue);
+}
+
+.triggerBadge {
+  display: inline-block;
+  min-width: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--v2-r-pill);
+  background-color: #f5f5f7;
+  color: #424242;
+  font-family: var(--v2-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.triggerTime {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--v2-meta);
+  font-family: var(--v2-font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.triggerEvent {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+  background-color: #f8f9fb;
+  color: #1d1d1f;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.42;
+  overflow-wrap: break-word;
+}
+
+.triggerQueueFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 20px;
+  margin-top: 10px;
+  white-space: nowrap;
+}
+
+.triggerDomain {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--v2-blue);
+  font-family: var(--v2-font-code);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.triggerLive {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  color: #046c4e;
+  font-family: var(--v2-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .check .char::after,
   .check .field,
@@ -618,14 +849,18 @@
   .agents .result {
     animation: none;
   }
+
+  .triggerPill,
+  .triggerIcon {
+    transition: none;
+  }
 }
 
 /* ------------------------------------------------------------ sizes */
 
-@media (max-width: 1399px) {
+@media (max-width: 1100px) {
   .card {
-    min-height: 470px;
-    padding: 45px 30px;
+    padding: 32px 26px;
   }
 }
 
@@ -640,22 +875,46 @@
   .headerSub {
     flex: none;
   }
+}
 
+@media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 45px;
+    gap: var(--v2-sp-20);
   }
 
   .card {
     min-height: 0;
-    padding: 36px 28px;
+    padding: 32px 24px;
   }
 
   .slot {
-    padding-top: var(--v2-sp-35);
+    padding-top: var(--v2-sp-30);
   }
 
   .note {
-    right: -6px;
+    right: -4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: 28px 20px;
+  }
+
+  .note {
+    right: 0;
+  }
+
+  .triggerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .triggerQueue {
+    padding: 12px;
+  }
+
+  .triggerEvent {
+    font-size: 11.5px;
   }
 }

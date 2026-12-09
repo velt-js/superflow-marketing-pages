@@ -208,10 +208,15 @@ test.describe("Superflow homepage quality gate", () => {
 
     const stepper = page.locator('nav[aria-label="How Superflow works"]');
     await expect(stepper).toBeAttached();
-    await expect(stepper.locator("button")).toHaveCount(4);
+    await expect(stepper.locator("button[data-step-id]")).toHaveCount(4);
     await expect(stepper.locator("svg")).toHaveCount(0);
 
-    const stepLabels = await stepper.locator("button").evaluateAll((buttons) =>
+    const bookDemoCta = stepper.getByRole("link", { name: "Book demo", exact: true });
+    const scanFreeCta = stepper.getByRole("link", { name: "Scan free", exact: true });
+    await expect(bookDemoCta).toHaveAttribute("href", "/book-demo");
+    await expect(scanFreeCta).toHaveAttribute("href", "#hero-scan");
+
+    const stepLabels = await stepper.locator("button[data-step-id]").evaluateAll((buttons) =>
       buttons.map((btn) =>
         Array.from(btn.querySelectorAll("span"))
           .filter((span) => span.childElementCount === 0 && Boolean(span.textContent?.trim()))
@@ -236,6 +241,8 @@ test.describe("Superflow homepage quality gate", () => {
 
     const stepTwo = stepper.locator('button[data-step-id="2"]');
     await expect(stepTwo).toHaveAttribute("data-state", "current", { timeout: 3000 });
+    await expect(bookDemoCta).toBeVisible();
+    await expect(scanFreeCta).toBeVisible();
 
     await expect
       .poll(
@@ -246,6 +253,103 @@ test.describe("Superflow homepage quality gate", () => {
         { timeout: 2000 },
       )
       .toBeLessThanOrEqual(68);
+  });
+
+  test("renders Section 1A 2x2 bento triggers and Section 2 visual diff with zero layout shift on interaction", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
+
+    // 1. Section 1A: 2x2 Bento Grid with Trigger as the 4th card and zero bottom captions
+    const beforeSection = page.locator("#before-handoff");
+    const beforeTitles = await beforeSection.locator("article h3").allTextContents();
+    expect(beforeTitles.map((t) => t.trim())).toEqual([
+      "Built-in QA agents.",
+      "Your own rules.",
+      "You decide.",
+      "Trigger from anywhere.",
+    ]);
+    await expect(beforeSection).not.toContainText("A first scan of");
+    await expect(page.locator("#human-review")).not.toContainText("joins as a guest");
+
+    await beforeSection.scrollIntoViewIfNeeded();
+    const triggerCard = beforeSection.locator("article").nth(3);
+    const triggerButtons = triggerCard.locator("button[aria-pressed]");
+    await expect(triggerButtons).toHaveCount(6);
+
+    const beforeHeightBaseline = (await beforeSection.boundingBox())!.height;
+    const triggerCardBaseline = (await triggerCard.boundingBox())!.height;
+
+    const triggerCount = await triggerButtons.count();
+    for (let i = 0; i < triggerCount; i += 1) {
+      await triggerButtons.nth(i).click();
+      await expect(triggerButtons.nth(i)).toHaveAttribute("aria-pressed", "true");
+      const sectionHeight = (await beforeSection.boundingBox())!.height;
+      const cardHeight = (await triggerCard.boundingBox())!.height;
+      expect(
+        Math.abs(sectionHeight - beforeHeightBaseline),
+        `Section 1A shifted height on trigger click #${i}`,
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(cardHeight - triggerCardBaseline),
+        `Trigger card shifted height on trigger click #${i}`,
+      ).toBeLessThanOrEqual(1);
+    }
+
+    // 2. Section 2: Monitor Visual Change History & Diff below the 3 cards with zero layout shift
+    const afterSection = page.locator("#after-launch");
+    await expect(afterSection).toContainText("Visual change history.");
+    await expect(afterSection).toContainText("lumieremedspa.com/book");
+    await afterSection.scrollIntoViewIfNeeded();
+
+    const afterHeightBaseline = (await afterSection.boundingBox())!.height;
+    const v14Btn = afterSection.getByRole("button", { name: /v14/i });
+    const v13Btn = afterSection.getByRole("button", { name: /v13/i });
+    const v12Btn = afterSection.getByRole("button", { name: /v12/i });
+
+    await v13Btn.click();
+    await expect(afterSection).toContainText("0 regressions");
+    expect(
+      Math.abs((await afterSection.boundingBox())!.height - afterHeightBaseline),
+      "Section 2 shifted height when selecting v13",
+    ).toBeLessThanOrEqual(1);
+
+    await v12Btn.click();
+    await expect(afterSection).toContainText("HTTP 404");
+    expect(
+      Math.abs((await afterSection.boundingBox())!.height - afterHeightBaseline),
+      "Section 2 shifted height when selecting v12",
+    ).toBeLessThanOrEqual(1);
+
+    await v14Btn.click();
+    const highlightBtn = afterSection.getByRole("button", { name: "Highlight diff", exact: true });
+    const splitBtn = afterSection.getByRole("button", { name: "Split", exact: true });
+    await highlightBtn.click();
+    await expect(afterSection).toContainText("Overlay active");
+    expect(
+      Math.abs((await afterSection.boundingBox())!.height - afterHeightBaseline),
+      "Section 2 shifted height when switching to Highlight diff",
+    ).toBeLessThanOrEqual(1);
+
+    await splitBtn.click();
+    await expect(afterSection.locator('[role="slider"]')).toBeVisible();
+    expect(
+      Math.abs((await afterSection.boundingBox())!.height - afterHeightBaseline),
+      "Section 2 shifted height when switching back to Split",
+    ).toBeLessThanOrEqual(1);
+
+    // 3. Hero audience toggle dynamically updates Sticky CTA, Section 1A Trigger domain, and Section 2 Diff path
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.getByRole("button", { name: "Web teams", exact: true }).click();
+    await expect(page.locator('nav[aria-label="How Superflow works"]').getByRole("link", { name: "Book demo", exact: true })).toHaveAttribute(
+      "href",
+      "/book-demo?segment=web-teams",
+    );
+    await expect(triggerCard).toContainText("meridiancloud.com");
+    await expect(afterSection).toContainText("meridiancloud.com/pricing");
   });
 
   test("meets computed WCAG 2.1 AA contrast across key typography and visible text", async ({ page }) => {
