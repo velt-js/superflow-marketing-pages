@@ -31,7 +31,12 @@ export default defineConfig({
     // Chromium does not honour NO_PROXY, so in a proxied sandbox it will try
     // to tunnel localhost and get a 405 back from the relay. Talking to a
     // local server needs no proxy at all.
-    launchOptions: IS_LOCAL ? { args: ["--no-proxy-server"] } : {},
+    launchOptions: {
+      ...(IS_LOCAL ? { args: ["--no-proxy-server"] } : {}),
+      ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+        ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
+        : {}),
+    },
   },
 
   projects: [

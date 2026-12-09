@@ -1,0 +1,82 @@
+# Automated marketing site quality gate (Impeccable Design + Corey Haines CRO
+# + Stop-Slop / Voice). Runs on every PR and push to main so copy, design
+# tokens, trust accuracy, and mobile/desktop rendering are scored automatically.
+
+name: Site quality gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  scorecard-and-lint:
+    name: Quality scorecard & lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Copy rules check
+        run: npm run check:copy
+
+      - name: 3-skill quality scorecard (Design + CRO + Stop-Slop)
+        run: |
+          node scripts/score-site-quality.mjs --markdown > scorecard.md || SCORE_FAILED=1
+          cat scorecard.md
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat scorecard.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${SCORE_FAILED:-0}" = "1" ]; then
+            exit 1
+          fi
+
+      - name: ESLint
+        run: npm run lint
+
+  browser-quality-checks:
+    name: Build & browser quality checks
+    needs: scorecard-and-lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Browser quality gate (Impeccable + CRO + Stop-Slop)
+        run: npx playwright test tests/quality
+        env:
+          TOOLS_BASE_URL: http://127.0.0.1:3210
+          NODE_USE_ENV_PROXY: "1"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-quality
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

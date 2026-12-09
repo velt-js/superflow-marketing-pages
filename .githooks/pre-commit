@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Local pre-commit quality gate for Superflow marketing pages.
+# Activated automatically by `npm install` via package.json "prepare"
+# (`git config core.hooksPath .githooks`).
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR || true)
+if [ -z "$STAGED" ]; then
+  exit 0
+fi
+
+echo "Running Superflow pre-commit quality gate..."
+
+# 1. Copy rules gate (zero em/en dashes, zero banned phrases)
+node scripts/check-copy-rules.mjs
+
+# 2. 3-skill marketing quality scorecard (Impeccable Design + CRO + Stop-Slop)
+node scripts/score-site-quality.mjs
+
+# 3. ESLint on staged TypeScript/JavaScript files
+STAGED_LINT=$(echo "$STAGED" | grep -E '\.(ts|tsx|js|jsx|mjs)$' || true)
+if [ -n "$STAGED_LINT" ]; then
+  echo "$STAGED_LINT" | xargs npx eslint --max-warnings=999
+fi
+
+echo "Pre-commit quality gate passed."

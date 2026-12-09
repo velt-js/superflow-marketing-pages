@@ -24,6 +24,22 @@ Mirror the patterns established in `velt-marketing-pages`:
   convention, and `react-hooks/set-state-in-effect` is a warning because its
   28 hits are a real backlog rather than a style choice.
 
+## Site quality scoring gate (required locally and in CI)
+
+Every marketing page change must pass the three project evaluation skills stored in
+`.claude/skills/`:
+
+- `impeccable-design-audit` (`/40`, pass bar `>= 30`): design craft, WCAG AA contrast, heading line heights, scroll-pin budget, distinct AI vs. human canvas cues, mobile DarkPage boundaries.
+- `marketingskills-cro` (`/10`, pass bar `>= 7.5`): dual-audience clarity (agencies + enterprise web teams), HTTPS CTAs, above-the-fold demo path, live integrations accuracy, enterprise scale cues.
+- `stop-slop-humanizer` (`/50`, pass bar `>= 35`): zero em/en dashes, zero AI buzzwords, no compliance overclaims, active voice, clear actor naming, terse zen brevity.
+- `superflow-site-scorecard`: orchestrates all three skills plus the automated scorer.
+
+Enforcement runs automatically at three points:
+
+1. **Local pre-commit (`.githooks/pre-commit`):** installed via `npm install` (`package.json` `"prepare"` sets `git config core.hooksPath .githooks`). Runs `npm run check:copy`, `npm run score:site`, and ESLint on staged files before any commit lands.
+2. **Build gate (`package.json` `"prebuild"`):** `npm run build` runs `scripts/check-copy-rules.mjs` and `scripts/score-site-quality.mjs` before compiling.
+3. **CI/CD (`.github/workflows/site-quality-gate.yml`):** runs on every PR and push to `main`, publishes the Markdown scorecard to the GitHub Actions job summary, runs ESLint, builds Next.js, and runs Playwright browser quality tests (`tests/quality/site-quality.spec.ts`).
+
 ## Machine-readable surface
 
 Every page publishes a Markdown copy for agents at its own path plus `.md`
