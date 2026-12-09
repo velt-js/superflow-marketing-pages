@@ -361,10 +361,10 @@ test.describe("Superflow homepage quality gate", () => {
     await integrationsSection.scrollIntoViewIfNeeded();
 
     const intButtons = integrationsSection.locator("button[aria-pressed]");
-    await expect(intButtons).toHaveCount(14);
+    await expect(intButtons).toHaveCount(21);
     const intHeightBaseline = (await integrationsSection.boundingBox())!.height;
 
-    for (const label of ["Webflow", "Slack", "Asana", "Webhooks", "Claude (MCP)"]) {
+    for (const label of ["Webflow", "Wix", "Next.js", "Slack", "Asana", "GitHub", "Vercel", "Claude (MCP)"]) {
       const btn = integrationsSection.getByRole("button", { name: label, exact: true });
       await btn.click();
       await expect(btn).toHaveAttribute("aria-pressed", "true");

@@ -27,9 +27,9 @@
 
 .flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 68px minmax(0, 290px) 68px minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1.18fr) 64px minmax(0, 286px) 64px minmax(0, 1.22fr);
   align-items: center;
-  max-width: var(--v2-w-narrow);
+  max-width: 1220px;
   margin-inline: auto;
 }
 
@@ -96,16 +96,24 @@
   color: var(--v2-blue);
 }
 
-.leftList {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
+.leftGrid,
 .rightGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.spokeNote {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  background-image: repeating-linear-gradient(to right, var(--v2-line-strong) 0 2px, transparent 2px 5px);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: top left;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #525258;
 }
 
 .spanFull {
@@ -185,7 +193,7 @@
 
 .connSvg {
   display: block;
-  width: 68px;
+  width: 64px;
   height: 120px;
   overflow: visible;
 }
@@ -201,7 +209,9 @@
 
 .connArrow {
   fill: rgba(18, 18, 19, 0.34);
-  transition: fill 220ms ease;
+  transition:
+    fill 220ms ease,
+    opacity 220ms ease;
 }
 
 .connArrowBack {
@@ -219,14 +229,19 @@
   fill: var(--v2-blue);
 }
 
-.connector[data-two-way="true"] .connArrowBack {
+.connector[data-direction="in"] .connArrow {
+  opacity: 0;
+}
+
+.connector[data-direction="in"] .connArrowBack,
+.connector[data-direction="both"] .connArrowBack {
   opacity: 1;
 }
 
 .connTag {
   margin-top: 4px;
   font-family: var(--v2-font-code);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
@@ -334,7 +349,7 @@
   background-color: #6d28d9;
 }
 
-/* Fixed-height readout box prevents vertical layout shift across all 14 tools. */
+/* Fixed-height readout box prevents vertical layout shift across all 21 tools. */
 .readout {
   box-sizing: border-box;
   display: flex;
@@ -414,6 +429,20 @@
   }
 }
 
+/* ------------------------------------------------------- compact desktop */
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .spokeCard {
+    padding: 14px;
+  }
+
+  .toolBtn {
+    gap: 6px;
+    padding: 8px;
+    font-size: 12.5px;
+  }
+}
+
 /* -------------------------------------------------------- tablet & mobile */
 
 @media (max-width: 1023px) {
@@ -436,10 +465,6 @@
 
   .spokeCard {
     padding: 16px;
-  }
-
-  .leftList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Vertical flow connectors drawn with pseudo-elements (zero extra DOM). */

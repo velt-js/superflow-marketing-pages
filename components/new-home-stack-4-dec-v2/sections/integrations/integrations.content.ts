@@ -1,7 +1,8 @@
 // Words, groups, and flow metadata for the v2 integrations hub-and-spoke diagram.
 //
-// Lists live integrations only (matches pricing-data.ts, footer.links.ts, and
-// AgentLogos.tsx). Shared with lib/markdown/pages/static-pages.ts for /index.md.
+// Lists live integrations and supported web platforms only (matches pricing-data.ts,
+// footer.links.ts, and AgentLogos.tsx). Shared with lib/markdown/pages/static-pages.ts
+// for /index.md.
 
 export const INTEGRATIONS_TITLE = "Works with your existing tools.";
 export const INTEGRATIONS_SUBTITLE = "Two-way sync with your stack, plus webhooks and a REST API.";
@@ -15,6 +16,8 @@ export const HUB_COPY = {
   capabilities: ["Live browser scan", "Team & client review", "Post-launch monitor"],
 } as const;
 
+export const INSTALLATION_FOOTER_NOTE = "Plus Ghost, Sanity, Contentful, or any live URL.";
+
 export const DEFAULT_TOOL_ID = "claude";
 
 const INDEX = INTEGRATIONS_CTA.href;
@@ -26,7 +29,23 @@ const ASSET_BASE = "/images/home-2026/integrations";
  */
 export type ToolIcon =
   | { kind: "file"; src: string }
-  | { kind: "glyph"; glyph: "claude" | "cursor" | "gtm" | "webhook" | "cloud" | "mail" };
+  | {
+      kind: "glyph";
+      glyph:
+        | "claude"
+        | "cursor"
+        | "gtm"
+        | "webhook"
+        | "cloud"
+        | "mail"
+        | "wix"
+        | "squarespace"
+        | "nextjs"
+        | "react"
+        | "hubspot"
+        | "github"
+        | "vercel";
+    };
 
 export type ToolFlowSide = "left" | "right";
 export type ToolFlowDirection = "in" | "out" | "both";
@@ -34,6 +53,8 @@ export type ToolFlowDirection = "in" | "out" | "both";
 export type Tool = {
   id: string;
   name: string;
+  /** Optional shorter visible chip label when full name is used for aria-label and readout. */
+  chipLabel?: string;
   icon: ToolIcon;
   href: string;
   side: ToolFlowSide;
@@ -55,7 +76,7 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
   {
     id: "installation",
     label: "Installation",
-    countLabel: "5 sites",
+    countLabel: "All web platforms",
     side: "left",
     tools: [
       {
@@ -102,8 +123,59 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
         detail: "Paste one script in site settings to collect desktop and mobile pins.",
       },
       {
+        id: "wix",
+        name: "Wix",
+        icon: { kind: "glyph", glyph: "wix" },
+        href: INDEX,
+        side: "left",
+        direction: "in",
+        directionBadge: "Sites -> Superflow",
+        detail: "Add one custom code snippet to review live Wix pages with clients.",
+      },
+      {
+        id: "squarespace",
+        name: "Squarespace",
+        icon: { kind: "glyph", glyph: "squarespace" },
+        href: INDEX,
+        side: "left",
+        direction: "in",
+        directionBadge: "Sites -> Superflow",
+        detail: "Drop one header tag to review live pages and catch broken links.",
+      },
+      {
+        id: "nextjs",
+        name: "Next.js",
+        icon: { kind: "glyph", glyph: "nextjs" },
+        href: INDEX,
+        side: "left",
+        direction: "in",
+        directionBadge: "Sites -> Superflow",
+        detail: "Scan preview deploys or mount the script in your root layout.",
+      },
+      {
+        id: "react",
+        name: "React",
+        icon: { kind: "glyph", glyph: "react" },
+        href: INDEX,
+        side: "left",
+        direction: "in",
+        directionBadge: "Sites -> Superflow",
+        detail: "Mount one lightweight script in any SPA or scan staged routes live.",
+      },
+      {
+        id: "hubspot",
+        name: "HubSpot",
+        icon: { kind: "glyph", glyph: "hubspot" },
+        href: INDEX,
+        side: "left",
+        direction: "in",
+        directionBadge: "Sites -> Superflow",
+        detail: "Drop one tag in HubSpot CMS settings to review landing pages live.",
+      },
+      {
         id: "gtm",
         name: "Google Tag Manager",
+        chipLabel: "Tag Manager",
         icon: { kind: "glyph", glyph: "gtm" },
         href: `${INDEX}/google-tag-manager`,
         side: "left",
@@ -179,9 +251,29 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
   {
     id: "developer",
     label: "AI & Developer",
-    countLabel: "MCP + API",
+    countLabel: "CI, MCP & API",
     side: "right",
     tools: [
+      {
+        id: "github",
+        name: "GitHub",
+        icon: { kind: "glyph", glyph: "github" },
+        href: INDEX,
+        side: "right",
+        direction: "both",
+        directionBadge: "Superflow <-> GitHub",
+        detail: "Scan PR previews on push and post live QA findings back to the PR.",
+      },
+      {
+        id: "vercel",
+        name: "Vercel",
+        icon: { kind: "glyph", glyph: "vercel" },
+        href: INDEX,
+        side: "right",
+        direction: "in",
+        directionBadge: "Vercel -> Superflow",
+        detail: "Run full-browser QA scans automatically on every preview and deploy.",
+      },
       {
         id: "claude",
         name: "Claude (MCP)",
