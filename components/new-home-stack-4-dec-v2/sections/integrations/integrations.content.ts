@@ -1,10 +1,10 @@
 // Words, groups and links for the v2 integrations section.
 //
 // Matches the live integrations listed in pricing-data.ts (Asana, ClickUp,
-// Monday, Slack, Email, WhatsApp, CMS installs, Webhooks, REST API). Unbuilt
-// task connectors (Trello, Jira) are omitted until they ship in the portal.
+// Monday, Slack, Email, CMS installs, Webhooks, REST API). Unbuilt
+// connectors (Trello, Jira, WhatsApp) are omitted until they ship in the portal.
 
-export const INTEGRATIONS_TITLE = "Works with your existing tools";
+export const INTEGRATIONS_TITLE = "Works with your existing tools.";
 export const INTEGRATIONS_SUBTITLE = "Two-way sync with your stack, plus webhooks and a REST API.";
 export const INTEGRATIONS_CTA = { label: "View All Integrations", href: "/integrations" } as const;
 
@@ -41,7 +41,6 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
     tools: [
       { name: "Slack", icon: { kind: "mark", mark: "slack" }, href: `${INDEX}/slack` },
       { name: "Email", icon: { kind: "glyph", glyph: "mail" }, href: INDEX },
-      { name: "WhatsApp", icon: { kind: "file", src: `${ASSET_BASE}/whatsapp.png` }, href: INDEX },
     ],
   },
   {

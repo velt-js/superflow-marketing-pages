@@ -1,13 +1,8 @@
 // Words and figures for the v2 testimonials section.
 //
-// They are the shared home-2026 TestimonialsSection's, character for
-// character, except the hours and days figures: the shared summary says 182
-// hours and 4 days, and here it says 47 hours and 3 days to match the
-// Wonderist card below it. That component keeps them as unexported constants
-// (AGENCY_METRICS, FEATURED_TESTIMONIAL, TESTIMONIALS, the heading and CTA
-// labels), so they cannot be imported, and the shared file is not ours to
-// change. They are mirrored here instead: if the shared copy changes, change it
-// here too, or export it from there and import it here.
+// The top strip highlights verified platform proof (reviews, built-in agents,
+// free guest seats, and Enterprise uptime SLA) so it never duplicates
+// Wonderist's case-study stats shown on the featured story card right below.
 //
 // The people's photos and job titles come from lib/testimonials.ts, the site's
 // testimonial data module, matched by name, so nothing about a person is typed
@@ -22,10 +17,10 @@ export const TESTIMONIALS_HEADING_LINES = ["Real teams.", "Real hours back."] as
 export type AgencyMetric = { id: string; value: string; label: string };
 
 export const AGENCY_METRICS: readonly AgencyMetric[] = [
-  { id: "reviews", value: "15,000+", label: "website reviews trained on" },
-  { id: "hours", value: "47 Hours", label: "saved monthly at Wonderist" },
-  { id: "rounds", value: "3 fewer rounds", label: "of feedback" },
-  { id: "days", value: "3 Days", label: "to approval" },
+  { id: "reviews", value: "15,000+", label: "live website reviews across agencies and web teams" },
+  { id: "agents", value: "13 agents", label: "built in, 7 on the first scan" },
+  { id: "guests", value: "Unlimited", label: "free guest seats on every plan" },
+  { id: "uptime", value: "99.999%", label: "Enterprise uptime SLA" },
 ];
 
 export const TESTIMONIALS_CTAS = {
@@ -80,9 +75,9 @@ export const STACK_QUOTES: readonly StackQuote[] = [
     quote: "47 hours back a month, every month",
     body: "Wonderist runs every client site through Superflow before it ships. Their senior designers stopped doing first-pass QA by hand.",
     stats: [
-      { value: "47 hrs", label: "back every mo" },
-      { value: "3 Fewer", label: "Feedback Rounds" },
-      { value: "3 Days", label: "to approval" },
+      { value: "47 hours", label: "saved each month" },
+      { value: "3 fewer", label: "feedback rounds" },
+      { value: "3 days", label: "to client approval" },
     ],
     name: "Wonderist",
     photo: FEATURED_PHOTO,

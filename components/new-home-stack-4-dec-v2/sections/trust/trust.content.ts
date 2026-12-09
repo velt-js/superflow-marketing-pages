@@ -24,24 +24,25 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     id: "human-in-the-loop",
     title: "Human in the Loop",
     description:
-      "Superflow filters out noisy flags. Your team approves or dismisses every finding before it's actioned.",
+      "Superflow filters out noisy flags. Your team approves or dismisses every finding before anyone changes your site.",
   },
   {
     id: "white-label",
     title: "White-label",
     description:
-      "Your logo on the review toolbar, monthly reports, and admin panel. One upload covers every project.",
+      "Add your logo to monthly reports from Growth. White-label the review toolbar and client portal on Scale and Enterprise.",
   },
   {
     id: "compliance",
     title: "Compliance and evidence",
     description:
-      "SOC 2 Type II, HIPAA with BAA, data residency options, WCAG 2.1 AA on review surfaces, plus a full audit trail of every comment and approval.",
+      "Every plan encrypts data in transit and at rest, with WCAG 2.1 AA review surfaces. Enterprise adds SOC 2 Type II, HIPAA with BAA, data residency, and audit logs.",
   },
   {
     id: "access-identity",
     title: "Access and identity",
-    description: "Admin, Member, and Guest roles, per-project access, unlimited free guest seats, plus SSO and SCIM on Enterprise.",
+    description:
+      "Every plan includes unlimited free guest seats. Scale adds per-project access control, and Enterprise adds SAML SSO and SCIM.",
   },
   {
     id: "self-hosting",

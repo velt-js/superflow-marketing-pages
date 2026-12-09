@@ -31,7 +31,7 @@ export default function SiteCareSampleReportPage() {
   return (
     <V2Root>
       <V2Nav />
-      <div className={s.page}>
+      <main className={s.page}>
         <div className={s.intro}>
           <span className={s.introLabel}>{REPORT_INTRO.label}</span>
           <p className={s.introNote}>{REPORT_INTRO.note}</p>
@@ -40,7 +40,7 @@ export default function SiteCareSampleReportPage() {
           </PillButton>
         </div>
         <SampleReport />
-      </div>
+      </main>
       <Footer />
     </V2Root>
   );

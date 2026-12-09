@@ -372,7 +372,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     const whole = () => clamp((-track.getBoundingClientRect().top - before()) / range(), 0, 1);
 
     /** Auto-settle if the reader stops mid-transition (scan or morph wireframe). */
-    const SETTLE_IDLE_MS = 180;
+    const SETTLE_IDLE_MS = 360;
     const SETTLE_DURATION_MS = 420;
     let idleTimer: number | null = null;
     let autoRaf = 0;
@@ -669,7 +669,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                         id={id}
                         who={pin.who}
                         face={team ? <PersonAvatar who={pin.who} size={32} className={s.facePhoto} /> : undefined}
-                        tone={team ? "var(--v2-ink)" : "#0859d4"}
+                        tone={team ? "var(--v2-ink)" : "var(--v2-blue)"}
                       >
                         {team ? (
                           <CommentBubble

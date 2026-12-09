@@ -77,6 +77,7 @@ import {
   HUMAN_HEADER_SUB,
   HUMAN_HEADING,
 } from "@/components/new-home-stack-4-dec-v2/sections/human-review/humanReview.content";
+import { TOOL_GROUPS } from "@/components/new-home-stack-4-dec-v2/sections/integrations/integrations.content";
 import { SITE_URL } from "@/app/_seo/schema";
 import {
   AGENTS,
@@ -124,6 +125,8 @@ import {
 import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
+const GROWTH_ANNUAL_PRICE = TIERS.find((tier) => tier.id === "growth")?.annualPrice ?? "24";
+
 /**
  * The facts an agent needs to place Superflow, which a homepage spreads
  * across many sections. Shared by the homepage's copy and the backups'.
@@ -132,7 +135,14 @@ import { clean } from "../text";
  */
 function placingFacts(): NonNullable<AgentDoc["facts"]> {
   return [
-    { label: "Category", value: "Website QA agents and client review" },
+    {
+      label: "Category",
+      value: "Website QA agents, live review, and post-launch monitoring for agencies and web teams",
+    },
+    {
+      label: "Built for",
+      value: "Web and marketing agencies managing client sites, and in-house or enterprise web teams running multi-site fleets",
+    },
     {
       label: "What it reviews",
       value: "Live websites, staging environments, PDFs, images, videos, Lottie animations",
@@ -144,13 +154,16 @@ function placingFacts(): NonNullable<AgentDoc["facts"]> {
     {
       label: "Integrations",
       value:
-        "Email and Slack on every plan; Asana, ClickUp, Monday, webhooks and the REST API on Growth and above. MCP for coding agents.",
+        "Email and Slack on every plan; Asana, ClickUp, Monday.com, webhooks, and the REST API on Growth and above. Installs on Webflow, WordPress, Shopify, Framer, and custom sites. MCP for Claude, Cursor, and coding agents.",
     },
-    { label: "Client accounts required", value: "No. Clients review over a link." },
+    {
+      label: "Guest accounts required",
+      value: "No. Clients and stakeholders review over a link with unlimited free guest seats.",
+    },
     { label: "Free tier", value: "Yes. Starter is $0 forever." },
     {
       label: "Pricing model",
-      value: `Per team seat; guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}`,
+      value: `Per team seat (from $${GROWTH_ANNUAL_PRICE}/seat/mo billed yearly); guests are free. Basic monitoring and version history are free on every site; full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}. Enterprise covers 25+ sites, SSO, SCIM, VPN staging, HIPAA with BAA, and self-hosting.`,
     },
   ];
 }
@@ -338,6 +351,17 @@ function stackHomeDoc(version: "home" | "draft"): AgentDoc {
       home
         ? { heading: "What it does", body: [HERO_HEADLINE_TEXT.replace(/\.?$/, ".")], bullets: [...HERO_POINTS] }
         : { heading: "What it does", body: [STACK_HERO_SUBHEAD] },
+      ...(home
+        ? [
+            {
+              heading: "Who it is for",
+              bullets: [
+                "**Agencies**: QA agents review every client site before handoff, clients approve from one link with no account, and monthly reports carry your logo.",
+                "**Web teams**: QA agents and stakeholders review every release before launch, daily checks alert in Slack after every deploy, and Enterprise adds SSO, SCIM, VPN staging, and self-hosting.",
+              ],
+            },
+          ]
+        : []),
       { heading: BUSYWORK_HEADING.replace(/\.$/, ""), body: [BUSYWORK_SUB] },
       {
         heading: "Before handoff",
@@ -357,8 +381,18 @@ function stackHomeDoc(version: "home" | "draft"): AgentDoc {
         body: [`${AFTER_HEADING} ${AFTER_SUB}`],
         bullets: Object.values(AFTER_CARDS).map((card) => `**${card.title}**: ${card.text}`),
       },
-      { heading: "Your AI agent", body: [`${AI_HEADING} ${AI_SUB}`] },
+      { heading: "Fix with MCP", body: [`${AI_HEADING} ${AI_SUB}`] },
       { heading: "Price", body: [`${ASK_HEADING} ${ASK_SUB}`] },
+      ...(home
+        ? [
+            {
+              heading: "Integrations",
+              bullets: TOOL_GROUPS.map(
+                (group) => `**${group.label}**: ${group.tools.map((tool) => tool.name).join(", ")}.`,
+              ),
+            },
+          ]
+        : []),
       agentsSection(),
       nextStepsSection(),
     ],

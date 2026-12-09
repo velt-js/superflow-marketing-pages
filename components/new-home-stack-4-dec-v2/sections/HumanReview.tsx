@@ -12,7 +12,7 @@ import { AudienceText } from "../AudienceContext";
 import { EXAMPLE_USE_CASES } from "../exampleUseCases";
 import {
   HUMAN_CARDS,
-  HUMAN_EYEBROW,
+  HUMAN_EYEBROW_BY_AUDIENCE,
   HUMAN_HEADER_SUB,
   HUMAN_HEADING,
 } from "./human-review/humanReview.content";
@@ -75,7 +75,7 @@ export default function HumanReview() {
         <Reveal className={s.header}>
           <div className={s.headerMain}>
             <MonoLabel tone="blue" className={s.eyebrow}>
-              {HUMAN_EYEBROW}
+              <AudienceText byAudience={HUMAN_EYEBROW_BY_AUDIENCE} />
             </MonoLabel>
             <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
             <V2Text variant="intro" className={s.headerSub}>

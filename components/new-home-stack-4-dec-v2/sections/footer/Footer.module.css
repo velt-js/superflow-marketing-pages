@@ -1,7 +1,7 @@
 /*
  * v2 footer: the closing ask on a dotted canvas, then the reference's footer
- * band (#fbfbfb behind a dashed rule) holding the link groups in 10px mono
- * capitals and one centered mono line for the legal items.
+ * band (#fbfbfb behind a dashed rule) holding the link groups in 11.5px mono
+ * capitals and one centered 11px mono line for the legal items.
  */
 
 .footer {
@@ -153,17 +153,17 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  /* The links' own size, so each row is the 10px line and not the body's. */
-  font-size: var(--v2-fs-mono);
+  /* The links' own size, so each row matches the 11.5px mono line. */
+  font-size: 11.5px;
   line-height: 1.3;
 }
 
-/* The style's mono microtext: 10px/500 capitals, gray, no tracking. */
+/* The style's mono link labels: 11.5px/500 capitals, WCAG AA gray, no tracking. */
 .link {
   display: inline-block;
-  color: color-mix(in srgb, var(--v2-text) 72%, transparent);
+  color: color-mix(in srgb, var(--v2-text) 84%, transparent);
   font-family: var(--v2-font-code);
-  font-size: var(--v2-fs-mono);
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1.3;
   text-transform: uppercase;
@@ -200,9 +200,9 @@
 
 .legalLine {
   margin: 0;
-  color: color-mix(in srgb, var(--v2-text) 55%, transparent);
+  color: color-mix(in srgb, var(--v2-text) 80%, transparent);
   font-family: var(--v2-font-code);
-  font-size: var(--v2-fs-mono);
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;

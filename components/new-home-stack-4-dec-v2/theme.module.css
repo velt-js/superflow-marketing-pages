@@ -17,7 +17,7 @@
   --v2-ink: #1d1d1f; /* headings, dark pill, comment text */
   --v2-text: #424242; /* body copy, captions */
   --v2-muted: #5c5c62; /* section intros, footnotes (WCAG AA) */
-  --v2-meta: #888888; /* time stamps */
+  --v2-meta: #636368; /* time stamps (WCAG AA) */
   --v2-blue: #0859d4; /* the one accent: buttons, links, handles */
   --v2-blue-hover: #1a59f9;
   --v2-link-hover: #1160df;
@@ -80,7 +80,7 @@
   --v2-fs-chip: 13px; /* cursor tag, toggle label */
   --v2-fs-bubble: 12px;
   --v2-fs-mono: 10px; /* eyebrow labels, footer */
-  --v2-fs-mono-micro: 8px;
+  --v2-fs-mono-micro: 11px;
 
   --v2-lh-tight: 1.08;
   --v2-lh-heading: 1.16;
@@ -186,7 +186,7 @@
     --v2-fs-card-body: 15px;
     --v2-fs-btn: 16px;
     --v2-fs-chip: 11px;
-    --v2-fs-mono-micro: 7px;
+    --v2-fs-mono-micro: 10.5px;
     --v2-lh-heading: 1.2;
     --v2-section-y: 80px;
     --v2-nav-h: 72px;
@@ -207,7 +207,7 @@
   --v2-ink: #ffffff;
   --v2-text: #f5f5f7;
   --v2-muted: rgba(245, 245, 247, 0.5);
-  --v2-meta: rgba(245, 245, 247, 0.45);
+  --v2-meta: rgba(245, 245, 247, 0.68);
   --v2-bg: #010101;
   --v2-surface: #111111;
   --v2-warm: #010101;

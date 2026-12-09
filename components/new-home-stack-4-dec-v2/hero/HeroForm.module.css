@@ -165,12 +165,12 @@
   font-size: 18px;
   font-weight: 400;
   font-variation-settings: "opsz" 9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
 }
 
 .stack .input::placeholder {
-  color: #000000;
-  opacity: 0.52;
+  color: rgba(0, 0, 0, 0.64);
+  opacity: 1;
 }
 
 .stack .submit {
@@ -184,7 +184,7 @@
   font-size: 18px;
   font-weight: 400;
   font-variation-settings: "opsz" 9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   transition:
     background-color var(--v2-d-button) var(--v2-ease-button),
     transform var(--v2-d-press) var(--v2-ease-press);

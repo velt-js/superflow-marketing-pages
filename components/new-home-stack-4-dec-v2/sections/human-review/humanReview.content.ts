@@ -17,9 +17,17 @@ import {
   type StackCardCopy,
 } from "@/components/new-home-stack-4-dec/content";
 
+import type { HeroAudienceId } from "../../content";
+
 /* ------------------------------------------------------------ header */
 
-export const HUMAN_EYEBROW = "1B. Review with humans";
+export const HUMAN_EYEBROW_BY_AUDIENCE: Record<HeroAudienceId, string> = {
+  all: "1B. Review with team & clients",
+  agencies: "1B. Review with team & clients",
+  "web-teams": "1B. Review with your team",
+};
+
+export const HUMAN_EYEBROW = HUMAN_EYEBROW_BY_AUDIENCE.all;
 export const HUMAN_HEADING = "Then your team and reviewers comment on the page.";
 export const HUMAN_HEADER_SUB = "Click any element. Superflow grabs the screenshot.";
 

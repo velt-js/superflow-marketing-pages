@@ -213,7 +213,7 @@
   position: relative;
   flex: 0 0 auto;
   padding: 58px;
-  border: 1px solid #429eeb;
+  border: 1px solid var(--v2-blue);
   transition: transform 140ms var(--v2-ease-press);
   animation: v2-hero-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 480ms backwards;
 }
@@ -236,7 +236,7 @@
   box-sizing: border-box;
   width: 10px;
   height: 10px;
-  border: 1px solid #429eeb;
+  border: 1px solid var(--v2-blue);
   background-color: #ffffff;
   animation: v2-hero-handle 0.45s var(--v2-ease-pop) backwards;
   transition: transform 160ms var(--v2-ease-press);

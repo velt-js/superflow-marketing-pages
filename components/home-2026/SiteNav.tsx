@@ -110,7 +110,7 @@ export const SOLUTIONS_LABEL = "Solutions";
 /** Footer row label in the Solutions mega-menu linking to the /solutions index. */
 export const SOLUTIONS_ALL_LABEL = "All solutions";
 /** Label of the nav item that owns the review-formats list menu (Website /
-    Video / Lottie / PDF / Image review) — matches the footer's "Supported
+    Video / Lottie / PDF / Image review), matching the footer's "Supported
     Formats" column. */
 export const ASSETS_LABEL = "Formats";
 /** Label of the nav item that owns the Integrations grouped menu. */
@@ -151,7 +151,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         label: "AI Review Agents",
         href: `${FEATURE_ROUTE_PREFIX}ai-review-agents`,
-        description: "Autonomous agents that triage every review",
+        description: "QA agents that flag live page issues before launch",
         Icon: RobotIcon,
       },
       {
@@ -223,7 +223,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         label: "White Label",
         href: `${FEATURE_ROUTE_PREFIX}white-label`,
-        description: "Make the review layer fully your own",
+        description: "Put your agency logo and domain on every review",
         Icon: PaletteIcon,
       },
     ],
@@ -399,11 +399,6 @@ export const INTEGRATION_GROUPS: readonly NavMenuGroup[] = [
         logo: `${INTEGRATION_LOGO_BASE}/asana.png`,
       },
       {
-        label: "Trello",
-        href: INTEGRATIONS_INDEX_HREF,
-        logo: `${INTEGRATION_LOGO_BASE}/trello.png`,
-      },
-      {
         label: "Monday.com",
         href: `${INTEGRATIONS_INDEX_HREF}/monday`,
         logo: `${INTEGRATION_LOGO_BASE}/monday.png`,
@@ -412,11 +407,6 @@ export const INTEGRATION_GROUPS: readonly NavMenuGroup[] = [
         label: "ClickUp",
         href: `${INTEGRATIONS_INDEX_HREF}/clickup`,
         logo: `${INTEGRATION_LOGO_BASE}/clickup.png`,
-      },
-      {
-        label: "Jira",
-        href: INTEGRATIONS_INDEX_HREF,
-        logo: `${INTEGRATION_LOGO_BASE}/jira.svg`,
       },
     ],
   },
@@ -851,7 +841,7 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
   }, [isMenuOpen]);
 
   /* Move focus into the menu when it opens so keyboard users land on the first
-     link. Progressive enhancement — silently ignore if focusing fails. */
+     link. Progressive enhancement; silently ignore if focusing fails. */
   useEffect(() => {
     if (!isMenuOpen) {
       return;
@@ -956,7 +946,7 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
 
   /* The bar wears its solid white treatment when scrolled AND, mirroring
      Asana's nav, whenever a dropdown is open at the top of the page - so the
-     white panel connects seamlessly to a white bar. Routes that opt in via
+     white panel connects cleanly to a white bar. Routes that opt in via
      `solidAtTop` (e.g. blog pages with light heroes) keep it solid throughout. */
   const isHeaderSolid = solidAtTop || isScrolled || openDropdown !== null;
 

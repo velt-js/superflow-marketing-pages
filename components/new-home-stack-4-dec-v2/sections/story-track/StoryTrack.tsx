@@ -2,9 +2,17 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { clamp, prefersReducedMotion } from "@/components/new-home-stack-4-dec-v2/primitives";
+import { useAudience } from "../../AudienceContext";
+import type { HeroAudienceId } from "../../content";
 import s from "./StoryTrack.module.css";
 
 export type StoryChapterId = "1a" | "1b" | "2" | "3";
+
+const STEP_1B_LABEL_BY_AUDIENCE: Record<HeroAudienceId, string> = {
+  all: "Review with team & clients",
+  agencies: "Review with team & clients",
+  "web-teams": "Review with your team",
+};
 
 export const STORY_CHAPTERS: readonly {
   id: StoryChapterId;
@@ -24,8 +32,8 @@ export const STORY_CHAPTERS: readonly {
     id: "1b",
     sectionId: "human-review",
     code: "1B.",
-    label: "Review with humans",
-    ariaLabel: "Jump to 1B. Review with humans",
+    label: STEP_1B_LABEL_BY_AUDIENCE.all,
+    ariaLabel: `Jump to 1B. ${STEP_1B_LABEL_BY_AUDIENCE.all}`,
   },
   {
     id: "2",
@@ -51,10 +59,12 @@ const SCROLL_JUMP_OFFSET = 122;
  * horizontal stepper bar docked right beneath the navbar:
  *   - Precision circular ring indicators (no checkmarks/ticks)
  *   - Parallel verb step labels with a dot after every number
+ *   - Step 1B adapts to the selected Hero audience tab
  *   - Full-bleed bottom blue progress hairline updated via GPU scaleX
  *   - Unpins naturally once section 3 finishes, leaving section layouts untouched
  */
 export default function StoryTrack({ children }: { children: ReactNode }) {
+  const { audienceId } = useAudience();
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
@@ -214,26 +224,30 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
       <div ref={trackRef} className={s.track}>
         <nav ref={barRef} className={s.bar} aria-label="How Superflow works">
           <div className={s.inner}>
-            {STORY_CHAPTERS.map((ch, idx) => (
-              <button
-                key={ch.id}
-                type="button"
-                className={s.step}
-                data-step-id={ch.id}
-                data-step-target={ch.sectionId}
-                data-state={idx === 0 ? "current" : "next"}
-                aria-current={idx === 0 ? "step" : undefined}
-                aria-label={ch.ariaLabel}
-              >
-                <span className={s.ring} data-step-ring="" aria-hidden="true">
-                  <span className={s.dot} />
-                </span>
-                <span className={s.text}>
-                  <span className={s.code}>{ch.code}</span>
-                  <span className={s.label}>{ch.label}</span>
-                </span>
-              </button>
-            ))}
+            {STORY_CHAPTERS.map((ch, idx) => {
+              const label = ch.id === "1b" ? STEP_1B_LABEL_BY_AUDIENCE[audienceId] : ch.label;
+              const ariaLabel = ch.id === "1b" ? `Jump to ${ch.code} ${label}` : ch.ariaLabel;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={s.step}
+                  data-step-id={ch.id}
+                  data-step-target={ch.sectionId}
+                  data-state={idx === 0 ? "current" : "next"}
+                  aria-current={idx === 0 ? "step" : undefined}
+                  aria-label={ariaLabel}
+                >
+                  <span className={s.ring} data-step-ring="" aria-hidden="true">
+                    <span className={s.dot} />
+                  </span>
+                  <span className={s.text}>
+                    <span className={s.code}>{ch.code}</span>
+                    <span className={s.label}>{label}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <div className={s.progressTrack} aria-hidden="true">
             <span ref={fillRef} className={s.progressFill} />

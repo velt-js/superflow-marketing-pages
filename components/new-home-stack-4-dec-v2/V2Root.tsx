@@ -14,9 +14,9 @@ import theme from "./theme.module.css";
 export default function V2Root({ children }: { children: ReactNode }) {
   try {
     return (
-      <main data-v2-root="" data-v2-theme="light" className={`${v2Inter.variable} ${v2DmSans.variable} ${v2Mono.variable} ${theme.root}`}>
+      <div data-v2-root="" data-v2-theme="light" className={`${v2Inter.variable} ${v2DmSans.variable} ${v2Mono.variable} ${theme.root}`}>
         <AudienceProvider>{children}</AudienceProvider>
-      </main>
+      </div>
     );
   } catch {
     return null;

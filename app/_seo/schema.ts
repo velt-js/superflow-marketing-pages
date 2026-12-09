@@ -1,15 +1,15 @@
 // Shared schema.org constants + builders for JSON-LD blocks across the
 // site. Centralising here keeps Organization, WebSite, breadcrumb, and
-// FAQ shapes in sync — important because Google ties duplicates back
-// to a single entity only when the `@id` and `url` match exactly.
+// FAQ shapes in sync, because Google ties duplicates back to a single
+// entity only when the `@id` and `url` match exactly.
 
 // Canonical marketing host (apex, non-www). Migrated from
-// usesuperflow.com — the old host 308s here (see next.config.ts
+// usesuperflow.com; the old host 308s here (see next.config.ts
 // redirects). app.usesuperflow.com and other subdomains are separate
 // deployments and intentionally still live on the .com domain.
 export const SITE_URL = "https://usesuperflow.ai";
 export const ORG_NAME = "Superflow";
-// PNG wordmark served from /public — Google's Knowledge Graph and
+// PNG wordmark served from /public: Google's Knowledge Graph and
 // structured-data guidelines prefer raster (PNG/JPG) over SVG for the
 // Organization logo, even though both validate. SVG variant is still
 // served as the favicon via app/icon.svg.
@@ -18,20 +18,17 @@ export const ORG_LOGO_WIDTH = 512;
 export const ORG_LOGO_HEIGHT = 512;
 export const ORG_OG_IMAGE = `${SITE_URL}/opengraph-image.png`;
 
-// Homepage positioning (2026 homepage), single-sourced here so the
-// site-wide defaults in app/layout.tsx, the homepage metadata in
-// app/page.tsx, the Organization/SoftwareApplication JSON-LD, and the web app
-// manifest all say the same thing. Previously each held its own copy and they
-// drifted. components/home-new-2026/content.ts reads these as the homepage's
-// PAGE_TITLE and PAGE_DESCRIPTION, and the hero headline says the same words,
-// so the search result and the page a visitor lands on match.
-export const SITE_TITLE = "QA agents for web and marketing agencies";
+// Dual-audience homepage positioning, single-sourced here so the site-wide
+// defaults in app/layout.tsx, the Organization/SoftwareApplication JSON-LD,
+// and the web app manifest all align with the live homepage for both
+// agencies and web teams.
+export const SITE_TITLE = "Website QA & monitoring for agencies & web teams";
 export const SITE_TITLE_WITH_BRAND = `${SITE_TITLE} | ${ORG_NAME}`;
 export const ORG_DESCRIPTION =
-  "Superflow's QA agents check client websites before handoff, at handoff, and after launch. Your team decides what to fix. Your client signs off from one link.";
+  "Superflow helps agencies and web teams review websites with QA agents before launch, monitor every deploy after launch, and fix open issues over MCP.";
 // Alt text for the shared social-share card. Describes the branded image so
 // og:image:alt / twitter:image:alt are populated for accessibility + SEO.
-export const ORG_OG_IMAGE_ALT = `${ORG_NAME}: QA agents for web and marketing agencies`;
+export const ORG_OG_IMAGE_ALT = `${ORG_NAME}: Website QA and monitoring for agencies and web teams`;
 
 // Stable `@id` URIs. Schema.org recommends a hash fragment so the
 // identifier is namespaced under the canonical URL.
@@ -72,7 +69,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
 }
 
 /**
- * Build the site-wide WebSite schema. No SearchAction — the marketing
+ * Build the site-wide WebSite schema. No SearchAction: the marketing
  * site does not expose a search endpoint, so including one would be
  * misleading per Google's Sitelinks Search Box guidelines.
  *
@@ -166,7 +163,7 @@ export function buildWebPageSchema({
  * text in the JSON-LD payload.
  *
  * @param entries - FAQ entries. Each entry's `answer` must be plain
- *                  text — callers with rich-text answers should pre-
+ *                  text; callers with rich-text answers should pre-
  *                  flatten before calling.
  * @returns A schema.org FAQPage node.
  */
@@ -195,7 +192,7 @@ export function buildFaqPageSchema(
  * Convenience wrapper over `buildFaqPageSchema` for callers that pass the
  * runtime `FaqEntry` shape (where `answer` is optional because some
  * entries use a `paragraphs` ReactNode array instead). Entries without a
- * plain-text answer are dropped — those should pre-flatten via the
+ * plain-text answer are dropped; those should pre-flatten via the
  * caller (see `/pricing`'s `PRICING_FAQ_FOR_SCHEMA`).
  *
  * @param entries - FAQ entries with optional plain-text answers.

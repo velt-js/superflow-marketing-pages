@@ -45,7 +45,7 @@
   --bw-nav: 64px;
   --bw-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --bw-glide: cubic-bezier(0.77, 0, 0.175, 1);
-  --bw-ok: #14a865;
+  --bw-ok: #0e7c4b;
   position: relative;
   isolation: isolate;
 }
@@ -317,8 +317,8 @@
 
 .scene[data-done] .loopBadge {
   background-color: #ecfdf5;
-  box-shadow: inset 0 0 0 1px rgba(20, 168, 101, 0.55);
-  color: #0f7a4a;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-ok) 55%, transparent);
+  color: var(--bw-ok);
 }
 
 /* Single unbroken horizontal flow line connecting the 3 stages. The active
@@ -628,7 +628,7 @@
 }
 
 .scene[data-fixed~="privacy"] .wNavBtn {
-  background-color: #0859d4;
+  background-color: var(--v2-blue);
   transition-duration: 260ms;
 }
 
@@ -707,7 +707,7 @@
   background-color: var(--v2-ink);
   color: var(--v2-bg);
   font-family: var(--v2-font-code);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 500;
   line-height: 1.3;
   text-transform: uppercase;
@@ -803,7 +803,7 @@
 }
 
 .agentPin {
-  background-color: #0859d4;
+  background-color: var(--v2-blue);
   color: #ffffff;
   box-shadow:
     0 0 0 2px #ffffff,
@@ -897,7 +897,7 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  background-color: #0859d4;
+  background-color: var(--v2-blue);
   color: #ffffff;
 }
 
@@ -1146,7 +1146,7 @@
   position: absolute;
   inset: 0;
   border-bottom: 2px solid var(--bw-ok);
-  background-image: linear-gradient(to bottom, transparent 75%, rgba(20, 168, 101, 0.12));
+  background-image: linear-gradient(to bottom, transparent 75%, color-mix(in srgb, var(--bw-ok) 12%, transparent));
   opacity: 0;
   transform: translateY(-100%);
   transition: opacity 200ms var(--bw-ease);
@@ -1642,7 +1642,7 @@
 
   /* Smaller comments on the smaller page; still readable. */
   .bubbleAnchor {
-    scale: 0.78;
+    scale: 0.86;
   }
 
   .tip > * {
