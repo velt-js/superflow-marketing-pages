@@ -6,6 +6,7 @@ import {
   BEFORE_HEADING,
 } from "@/components/new-home-stack-4-dec/content";
 import {
+  MonoLabel,
   Reveal,
   RevealGroup,
   RuledHeading,
@@ -15,7 +16,6 @@ import {
 } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { AudienceText } from "../AudienceContext";
 import { EXAMPLE_USE_CASES } from "../exampleUseCases";
-import { StoryChapterBadge } from "./story-track/StoryTrack";
 import { AgentsPicture, CheckPicture, DecidePicture } from "./before-handoff/Pictures";
 import s from "./before-handoff/BeforeHandoff.module.css";
 
@@ -69,20 +69,19 @@ export default function BeforeHandoff() {
       <V2Section
         id="before-handoff"
         labelledBy="before-handoff-heading"
-        innerClassName="v2-story-inner"
         style={{ paddingTop: "calc(var(--v2-section-y) * 2 / 3)" }}
       >
-        <div className={s.header}>
+        <Reveal className={s.header}>
           <div className={s.headerMain}>
-            <StoryChapterBadge chapterId="1a" label={BEFORE_EYEBROW} meta="Before launch" className={s.eyebrow} />
-            <Reveal>
-              <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
-              <V2Text variant="intro" className={s.headerSub}>
-                {BEFORE_HEADER_SUB}
-              </V2Text>
-            </Reveal>
+            <MonoLabel tone="blue" className={s.eyebrow}>
+              {BEFORE_EYEBROW}
+            </MonoLabel>
+            <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+            <V2Text variant="intro" className={s.headerSub}>
+              {BEFORE_HEADER_SUB}
+            </V2Text>
           </div>
-        </div>
+        </Reveal>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
           {CARDS.map((card, index) => (

@@ -69,7 +69,7 @@ export const SAMPLE_AGENCY = "Northwind Studio";
 
 /* --------------------------------------------------- 3. Before handoff */
 
-export const BEFORE_EYEBROW = "1A. Review by agents";
+export const BEFORE_EYEBROW = "1A. Review with agents";
 export const BEFORE_HEADING = "Agents check every page before launch.";
 export const BEFORE_SUB = "Seven QA agents check every page. Add your own rules. Accept or reject what they find.";
 export const BEFORE_CUSTOM_CHECK = "Every page shows the clinic's phone number.";

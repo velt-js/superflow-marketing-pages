@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  MonoLabel,
   Reveal,
   RevealGroup,
   RuledHeading,
@@ -9,7 +10,6 @@ import {
 } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { AudienceText } from "../AudienceContext";
 import { EXAMPLE_USE_CASES } from "../exampleUseCases";
-import { StoryChapterBadge } from "./story-track/StoryTrack";
 import {
   HUMAN_CARDS,
   HUMAN_EYEBROW,
@@ -70,20 +70,19 @@ export default function HumanReview() {
       <V2Section
         id="human-review"
         labelledBy="human-review-heading"
-        innerClassName="v2-story-inner"
         style={{ paddingTop: "calc(var(--v2-section-y) * 2 / 3)" }}
       >
-        <div className={s.header}>
+        <Reveal className={s.header}>
           <div className={s.headerMain}>
-            <StoryChapterBadge chapterId="1b" label={HUMAN_EYEBROW} meta="Team and clients" className={s.eyebrow} />
-            <Reveal>
-              <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
-              <V2Text variant="intro" className={s.headerSub}>
-                {HUMAN_HEADER_SUB}
-              </V2Text>
-            </Reveal>
+            <MonoLabel tone="blue" className={s.eyebrow}>
+              {HUMAN_EYEBROW}
+            </MonoLabel>
+            <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+            <V2Text variant="intro" className={s.headerSub}>
+              {HUMAN_HEADER_SUB}
+            </V2Text>
           </div>
-        </div>
+        </Reveal>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
           {CARDS.map((card, index) => (

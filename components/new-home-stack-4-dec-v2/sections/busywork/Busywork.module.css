@@ -464,7 +464,7 @@
   box-shadow: none;
 }
 
-.track[data-visible] .step[data-state="current"] .stepDot::after {
+.track[data-visible] .sticky[data-intro="story"] .step[data-state="current"] .stepDot::after {
   animation: stepPulse 1.8s ease-in-out infinite;
 }
 
