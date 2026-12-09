@@ -26,6 +26,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const COPY_TARGETS = [
   "components/new-home-stack-4-dec/content.ts",
   "components/new-home-stack-4-dec-v2/content.ts",
+  "components/new-home-stack-4-dec-v2/exampleUseCases.ts",
   "components/new-home-stack-4-dec-v2/sections/busywork/busywork.content.ts",
   "components/new-home-stack-4-dec-v2/sections/human-review/humanReview.content.ts",
   "components/new-home-stack-4-dec-v2/sections/after-launch/afterLaunch.content.ts",
@@ -218,12 +219,14 @@ async function scoreDesign() {
     findings.push("Design: Busywork story.ts missing 'pinned' stage to collapse previous comments");
   }
 
-  // 6. Mobile DarkPage bleed protection
-  const hasDarkTarget = aiAgentTs.includes("data-v2-dark-target");
-  const hasTightBand = /-(4[5-9])%\s+0px\s+-\1%/.test(darkPageTs);
-  if (!hasDarkTarget || !hasTightBand) {
-    score -= 4;
-    blockers.push("Design: DarkPage mobile bleed protection missing (needs narrow -45%..-49% band and data-v2-dark-target on AiAgent)");
+  // 6. Consistent light theme (or strict DarkPage mobile bleed protection if DarkPage is used)
+  if (aiAgentTs.includes("<DarkPage")) {
+    const hasDarkTarget = aiAgentTs.includes("data-v2-dark-target");
+    const hasTightBand = /-(4[5-9])%\s+0px\s+-\1%/.test(darkPageTs);
+    if (!hasDarkTarget || !hasTightBand) {
+      score -= 4;
+      blockers.push("Design: DarkPage mobile bleed protection missing (needs narrow -45%..-49% band and data-v2-dark-target on AiAgent)");
+    }
   }
 
   // 7. Mobile integrations grid balance (12 tiles -> 4 columns, not 5)

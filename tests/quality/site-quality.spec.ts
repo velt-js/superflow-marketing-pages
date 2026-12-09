@@ -59,17 +59,21 @@ test.describe("Superflow homepage quality gate", () => {
     });
     expect(insecureLinks).toEqual([]);
 
-    // 3. CRO: Hero audience switcher updates bullets, demo CTA, and Monthly report card live
+    // 3. CRO: Hero audience switcher updates bullets, demo CTA, report card, and dynamic example site live
     const reportCard = page.locator("#after-launch");
+    const mcpSection = page.locator("#your-ai-agent");
     await expect(reportCard).toContainText("ready for clients or leadership.");
+    await expect(mcpSection).toContainText("lumieremedspa.com");
 
     await page.getByRole("button", { name: "Agencies", exact: true }).click();
     await expect(page.locator("[data-hero-demo] a")).toHaveAttribute("href", "/book-demo?segment=agencies");
     await expect(reportCard).toContainText("ready for clients.");
+    await expect(mcpSection).toContainText("lumieremedspa.com");
 
     await page.getByRole("button", { name: "Web teams", exact: true }).click();
     await expect(page.locator("[data-hero-demo] a")).toHaveAttribute("href", "/book-demo?segment=web-teams");
     await expect(reportCard).toContainText("ready for leadership.");
+    await expect(mcpSection).toContainText("meridiancloud.com");
 
     // 4. CRO trust accuracy: no unbuilt Trello or Jira tiles in homepage integrations section
     const integrationsText = await page.locator('section[aria-labelledby="v2-integrations-heading"]').innerText();
@@ -91,7 +95,7 @@ test.describe("Superflow homepage quality gate", () => {
     }
   });
 
-  test("passes mobile 390px overflow and DarkPage light-theme boundary checks", async ({ page }) => {
+  test("passes mobile 390px overflow and consistent light-theme checks", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
@@ -99,9 +103,14 @@ test.describe("Superflow homepage quality gate", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
 
-    // Scroll to Pricing (#ask) and confirm the page flips cleanly back to light theme
+    // Scroll to Fix with MCP (#your-ai-agent) and Pricing (#ask) and confirm no surprise dark flip
+    await page.locator("#your-ai-agent").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    const themeAtAi = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
+    expect(themeAtAi).toBe("light");
+
     await page.locator("#ask").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(250);
     const themeAtAsk = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
     expect(themeAtAsk).toBe("light");
   });
@@ -110,7 +119,7 @@ test.describe("Superflow homepage quality gate", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
-    await page.waitForTimeout(250);
+    await expect(page.getByRole("button", { name: "Scan a site free" }).first()).toBeVisible();
 
     // Scroll halfway into the scan/morph wireframe zone and stop
     await page.evaluate(() => {
@@ -125,12 +134,15 @@ test.describe("Superflow homepage quality gate", () => {
       window.scrollTo({ top: Math.round(top), behavior: "instant" });
     });
 
-    // Wait for idle trigger (180ms) + smooth auto-settle animation (420ms)
-    await page.waitForTimeout(950);
-    const introPhase = await page.evaluate(() => {
-      const track = document.querySelector<HTMLElement>("[data-armed]");
-      return (track?.firstElementChild as HTMLElement | null)?.dataset.intro ?? null;
-    });
-    expect(introPhase).toBe("story");
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const track = document.querySelector<HTMLElement>("[data-armed]");
+            return (track?.firstElementChild as HTMLElement | null)?.dataset.intro ?? null;
+          }),
+        { timeout: 4000 },
+      )
+      .toBe("story");
   });
 });

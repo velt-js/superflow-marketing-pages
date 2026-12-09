@@ -10,16 +10,20 @@
   padding-block: var(--v2-section-y);
 }
 
+.chapterHead {
+  margin-bottom: 18px;
+}
+
 /* ---------------------------------------------------------------- panel */
 
 .panel {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 510px);
   align-items: center;
   gap: 64px;
   box-sizing: border-box;
-  padding: 100px 64px 100px 85px;
+  padding: 84px 64px 84px 72px;
   border-radius: var(--v2-r-panel);
   background-color: var(--v2-surface);
   transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
@@ -30,10 +34,6 @@
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-}
-
-.copy .eyebrow {
-  margin-bottom: 28px;
 }
 
 /* The dashed box sits outside the words, so they line up with the lead. */

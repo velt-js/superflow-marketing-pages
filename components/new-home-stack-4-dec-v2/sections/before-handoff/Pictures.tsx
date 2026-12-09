@@ -1,14 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { AgentIcon, agentColors } from "@/components/home-new-2026/AgentIcons";
-import {
-  BEFORE_CUSTOM_CHECK,
-  BEFORE_FINDINGS,
-  BEFORE_TEAM_COMMENT,
-  HERO_AGENTS,
-  type Finding,
-} from "@/components/new-home-stack-4-dec/content";
+import { HERO_AGENTS, type Finding } from "@/components/new-home-stack-4-dec/content";
+import { useAudience } from "@/components/new-home-stack-4-dec-v2/AudienceContext";
+import { exampleUseCaseFor } from "@/components/new-home-stack-4-dec-v2/exampleUseCases";
 import { CommentBubble, MonoLabel, SelectionBox } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
 import { PersonAvatar } from "../busywork/PersonCursor";
@@ -33,9 +29,8 @@ import s from "./BeforeHandoff.module.css";
  * show it.
  */
 
-/** The agent name v1 gives the finding from the agency's own rule. */
+/** The agent name v1 gives the finding from the team's own rule. */
 const CUSTOM_AGENT = "Your check";
-const CUSTOM_FINDING = BEFORE_FINDINGS.find((finding) => finding.agent === CUSTOM_AGENT);
 
 /**
  * A picture that plays once in view and replays when a mouse hovers its card
@@ -157,47 +152,47 @@ const TYPE_GAP = 0.034;
 const TYPE_START = 0.35;
 
 /**
- * The rule split into words of characters, each with the time it appears.
- * Words stay whole so the line wraps between them.
- */
-const RULE_WORDS = (() => {
-  try {
-    let at = 0;
-    return BEFORE_CUSTOM_CHECK.split(" ").map((word, wordIndex, words) => {
-      const chars = Array.from(word).map((char, charIndex) => ({
-        key: charIndex,
-        char,
-        delay: sec(TYPE_START + (at + charIndex) * TYPE_GAP),
-      }));
-      at += chars.length + 1;
-      return { key: `${wordIndex}-${word}`, space: wordIndex < words.length - 1, chars };
-    });
-  } catch {
-    return [];
-  }
-})();
-
-/** When the rule is fully typed, and when its finding lands. */
-const TYPED_AT = TYPE_START + BEFORE_CUSTOM_CHECK.length * TYPE_GAP;
-const FOUND_AT = TYPED_AT + 0.6;
-
-/**
- * The agency's rule typed into a field that sits selected, as in a design
+ * The team's rule typed into a field that sits selected, as in a design
  * tool, then the first thing the rule finds, left as a comment.
  */
 export function CheckPicture({ delay = 0 }: { delay?: number }) {
+  const { audienceId } = useAudience();
+  const example = exampleUseCaseFor(audienceId);
+  const customCheck = example.beforeCustomCheck;
+  const customFinding = example.beforeFindings.find((finding) => finding.agent === CUSTOM_AGENT);
+
+  const ruleWords = useMemo(() => {
+    try {
+      let at = 0;
+      return customCheck.split(" ").map((word, wordIndex, words) => {
+        const chars = Array.from(word).map((char, charIndex) => ({
+          key: charIndex,
+          char,
+          delay: sec(TYPE_START + (at + charIndex) * TYPE_GAP),
+        }));
+        at += chars.length + 1;
+        return { key: `${wordIndex}-${word}`, space: wordIndex < words.length - 1, chars };
+      });
+    } catch {
+      return [];
+    }
+  }, [customCheck]);
+
+  const typedAt = TYPE_START + customCheck.length * TYPE_GAP;
+  const foundAt = typedAt + 0.6;
+
   try {
     return (
-      <Story delay={delay} duration={FOUND_AT + 0.6} className={s.check}>
-        <div style={{ "--typed": sec(TYPED_AT), "--gap": sec(TYPE_GAP), "--found": sec(FOUND_AT) } as CSSProperties}>
+      <Story delay={delay} duration={foundAt + 0.6} className={s.check}>
+        <div style={{ "--typed": sec(typedAt), "--gap": sec(TYPE_GAP), "--found": sec(foundAt) } as CSSProperties}>
           <SelectionBox pad="sm" className={s.checkBox}>
             <MonoLabel as="span" className={s.checkLabel}>
               {BEFORE_CHECK_LABEL}
             </MonoLabel>
             <p className={s.field}>
-              <span className={s.srOnly}>{BEFORE_CUSTOM_CHECK}</span>
+              <span className={s.srOnly}>{customCheck}</span>
               <span aria-hidden="true">
-                {RULE_WORDS.map((word) => (
+                {ruleWords.map((word) => (
                   <Fragment key={word.key}>
                     <span className={s.word}>
                       {word.chars.map((char) => (
@@ -212,10 +207,10 @@ export function CheckPicture({ delay = 0 }: { delay?: number }) {
               </span>
             </p>
           </SelectionBox>
-          {CUSTOM_FINDING ? (
+          {customFinding ? (
             <div className={s.found}>
               <CommentBubble
-                author={CUSTOM_FINDING.agent}
+                author={customFinding.agent}
                 avatar={
                   <span className={s.customAvatar}>
                     <TickGlyph />
@@ -224,7 +219,7 @@ export function CheckPicture({ delay = 0 }: { delay?: number }) {
                 time={BUBBLE_TIME_NOW}
                 width="auto"
               >
-                {CUSTOM_FINDING.text}
+                {customFinding.text}
               </CommentBubble>
             </div>
           ) : null}
@@ -242,9 +237,8 @@ export function CheckPicture({ delay = 0 }: { delay?: number }) {
 const ROW_GAP = 0.12;
 const DECIDE_START = 0.9;
 const DECIDE_GAP = 0.5;
-const NOTE_AT = DECIDE_START + BEFORE_FINDINGS.length * DECIDE_GAP + 0.2;
 
-/** The agent's icon on its tint, or a tick for the agency's own rule. */
+/** The agent's icon on its tint, or a tick for the team's own rule. */
 function FindingAvatar({ agent }: { agent: string }) {
   if (agent === CUSTOM_AGENT) {
     return (
@@ -288,22 +282,28 @@ function FindingRow({ finding, index }: { finding: Finding; index: number }) {
  * teammate's own note lands as a comment.
  */
 export function DecidePicture({ delay = 0 }: { delay?: number }) {
+  const { audienceId } = useAudience();
+  const example = exampleUseCaseFor(audienceId);
+  const findings = example.beforeFindings;
+  const teamComment = example.beforeTeamComment;
+  const noteAt = DECIDE_START + findings.length * DECIDE_GAP + 0.2;
+
   try {
     return (
-      <Story delay={delay} duration={NOTE_AT + 0.6} className={s.decide}>
+      <Story delay={delay} duration={noteAt + 0.6} className={s.decide}>
         <ul className={s.findings}>
-          {BEFORE_FINDINGS.map((finding, index) => (
+          {findings.map((finding, index) => (
             <FindingRow key={finding.text} finding={finding} index={index} />
           ))}
         </ul>
-        <div className={s.note} style={{ "--note": sec(NOTE_AT) } as CSSProperties}>
+        <div className={s.note} style={{ "--note": sec(noteAt) } as CSSProperties}>
           <CommentBubble
-            author={BEFORE_TEAM_COMMENT.who}
-            avatar={<PersonAvatar who={BEFORE_TEAM_COMMENT.who} size={30} className={s.notePhoto} />}
+            author={teamComment.who}
+            avatar={<PersonAvatar who={teamComment.who} size={30} className={s.notePhoto} />}
             time={BUBBLE_TIME_NOW}
             width="auto"
           >
-            {BEFORE_TEAM_COMMENT.text}
+            {teamComment.text}
           </CommentBubble>
         </div>
       </Story>

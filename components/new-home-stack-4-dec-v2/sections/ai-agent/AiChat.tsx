@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { AI_CHAT } from "@/components/new-home-stack-4-dec/content";
+import { useAudience } from "../../AudienceContext";
+import { exampleUseCaseFor } from "../../exampleUseCases";
 import { AgentCursor, prefersReducedMotion } from "../../primitives";
 import { APPROVER_NAME, CHAT_SOURCE } from "./ai-agent.content";
 import s from "./AiAgent.module.css";
@@ -31,20 +33,12 @@ function Spark({ size = 14 }: { size?: number }) {
 }
 
 /**
- * The chat with the agency's AI agent, reading Superflow's findings over MCP.
- * In order, once it is in view: the team's ask, the agent's answer, the
- * Approve change and Reject pills, the person's cursor gliding in and
- * pressing Approve, the agents checking the page again, with a tick, and then
- * a second turn: the team asks the AI agent to send their own check's issues
- * to Superflow, and it answers. It plays once and holds the last frame.
- *
- * The base style is that last frame, so server HTML, no JS and reduced motion
- * show it. JS hides the steps only while the chat is still below the screen,
- * then sets data-state="play" (CSS keyframes run the sequence) and "done"
- * once it has landed, which drops the animations so the colors follow the
- * dark flip again. The pills are part of the picture, not real buttons.
+ * The chat with the team's AI agent, reading Superflow's findings over MCP.
+ * Adapts to the selected Hero audience tab (Med Spa vs. Enterprise Fleet).
  */
 export default function AiChat() {
+  const { audienceId } = useAudience();
+  const chatCopy = exampleUseCaseFor(audienceId).aiChat;
   const ref = useRef<HTMLDivElement>(null);
   const youRef = useRef<HTMLSpanElement>(null);
 
@@ -96,7 +90,7 @@ export default function AiChat() {
         ref={ref}
         className={s.chat}
         role="img"
-        aria-label={`Sample chat in ${AI_CHAT.tool}. You ask: ${AI_CHAT.ask}. The agent answers: ${AI_CHAT.answer} You press ${AI_CHAT.approve}. ${AI_CHAT.recheck}. You ask: ${AI_CHAT.sendAsk}. The agent answers: ${AI_CHAT.sendAnswer}`}
+        aria-label={`Sample chat in ${AI_CHAT.tool}. You ask: ${chatCopy.ask}. The agent answers: ${chatCopy.answer} You press ${AI_CHAT.approve}. ${chatCopy.recheck}. You ask: ${chatCopy.sendAsk}. The agent answers: ${chatCopy.sendAnswer}`}
       >
         <div className={s.chatHead} aria-hidden="true">
           <span className={s.toolMark}>
@@ -107,13 +101,13 @@ export default function AiChat() {
         </div>
 
         <div className={s.chatBody} aria-hidden="true">
-          <p className={`${s.step} ${s.ask}`}>{AI_CHAT.ask}</p>
+          <p className={`${s.step} ${s.ask}`}>{chatCopy.ask}</p>
 
           <div className={`${s.step} ${s.answer}`}>
             <span className={s.answerAvatar}>
               <Spark size={11} />
             </span>
-            <p>{AI_CHAT.answer}</p>
+            <p>{chatCopy.answer}</p>
           </div>
 
           <div className={`${s.step} ${s.actions}`}>
@@ -133,16 +127,16 @@ export default function AiChat() {
             <span className={s.tick}>
               <Check size={10} />
             </span>
-            {AI_CHAT.recheck}
+            {chatCopy.recheck}
           </p>
 
-          <p className={`${s.step} ${s.ask} ${s.sendAsk}`}>{AI_CHAT.sendAsk}</p>
+          <p className={`${s.step} ${s.ask} ${s.sendAsk}`}>{chatCopy.sendAsk}</p>
 
           <div className={`${s.step} ${s.answer} ${s.sendAnswer}`}>
             <span className={s.answerAvatar}>
               <Spark size={11} />
             </span>
-            <p>{AI_CHAT.sendAnswer}</p>
+            <p>{chatCopy.sendAnswer}</p>
           </div>
         </div>
       </div>

@@ -171,22 +171,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','${GTM_ID}');`}
       </Script>
 
-      {/* Intercom — chat widget. hide_default_launcher keeps Intercom's
+      {/* Intercom: chat widget. hide_default_launcher keeps Intercom's
           built-in bubble suppressed so the custom IntercomButton owns the
-          UI. Calls to window.Intercom('show') open the messenger. */}
+          UI. The tiny queue stub runs afterInteractive so early clicks on
+          IntercomButton queue cleanly, while the heavy widget script loads
+          lazily during idle time after window.load. */}
       <Script id="intercom-settings" strategy="afterInteractive">
-        {`window.intercomSettings = { api_base: "https://api-iam.intercom.io", app_id: "${INTERCOM_APP_ID}", hide_default_launcher: true };`}
+        {`window.intercomSettings = { api_base: "https://api-iam.intercom.io", app_id: "${INTERCOM_APP_ID}", hide_default_launcher: true };if(typeof window.Intercom!=="function"){var i=function(){i.c(arguments);};i.q=[];i.c=function(a){i.q.push(a);};window.Intercom=i;}`}
       </Script>
-      <Script id="intercom-loader" strategy="afterInteractive">
-        {`(function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',w.intercomSettings);}else{var d=document;var i=function(){i.c(arguments);};i.q=[];i.c=function(args){i.q.push(args);};w.Intercom=i;var l=function(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/${INTERCOM_APP_ID}';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);};if(document.readyState==='complete'){l();}else if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})();`}
-      </Script>
+      <Script
+        id="intercom-loader"
+        src={`https://widget.intercom.io/widget/${INTERCOM_APP_ID}`}
+        strategy="lazyOnload"
+      />
 
-      {/* Superflow Toolbar — dogfooding own product */}
+      {/* Superflow Toolbar: dogfooding own product, deferred past load */}
       <Script
         id="superflowToolbarScript"
         data-sf-platform="other-manual"
         src={`https://cdn.velt.dev/lib/superflow.js?apiKey=${SUPERFLOW_TOOLBAR_API_KEY}&projectId=${SUPERFLOW_TOOLBAR_PROJECT_ID}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
 
       {/* Termly — consent banner UI (autoBlock=off, so it does not gate

@@ -172,6 +172,11 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
 
   let partBoxes: { part: HTMLElement; top: number; bottom: number }[] = [];
   let plans: { twin: HTMLElement; target: Box; source: Box | null; order: number }[] = [];
+  let sourceCount = 0;
+  let lastMorphStr = "";
+  let lastChromeStr = "";
+  let lastBeamOn: boolean | null = null;
+  let settledPhase: IntroPhase | "" = "";
   const write = writer();
 
   const measure = () => {
@@ -200,6 +205,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     }
     dust?.resize(stage.offsetWidth, stage.offsetHeight);
     lastLine = null;
+    settledPhase = "";
 
     const sourceOf = new Map<string, Box>();
     (Object.keys(TWIN_GROUPS) as Group[]).forEach((group) => {
@@ -223,6 +229,7 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
       const source = sourceOf.get(id) ?? null;
       plans.push({ twin, target, source, order: source ? order++ : 0 });
     }
+    sourceCount = order;
   };
 
   /** The twin's transform, `k` of the way back to its hero part (1 on it, 0 on its block). */
@@ -235,9 +242,17 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
   };
 
   const draw = (q: number, phase: IntroPhase, top: number, bottom: number) => {
+    // Once rest or story has landed, nothing in the intro overlay moves until
+    // the phase changes back into scan/morph: skip all DOM & CSS-var work.
+    if ((phase === "rest" || phase === "story") && settledPhase === phase) return;
+
     const line = top + scanAt(q) * (bottom - top);
     write(beam, "transform", `translateY(${line.toFixed(1)}px)`);
-    beam.toggleAttribute("data-on", phase === "scan");
+    const beamOn = phase === "scan";
+    if (beamOn !== lastBeamOn) {
+      lastBeamOn = beamOn;
+      beam.toggleAttribute("data-on", beamOn);
+    }
 
     // Dust, only where the line has cut since the last frame, going down.
     if (dust && phase === "scan" && lastLine !== null && line > lastLine) {
@@ -258,34 +273,44 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     }
 
     const morph = morphAt(q);
-    stage.style.setProperty("--bw-t", morph.toFixed(3));
-    stage.style.setProperty("--bw-chrome", Math.min(1, Math.max(0, (morph - 0.35) / 0.55)).toFixed(3));
-    const count = plans.filter((plan) => plan.source).length;
+    const morphStr = morph.toFixed(3);
+    if (morphStr !== lastMorphStr) {
+      lastMorphStr = morphStr;
+      stage.style.setProperty("--bw-t", morphStr);
+    }
+    const chromeStr = Math.min(1, Math.max(0, (morph - 0.35) / 0.55)).toFixed(3);
+    if (chromeStr !== lastChromeStr) {
+      lastChromeStr = chromeStr;
+      stage.style.setProperty("--bw-chrome", chromeStr);
+    }
 
     for (const { twin, target, source, order } of plans) {
       if (!source) {
         // A block with no hero part: it fades in with the morph (see the CSS).
-        twin.toggleAttribute("data-on", phase === "morph");
-        twin.toggleAttribute("data-fade", true);
+        const showFade = phase === "morph";
+        if (twin.hasAttribute("data-on") !== showFade) twin.toggleAttribute("data-on", showFade);
+        if (!twin.hasAttribute("data-fade")) twin.toggleAttribute("data-fade", true);
         continue;
       }
       if (phase === "scan") {
         // On its hero part, shown above the line.
         const bottomEdge = source.y + source.h;
         const on = line > source.y;
-        twin.toggleAttribute("data-on", on);
+        if (twin.hasAttribute("data-on") !== on) twin.toggleAttribute("data-on", on);
         write(twin, "transform", placed(target, source, 1));
         const hidden = bottomEdge - line;
         write(twin, "clipPath", on && hidden > 0 ? `inset(0 0 ${(hidden / (source.h / target.h)).toFixed(1)}px 0)` : "");
       } else if (phase === "morph") {
-        twin.toggleAttribute("data-on", true);
+        if (!twin.hasAttribute("data-on")) twin.toggleAttribute("data-on", true);
         write(twin, "clipPath", "");
-        const own = Math.min(1, Math.max(0, (morph - order * STAGGER) / (1 - (count - 1) * STAGGER)));
+        const own = Math.min(1, Math.max(0, (morph - order * STAGGER) / (1 - Math.max(0, sourceCount - 1) * STAGGER)));
         write(twin, "transform", placed(target, source, 1 - easeInOut(own)));
       } else {
-        twin.toggleAttribute("data-on", false);
+        if (twin.hasAttribute("data-on")) twin.toggleAttribute("data-on", false);
       }
     }
+
+    settledPhase = phase === "rest" || phase === "story" ? phase : "";
   };
 
   const reset = () => {
@@ -302,6 +327,10 @@ export function createHeroScan(stage: HTMLElement): HeroScan | null {
     beam.removeAttribute("data-on");
     stage.style.removeProperty("--bw-t");
     stage.style.removeProperty("--bw-chrome");
+    lastMorphStr = "";
+    lastChromeStr = "";
+    lastBeamOn = null;
+    settledPhase = "";
   };
 
   measure();

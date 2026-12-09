@@ -16,6 +16,7 @@
     "score:site": "node scripts/score-site-quality.mjs",
     "score:site:md": "node scripts/score-site-quality.mjs --markdown",
     "test:quality": "playwright test tests/quality",
+    "test:perf": "playwright test tests/quality/site-performance.spec.ts",
     "prepare": "git config core.hooksPath .githooks || true",
     "solutions:validate": "node scripts/solutions-import/validate.mjs",
     "solutions:import": "node --env-file=.env.local scripts/solutions-import/import-to-sanity.mjs"

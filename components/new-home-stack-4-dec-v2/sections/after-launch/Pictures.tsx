@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { AFTER_TIMELINE, HERO_AGENTS, SAMPLE_AGENCY, SAMPLE_CLIENT, SAMPLE_SITE } from "@/components/new-home-stack-4-dec/content";
+import { AFTER_TIMELINE, HERO_AGENTS } from "@/components/new-home-stack-4-dec/content";
+import { useAudience } from "../../AudienceContext";
+import { exampleUseCaseFor } from "../../exampleUseCases";
 import { AgentCursor, SelectionBox, cursorColor } from "../../primitives";
 import { prefersReducedMotion } from "../../primitives/motion";
 import { playOnce, type Story } from "./playOnce";
 import {
-  AGENCY_MARK,
   CHECKED_LABEL,
   DEPLOY_HEAD,
   DEPLOY_LABEL,
-  DEPLOY_PICTURE_LABEL,
-  DEPLOY_ROWS,
   LOGO_SLOT,
   REPORT_MONTH,
-  REPORT_PICTURE_LABEL,
   SCHEDULE_PICTURE_LABEL,
   SCHEDULE_SCOPE,
   SCHEDULE_TIME,
@@ -165,11 +163,14 @@ function deployStory({ root, cue, show, click }: Story): number {
 }
 
 /**
- * Checked again after each deploy: a short deploy log. The newest row says
- * Deployed; an agent's cursor comes in, clicks it, and the row's chip turns
- * into Checked again, like the rows under it.
+ * Checked again after each deploy: a short deploy log. Adapts domain and
+ * paths to the active Hero audience tab.
  */
 export function DeployPicture() {
+  const { audienceId } = useAudience();
+  const example = exampleUseCaseFor(audienceId);
+  const deployRows = example.deployRows;
+  const deployLabel = `A deploy changes ${deployRows[0]?.path ?? "/"} on ${example.domain}. An agent checks the page again right after.`;
   const ref = usePlayOnce(deployStory, 600);
 
   // The loop: every few seconds a new deploy lands on the top row (its chip
@@ -215,14 +216,14 @@ export function DeployPicture() {
 
   try {
     return (
-      <div ref={ref} className={s.picture} role="img" aria-label={DEPLOY_PICTURE_LABEL}>
+      <div ref={ref} className={s.picture} role="img" aria-label={deployLabel}>
         <div className={`${s.sheet} ${s.deploySheet}`} aria-hidden="true">
           <div className={s.sheetHead}>
             <span className={s.sheetTitle}>{DEPLOY_HEAD}</span>
-            <span className={s.sheetMeta}>{SAMPLE_SITE}</span>
+            <span className={s.sheetMeta}>{example.domain}</span>
           </div>
           <ul className={s.deploys}>
-            {DEPLOY_ROWS.map((row, index) => (
+            {deployRows.map((row, index) => (
               <li key={row.path} className={`${s.deploy} ${index === 0 ? s.deployNew : ""}`}>
                 <code className={s.deployPath}>{row.path}</code>
                 <span className={s.deployTime}>{row.time}</span>
@@ -256,7 +257,7 @@ export function DeployPicture() {
 /** Heights of the report's small bar chart, in % of its box. */
 const REPORT_BARS: readonly number[] = [46, 58, 52, 70, 64, 82];
 
-/** The agency's logo drops into the empty slot, then the month's bars rise. */
+/** The org logo drops into the empty slot, then the month's bars rise. */
 function reportStory({ cue, show }: Story): number {
   cue(250, () => show("logo"));
   cue(550, () => show("bars"));
@@ -264,27 +265,29 @@ function reportStory({ cue, show }: Story): number {
 }
 
 /**
- * A monthly report for your client: the top of a report page, cropped by the
- * card. Its logo slot is a dashed selection; the agency's logo drops into it
- * and the chart's bars rise. After that the page floats a little.
+ * A monthly report for clients or leadership, adapting brand and org mark to
+ * the active Hero audience tab.
  */
 export function ReportPicture() {
+  const { audienceId } = useAudience();
+  const example = exampleUseCaseFor(audienceId);
+  const reportLabel = `The monthly report for ${example.clientName}, with the ${example.orgName} logo at the top.`;
   const ref = usePlayOnce(reportStory, 750);
 
   try {
     return (
-      <div ref={ref} className={`${s.picture} ${s.reportPicture}`} role="img" aria-label={REPORT_PICTURE_LABEL}>
+      <div ref={ref} className={`${s.picture} ${s.reportPicture}`} role="img" aria-label={reportLabel}>
         <div className={s.reportPage} aria-hidden="true">
           <SelectionBox pad="sm" className={s.logoSlot}>
             <span className={s.logoPlaceholder}>{LOGO_SLOT}</span>
             <span className={s.logo} data-seq="logo">
-              <span className={s.logoMark}>{AGENCY_MARK}</span>
-              {SAMPLE_AGENCY}
+              <span className={s.logoMark}>{example.orgMark}</span>
+              {example.orgName}
             </span>
           </SelectionBox>
           <p className={s.reportTitle}>{AFTER_TIMELINE[3]}</p>
           <p className={s.reportMeta}>
-            {SAMPLE_CLIENT} · {REPORT_MONTH}
+            {example.clientName} · {REPORT_MONTH}
           </p>
           <div className={s.reportStats}>
             <span />

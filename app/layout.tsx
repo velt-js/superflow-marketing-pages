@@ -46,6 +46,7 @@ const poppins = localFont({
     { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
+  preload: false,
   variable: "--font-poppins",
 });
 
@@ -57,6 +58,7 @@ const urbanist = localFont({
   weight: "100 900",
   style: "normal",
   display: "swap",
+  preload: false,
   variable: "--font-urbanist",
 });
 
@@ -66,6 +68,7 @@ const adamina = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  preload: false,
   variable: "--font-adamina",
 });
 

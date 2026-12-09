@@ -66,7 +66,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Browser quality gate (Impeccable + CRO + Stop-Slop)
+      - name: Browser quality & performance gate (Design + CRO + Stop-Slop + CDP Perf)
         run: npx playwright test tests/quality
         env:
           TOOLS_BASE_URL: http://127.0.0.1:3210

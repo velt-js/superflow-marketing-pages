@@ -357,6 +357,11 @@
   animation: v2-logo-slide 36s linear infinite;
 }
 
+:global([data-armed]:not([data-visible])) .logoTrack,
+:global([data-intro="story"]) .logoTrack {
+  animation-play-state: paused;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .logoStrip:hover .logoTrack {
     animation-play-state: paused;

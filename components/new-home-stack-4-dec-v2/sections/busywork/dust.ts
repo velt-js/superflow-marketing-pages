@@ -9,7 +9,7 @@
 type Speck = { x: number; y: number; vx: number; vy: number; size: number; age: number; life: number; color: string };
 
 /** The most specks alive at once, so a fast scroll stays cheap. */
-const MAX_SPECKS = 1600;
+const MAX_SPECKS = 600;
 
 export type Dust = {
   /** Fits the canvas to the stage (css px). */
@@ -31,13 +31,33 @@ export function createDust(canvas: HTMLCanvasElement): Dust | null {
   let last = 0;
   let width = 0;
   let height = 0;
+  let allocated = false;
+
+  const ensureBuffer = () => {
+    if (allocated || !width || !height) return;
+    const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    allocated = true;
+  };
+
+  const releaseBuffer = () => {
+    if (!allocated) return;
+    canvas.width = 0;
+    canvas.height = 0;
+    allocated = false;
+  };
 
   const paint = (now: number) => {
     const dt = Math.min(48, last ? now - last : 16) / 1000;
     last = now;
     ctx.clearRect(0, 0, width, height);
-    const alive: Speck[] = [];
-    for (const speck of specks) {
+    let writeIdx = 0;
+    for (let i = 0; i < specks.length; i += 1) {
+      const speck = specks[i];
       speck.age += dt;
       if (speck.age >= speck.life) continue;
       // Drift up and away, slowing, with a little sideways wander.
@@ -51,28 +71,33 @@ export function createDust(canvas: HTMLCanvasElement): Dust | null {
       ctx.globalAlpha = left * left;
       ctx.fillStyle = speck.color;
       ctx.fillRect(speck.x - size / 2, speck.y - size / 2, size, size);
-      alive.push(speck);
+      specks[writeIdx++] = speck;
     }
+    specks.length = writeIdx;
     ctx.globalAlpha = 1;
-    specks = alive;
-    frame = specks.length ? window.requestAnimationFrame(paint) : 0;
-    if (!frame) last = 0;
+    if (specks.length) {
+      frame = window.requestAnimationFrame(paint);
+    } else {
+      frame = 0;
+      last = 0;
+      releaseBuffer();
+    }
   };
 
   return {
     resize(w, h) {
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
       width = w;
       height = h;
-      canvas.width = Math.round(w * ratio);
-      canvas.height = Math.round(h * ratio);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (allocated) {
+        allocated = false;
+        ensureBuffer();
+      }
     },
     emit(x0, x1, y0, y1, color, count) {
       const room = Math.max(0, MAX_SPECKS - specks.length);
       const n = Math.min(room, Math.round(count));
+      if (!n) return;
+      ensureBuffer();
       for (let i = 0; i < n; i++) {
         specks.push({
           x: x0 + Math.random() * (x1 - x0),
@@ -85,19 +110,17 @@ export function createDust(canvas: HTMLCanvasElement): Dust | null {
           color,
         });
       }
-      if (n && !frame) frame = window.requestAnimationFrame(paint);
+      if (!frame) frame = window.requestAnimationFrame(paint);
     },
     clear() {
       specks = [];
       window.cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
-      ctx.clearRect(0, 0, width, height);
+      releaseBuffer();
     },
     destroy() {
       this.clear();
-      canvas.width = 0;
-      canvas.height = 0;
       canvas.removeAttribute("style");
     },
   };

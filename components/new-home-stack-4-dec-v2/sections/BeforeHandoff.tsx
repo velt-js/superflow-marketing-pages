@@ -6,7 +6,6 @@ import {
   BEFORE_HEADING,
 } from "@/components/new-home-stack-4-dec/content";
 import {
-  MonoLabel,
   Reveal,
   RevealGroup,
   RuledHeading,
@@ -14,7 +13,9 @@ import {
   V2Section,
   V2Text,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
-import { BEFORE_CAPTIONS } from "./before-handoff/beforeHandoff.content";
+import { AudienceText } from "../AudienceContext";
+import { EXAMPLE_USE_CASES } from "../exampleUseCases";
+import { StoryChapterBadge } from "./story-track/StoryTrack";
 import { AgentsPicture, CheckPicture, DecidePicture } from "./before-handoff/Pictures";
 import s from "./before-handoff/BeforeHandoff.module.css";
 
@@ -26,13 +27,31 @@ const STAGGER = 150;
 /** A picture starts once its card has landed: the rise plus its stagger (ms). */
 const PICTURE_DELAY = 350;
 
-type Card = { key: keyof typeof BEFORE_CARDS; caption: string; picture: (delay: number) => ReactNode };
+type Card = { key: keyof typeof BEFORE_CARDS; picture: (delay: number) => ReactNode };
 
 const CARDS: readonly Card[] = [
-  { key: "agents", caption: BEFORE_CAPTIONS.agents, picture: (delay) => <AgentsPicture delay={delay} /> },
-  { key: "custom", caption: BEFORE_CAPTIONS.custom, picture: (delay) => <CheckPicture delay={delay} /> },
-  { key: "decide", caption: BEFORE_CAPTIONS.decide, picture: (delay) => <DecidePicture delay={delay} /> },
+  { key: "agents", picture: (delay) => <AgentsPicture delay={delay} /> },
+  { key: "custom", picture: (delay) => <CheckPicture delay={delay} /> },
+  { key: "decide", picture: (delay) => <DecidePicture delay={delay} /> },
 ];
+
+const CAPTION_BY_AUDIENCE = {
+  agents: {
+    all: EXAMPLE_USE_CASES.all.beforeCaptions.agents,
+    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.agents,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.agents,
+  },
+  custom: {
+    all: EXAMPLE_USE_CASES.all.beforeCaptions.custom,
+    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.custom,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.custom,
+  },
+  decide: {
+    all: EXAMPLE_USE_CASES.all.beforeCaptions.decide,
+    agencies: EXAMPLE_USE_CASES.agencies.beforeCaptions.decide,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].beforeCaptions.decide,
+  },
+} as const;
 
 /**
  * 3. Before handoff: agents review first, your team decides.
@@ -50,19 +69,20 @@ export default function BeforeHandoff() {
       <V2Section
         id="before-handoff"
         labelledBy="before-handoff-heading"
+        innerClassName="v2-story-inner"
         style={{ paddingTop: "calc(var(--v2-section-y) * 2 / 3)" }}
       >
-        <Reveal className={s.header}>
+        <div className={s.header}>
           <div className={s.headerMain}>
-            <MonoLabel tone="blue" className={s.eyebrow}>
-              {BEFORE_EYEBROW}
-            </MonoLabel>
-            <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
-            <V2Text variant="intro" className={s.headerSub}>
-              {BEFORE_HEADER_SUB}
-            </V2Text>
+            <StoryChapterBadge chapterId="1a" label={BEFORE_EYEBROW} meta="Before launch" className={s.eyebrow} />
+            <Reveal>
+              <RuledHeading id="before-handoff-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+              <V2Text variant="intro" className={s.headerSub}>
+                {BEFORE_HEADER_SUB}
+              </V2Text>
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
           {CARDS.map((card, index) => (
@@ -77,7 +97,7 @@ export default function BeforeHandoff() {
                 </article>
               </SelectionBox>
               <V2Text variant="small" className={s.caption}>
-                {card.caption}
+                <AudienceText byAudience={CAPTION_BY_AUDIENCE[card.key]} />
               </V2Text>
             </div>
           ))}

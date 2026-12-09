@@ -23,6 +23,7 @@ import V2Root from "@/components/new-home-stack-4-dec-v2/V2Root";
 import V2Nav from "@/components/new-home-stack-4-dec-v2/nav/V2Nav";
 import V2Hero from "@/components/new-home-stack-4-dec-v2/hero/V2Hero";
 import Busywork from "@/components/new-home-stack-4-dec-v2/sections/Busywork";
+import StoryTrack from "@/components/new-home-stack-4-dec-v2/sections/story-track/StoryTrack";
 import BeforeHandoff from "@/components/new-home-stack-4-dec-v2/sections/BeforeHandoff";
 import HumanReview from "@/components/new-home-stack-4-dec-v2/sections/HumanReview";
 import AfterLaunch from "@/components/new-home-stack-4-dec-v2/sections/AfterLaunch";
@@ -62,10 +63,12 @@ export default function HomePage() {
           the busywork section's pinned stage, where it is scanned into the
           page under review. */}
       <Busywork hero={<V2Hero />} />
-      <BeforeHandoff />
-      <HumanReview />
-      <AfterLaunch />
-      <AiAgent />
+      <StoryTrack>
+        <BeforeHandoff />
+        <HumanReview />
+        <AfterLaunch />
+        <AiAgent />
+      </StoryTrack>
       <Ask />
       <Testimonials />
       <Trust />
