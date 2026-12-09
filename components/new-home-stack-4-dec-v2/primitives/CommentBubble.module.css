@@ -55,6 +55,22 @@
   white-space: nowrap;
 }
 
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: #d7e7ff;
+  color: #0859d4;
+  font-family: var(--v2-font-code);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .time {
   color: var(--v2-meta);
   font-weight: 500;

@@ -54,11 +54,11 @@ export type SamplePin = { by: PinBy; who: string; text: string };
 
 /** The pins on the sample page. Agent pins and team pins, mixed. */
 export const BUSYWORK_PINS: readonly SamplePin[] = [
-  { by: "agent", who: "Link Checker", text: "404 on Book a visit" },
-  { by: "team", who: "Copywriter", text: "Too formal for this client" },
-  { by: "agent", who: "Image Inspector", text: "3 images, no alt text" },
-  { by: "team", who: "Designer", text: "Hero doesn't match Figma" },
-  { by: "agent", who: "Proofreader", text: "“recieve”" },
+  { by: "agent", who: "Data Privacy", text: "Meta Pixel fires before cookie consent" },
+  { by: "team", who: "Copywriter", text: "Lead with membership pricing above fold" },
+  { by: "agent", who: "Mobile Inspector", text: "Chat widget covers Checkout at 390px" },
+  { by: "team", who: "Designer", text: "Swap hero for the Q4 campaign shoot" },
+  { by: "agent", who: "Accessibility", text: "CTA contrast 2.6:1 over photo (WCAG AA)" },
 ];
 
 /** The sample client site used across the page. */

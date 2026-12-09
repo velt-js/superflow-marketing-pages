@@ -12,7 +12,7 @@
 import { PIN_SCREENS } from "./layout";
 
 /** Scroll the intro takes, in screens. */
-export const INTRO_SCREENS = 1.3;
+export const INTRO_SCREENS = 0.75;
 
 /** Where the scan ends and the blocks start to move, in intro progress. */
 export const SCAN_END = 0.48;

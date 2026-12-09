@@ -29,7 +29,7 @@ import {
  * on how the reader got there: scrolling back up undoes it exactly.
  */
 
-export const FINDING_IDS: readonly FindingId[] = ["link", "typo", "alt"];
+export const FINDING_IDS: readonly FindingId[] = ["privacy", "mobile", "wcag"];
 export const TEAM_IDS: readonly TeamId[] = ["copy", "design"];
 
 /** A comment on the sample page, from v1's BUSYWORK_PINS. */
@@ -42,11 +42,13 @@ export const STORY_PINS: readonly StoryPin[] = (Object.keys(COMMENT_AT) as PinId
   .filter((item): item is StoryPin => Boolean(item.pin));
 
 /**
- * hidden: not left yet. open: a fresh comment. fixed: the AI agent fixed it,
- * so it shrinks to a Fixed chip. team: left for a person. passed: the
- * recheck confirmed the fix, and the chip turns green.
+ * hidden: not left yet. open: currently active comment (pin + bubble open).
+ * pinned: previous comment whose bubble closed once the next comment opened,
+ * leaving its pin marker on the page. fixed: the AI agent fixed it, so it
+ * shrinks to a Fixed chip. team: left for a person. passed: the recheck
+ * confirmed the fix, and the chip turns green.
  */
-export type PinStage = "hidden" | "open" | "fixed" | "team" | "passed";
+export type PinStage = "hidden" | "open" | "pinned" | "fixed" | "team" | "passed";
 export type CursorState = { on: boolean; at: Placed };
 export type Story = {
   /** 1, 2 or 3. */
@@ -82,29 +84,45 @@ function onPin(id: PinId): Placed {
 }
 
 /**
- * The state of the whole picture at scroll progress `p` (0 to 1). Each
- * reviewer's cursor leaves once the next comment lands, so the page never
- * holds more than one.
+ * The state of the whole picture at scroll progress `p` (0 to 1). Only one
+ * comment bubble stays open at a time: when the next comment opens (or Step 2
+ * begins), the previous comment closes down to its pin marker on the page.
  */
 export function storyAt(p: number, layout: Layout = "d"): Story {
   const step = p >= STEP_STARTS[2] ? 3 : p >= STEP_STARTS[1] ? 2 : 1;
 
+  const order = STORY_PINS.map((item) => item.id);
+  const closeAt = {} as Record<PinId, number>;
+  order.forEach((id, index) => {
+    const next = order[index + 1];
+    closeAt[id] = next ? COMMENT_AT[next] : PANEL_AT;
+  });
+
   const pins = {} as Record<PinId, PinStage>;
   for (const id of FINDING_IDS) {
     pins[id] =
-      p < COMMENT_AT[id] ? "hidden" : p < FIX_AT[id] ? "open" : p < passAt(id, layout) || step < 3 ? "fixed" : "passed";
+      p < COMMENT_AT[id]
+        ? "hidden"
+        : p < closeAt[id]
+          ? "open"
+          : p < FIX_AT[id]
+            ? "pinned"
+            : p < passAt(id, layout) || step < 3
+              ? "fixed"
+              : "passed";
   }
-  for (const id of TEAM_IDS) pins[id] = p < COMMENT_AT[id] ? "hidden" : p < TEAM_AT ? "open" : "team";
+  for (const id of TEAM_IDS) {
+    pins[id] = p < COMMENT_AT[id] ? "hidden" : p < closeAt[id] ? "open" : p < TEAM_AT ? "pinned" : "team";
+  }
 
   const fixed = FINDING_IDS.filter((id) => p >= FIX_AT[id]);
   const lines = {
-    link: p >= FIX_AT.link,
-    typo: p >= FIX_AT.typo,
-    alt: p >= FIX_AT.alt,
+    privacy: p >= FIX_AT.privacy,
+    mobile: p >= FIX_AT.mobile,
+    wcag: p >= FIX_AT.wcag,
     team: p >= TEAM_AT,
   };
 
-  const order = STORY_PINS.map((item) => item.id);
   const cursors = {} as Record<CursorId, CursorState>;
   order.forEach((id, index) => {
     const who = PIN_AUTHOR[id];
