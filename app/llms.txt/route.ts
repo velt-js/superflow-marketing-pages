@@ -138,6 +138,7 @@ export async function GET() {
 
   const core = [
     { path: "/", title: "Home" },
+    { path: "/mcp", title: "MCP Server" },
     { path: "/pricing", title: "Pricing" },
     { path: "/security", title: "Security" },
     { path: "/book-demo", title: "Book a demo" },

@@ -50,6 +50,8 @@
 }
 
 .main {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
@@ -469,7 +471,7 @@
 @media (max-width: 1023px) {
   .hero {
     min-height: 100svh;
-    padding-block: var(--v2-nav-h) 48px;
+    padding-block: var(--v2-nav-h) 84px;
   }
 
   .main {
@@ -523,6 +525,14 @@
 
   .logo {
     height: 21px;
+  }
+}
+
+@media (max-width: 439px) {
+  /* Extra bottom clearance so the 1-column 7 Agents popover never clips against
+     .hero or the sticky stage's overflow: clip boundary on narrow phones. */
+  .hero {
+    padding-bottom: 144px;
   }
 }
 

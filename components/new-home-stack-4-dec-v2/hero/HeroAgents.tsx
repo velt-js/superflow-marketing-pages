@@ -11,9 +11,10 @@ const CHEVRON_ICON = "/images/new-home-v2/hero/chevron.svg";
 
 /**
  * The middle row of the hero form, from the Figma design: a robot icon,
- * "7 Agents" and a chevron, in a blue-bordered square row. Pressing it drops
- * down the seven agents a scan runs, each with a green check, over whatever
- * is below. Escape, a click elsewhere or tabbing away closes it.
+ * "7 Agents" and a chevron, in a blue-bordered square row. Pressing it opens
+ * a floating popover below the submit button listing the seven agents a scan
+ * runs, with zero layout shift and zero overlap with the primary CTA. Escape,
+ * a click elsewhere or tabbing away closes it.
  *
  * The list is in the server HTML (hidden until opened), so screen readers
  * and the hero scan always have the names. `data-hero-agents` and
@@ -24,6 +25,7 @@ export default function HeroAgents() {
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  const headingId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -69,18 +71,24 @@ export default function HeroAgents() {
           {/* eslint-disable-next-line @next/next/no-img-element -- a 16px icon from the design */}
           <img src={CHEVRON_ICON} alt="" width={16} height={16} className={s.chevron} />
         </button>
-        <ul id={listId} className={s.list} aria-label={`${count} ${HERO_AGENTS_LABEL}`}>
-          {HERO_AGENTS.map((name, index) => (
-            <li key={name} className={s.agent} style={{ "--i": index } as CSSProperties}>
-              <span className={s.check} aria-hidden="true">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-              </span>
-              {name}
-            </li>
-          ))}
-        </ul>
+        <div className={s.popover} data-hero-agents-popover="">
+          <p id={headingId} className={s.popoverHeader}>
+            <span className={s.popoverDot} aria-hidden="true" />
+            {`${count} ${HERO_AGENTS_LABEL}`}
+          </p>
+          <ul id={listId} className={s.list} aria-labelledby={headingId}>
+            {HERO_AGENTS.map((name, index) => (
+              <li key={name} className={s.agent} style={{ "--i": index } as CSSProperties}>
+                <span className={s.check} aria-hidden="true">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     );
   } catch {

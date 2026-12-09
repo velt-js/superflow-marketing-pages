@@ -175,6 +175,8 @@
 
 .stack .submit {
   position: relative;
+  box-sizing: border-box;
+  height: 59px;
   min-height: 59px;
   padding: 8px 12px;
   border: 1px solid #000000;

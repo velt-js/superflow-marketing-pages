@@ -259,7 +259,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     links: [
       {
         label: "MCP Server",
-        href: "/tools/mcp",
+        href: "/mcp",
         description: "Connect Claude, Cursor, and Claude Code",
         Icon: PlugIcon,
       },
