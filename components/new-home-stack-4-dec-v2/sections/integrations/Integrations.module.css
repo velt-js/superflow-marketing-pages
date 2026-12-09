@@ -1,6 +1,5 @@
-/* v2 integrations: header, then one wall of app tiles under group labels. */
+/* v2 integrations: centered header, then interactive Hub-and-Spoke flow diagram. */
 
-/* Centered: the heading, then the line under it and the button. */
 .header {
   display: flex;
   flex-direction: column;
@@ -20,164 +19,473 @@
   gap: var(--v2-sp-25);
 }
 
-/* -------------------------------------------------------------- the wall */
+.flowWrap {
+  margin-top: var(--v2-sp-75);
+}
 
-.wall {
+/* ----------------------------------------------------- hub-and-spoke flow */
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px minmax(0, 290px) 68px minmax(0, 1.25fr);
+  align-items: center;
+  max-width: var(--v2-w-narrow);
+  margin-inline: auto;
+}
+
+.spokeCard {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--v2-r-card);
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-line);
+  transition:
+    border-color var(--v2-d-hover) var(--v2-ease-theme),
+    box-shadow var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.spokeCard[data-active="true"] {
+  border-color: rgba(8, 89, 212, 0.34);
+  box-shadow: 0 6px 24px rgba(8, 89, 212, 0.06);
+}
+
+.spokeHead {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--v2-sp-50) var(--v2-sp-40);
-  margin-top: var(--v2-sp-100);
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--v2-sp-20);
-}
-
-/* The mono label sits on a dotted rule that spans its group of tiles. */
-.groupLabel {
-  padding-bottom: var(--v2-sp-10);
-  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px);
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  background-image: repeating-linear-gradient(to right, var(--v2-line-strong) 0 2px, transparent 2px 5px);
   background-repeat: no-repeat;
   background-size: 100% 1px;
   background-position: bottom left;
 }
 
-.tiles {
-  display: flex;
-  gap: var(--v2-sp-15);
+.spokeSubHead {
+  margin-top: 16px;
+}
+
+.spokeTitle {
   margin: 0;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v2-ink);
+}
+
+.spokeCount,
+.spokeCountAccent {
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.spokeCount {
+  color: #525258;
+}
+
+.spokeCountAccent {
+  font-weight: 600;
+  color: var(--v2-blue);
+}
+
+.leftList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.rightGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spanFull {
+  grid-column: 1 / -1;
+}
+
+/* Constant 1px border & constant font-weight prevent any layout shift on select. */
+.toolBtn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 9px;
+  background-color: #ffffff;
+  box-shadow: var(--v2-chip-shadow);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.toolBtn:hover {
+  border-color: rgba(8, 89, 212, 0.42);
+  box-shadow: 0 2px 8px rgba(8, 89, 212, 0.1);
+}
+
+.toolBtn[aria-pressed="true"] {
+  border-color: var(--v2-blue);
+  background-color: #eef4ff;
+  box-shadow:
+    0 0 0 1px var(--v2-blue),
+    0 2px 10px rgba(8, 89, 212, 0.14);
+}
+
+.toolBtn:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+.toolIcon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.toolName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------- desktop connectors */
+
+.connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.connSvg {
+  display: block;
+  width: 68px;
+  height: 120px;
+  overflow: visible;
+}
+
+.connLine {
+  stroke: rgba(18, 18, 19, 0.2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transition:
+    stroke 220ms ease,
+    stroke-width 220ms ease;
+}
+
+.connArrow {
+  fill: rgba(18, 18, 19, 0.34);
+  transition: fill 220ms ease;
+}
+
+.connArrowBack {
+  fill: var(--v2-blue);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.connector[data-active="true"] .connLine {
+  stroke: var(--v2-blue);
+  stroke-width: 2;
+}
+
+.connector[data-active="true"] .connArrow {
+  fill: var(--v2-blue);
+}
+
+.connector[data-two-way="true"] .connArrowBack {
+  opacity: 1;
+}
+
+.connTag {
+  margin-top: 4px;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: #525258;
+  transition: color 220ms ease;
+}
+
+.connector[data-active="true"] .connTag {
+  color: var(--v2-blue);
+}
+
+/* ------------------------------------------------------------- center hub */
+
+.hubCard {
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 14px;
+  background-color: #ffffff;
+  border: 2px solid rgba(8, 89, 212, 0.28);
+  box-shadow:
+    0 8px 28px rgba(8, 89, 212, 0.08),
+    0 1px 4px rgba(18, 18, 19, 0.06);
+}
+
+.hubHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hubMark {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 10px;
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-line);
+  object-fit: contain;
+}
+
+.hubTitleGroup {
+  min-width: 0;
+}
+
+.hubTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--v2-ink);
+}
+
+.hubSub {
+  margin: 2px 0 0;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--v2-blue);
+}
+
+.hubCaps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  width: 76px;
-}
-
-.link {
+.hubCap {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--v2-sp-10);
-  color: var(--v2-text);
-  text-decoration: none;
-  border-radius: var(--v2-r-tile);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.link:focus-visible {
-  outline: 2px solid var(--v2-blue);
-  outline-offset: 4px;
-}
-
-.tile {
-  transition:
-    transform var(--v2-d-hover) var(--v2-ease-theme),
-    background-color var(--v2-d-theme) var(--v2-ease-theme);
-}
-
-.mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-}
-
-.mark > img,
-.mark > svg {
-  display: block;
-  width: 30px;
-  height: 30px;
-}
-
-.name {
-  font-size: var(--v2-fs-chip);
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: var(--v2-surface);
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.3;
-  text-align: center;
+  color: var(--v2-ink);
+}
+
+/* Status dots rendered via ::before to save DOM nodes. */
+.hubCap::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--v2-blue);
+}
+
+.hubCap:nth-child(2)::before {
+  background-color: #046c4e;
+}
+
+.hubCap:nth-child(3)::before {
+  background-color: #6d28d9;
+}
+
+/* Fixed-height readout box prevents vertical layout shift across all 14 tools. */
+.readout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 120px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-line);
+}
+
+.readoutBadge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--v2-r-pill);
+  background-color: #eef4ff;
+  border: 1px solid rgba(8, 89, 212, 0.2);
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--v2-blue);
   white-space: nowrap;
-  transition: color var(--v2-d-hover) var(--v2-ease-theme);
 }
 
-/* The reference site's logo hover: gray at 60% at rest, full color and a
-   1.03 scale under the mouse, over 0.3s. Touch screens show full color. */
-@media (hover: hover) and (pointer: fine) {
-  .mark {
-    filter: grayscale(1);
-    opacity: 0.6;
-    transition:
-      filter var(--v2-d-hover) var(--v2-ease-theme),
-      opacity var(--v2-d-hover) var(--v2-ease-theme);
-  }
-
-  .link:hover .mark,
-  .link:focus-visible .mark {
-    filter: none;
-    opacity: 1;
-  }
-
-  .link:hover .tile,
-  .link:focus-visible .tile {
-    transform: scale(1.03);
-  }
-
-  .link:hover .name,
-  .link:focus-visible .name {
-    color: var(--v2-ink);
-  }
+.readoutText {
+  margin: 0;
+  min-height: 54px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.44;
+  color: #424242;
 }
+
+.readoutTool {
+  font-weight: 600;
+  color: var(--v2-ink);
+}
+
+.readoutFoot {
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+}
+
+.readoutLink {
+  font-family: var(--v2-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--v2-blue);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.readoutLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.readoutLink:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .tile,
-  .mark {
+  .spokeCard,
+  .toolBtn,
+  .connLine,
+  .connArrow,
+  .connArrowBack,
+  .connTag {
     transition: none;
   }
-
-  .link:hover .tile,
-  .link:focus-visible .tile {
-    transform: none;
-  }
 }
 
-/* Under 1400px the four groups no longer fit one row: pack them from the
-   left instead of spreading two lonely rows edge to edge. */
-@media (min-width: 1024px) and (max-width: 1399px) {
-  .wall {
-    justify-content: flex-start;
-    column-gap: var(--v2-sp-75);
-  }
-}
-
-/* ------------------------------------------------------------------ phone */
+/* -------------------------------------------------------- tablet & mobile */
 
 @media (max-width: 1023px) {
   .header {
     gap: var(--v2-sp-25);
   }
 
-  .wall {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: var(--v2-sp-35);
-    margin-top: var(--v2-sp-50);
+  .flowWrap {
+    margin-top: var(--v2-sp-40);
   }
 
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--v2-sp-10);
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
-  .item {
-    width: auto;
-    min-width: 0;
+  .connector {
+    display: none;
   }
 
-  .name {
-    font-size: 11px;
+  .spokeCard {
+    padding: 16px;
+  }
+
+  .leftList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Vertical flow connectors drawn with pseudo-elements (zero extra DOM). */
+  .hubCard {
+    margin-block: 26px;
+    padding: 16px;
+  }
+
+  .hubCard::before,
+  .hubCard::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 0;
+    height: 26px;
+    transform: translateX(-50%);
+    border-left: 2px dashed rgba(18, 18, 19, 0.24);
+    pointer-events: none;
+  }
+
+  .hubCard::before {
+    top: -28px;
+  }
+
+  .hubCard::after {
+    bottom: -28px;
+  }
+
+  .hubCard[data-active-side="left"]::before {
+    border-left-color: var(--v2-blue);
+  }
+
+  .hubCard[data-active-side="right"]::after {
+    border-left-color: var(--v2-blue);
+  }
+
+  .toolBtn {
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .readout {
+    min-height: 112px;
+  }
+
+  .readoutText {
+    min-height: 48px;
   }
 }

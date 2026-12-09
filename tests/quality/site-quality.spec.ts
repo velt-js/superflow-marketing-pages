@@ -206,15 +206,18 @@ test.describe("Superflow homepage quality gate", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
 
+    const navHeader = page.locator("header[data-v2-nav]");
+    const bookDemoCta = navHeader.getByRole("link", { name: "Book demo", exact: true });
+    const scanFreeCta = navHeader.getByRole("link", { name: "Scan free", exact: true });
+    await expect(bookDemoCta).toHaveAttribute("href", "/book-demo");
+    await expect(scanFreeCta).toHaveAttribute("href", "/#hero-scan");
+    await expect(navHeader.getByRole("link", { name: "Get Started", exact: true })).toHaveCount(0);
+
     const stepper = page.locator('nav[aria-label="How Superflow works"]');
     await expect(stepper).toBeAttached();
     await expect(stepper.locator("button[data-step-id]")).toHaveCount(4);
+    await expect(stepper.locator("a")).toHaveCount(0);
     await expect(stepper.locator("svg")).toHaveCount(0);
-
-    const bookDemoCta = stepper.getByRole("link", { name: "Book demo", exact: true });
-    const scanFreeCta = stepper.getByRole("link", { name: "Scan free", exact: true });
-    await expect(bookDemoCta).toHaveAttribute("href", "/book-demo");
-    await expect(scanFreeCta).toHaveAttribute("href", "#hero-scan");
 
     const stepLabels = await stepper.locator("button[data-step-id]").evaluateAll((buttons) =>
       buttons.map((btn) =>
@@ -341,15 +344,36 @@ test.describe("Superflow homepage quality gate", () => {
       "Section 2 shifted height when switching back to Split",
     ).toBeLessThanOrEqual(1);
 
-    // 3. Hero audience toggle dynamically updates Sticky CTA, Section 1A Trigger domain, and Section 2 Diff path
+    // 3. Hero audience toggle dynamically updates top navbar Book demo CTA, Section 1A Trigger domain, and Section 2 Diff path
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.getByRole("button", { name: "Web teams", exact: true }).click();
-    await expect(page.locator('nav[aria-label="How Superflow works"]').getByRole("link", { name: "Book demo", exact: true })).toHaveAttribute(
+    await expect(page.locator("header[data-v2-nav]").getByRole("link", { name: "Book demo", exact: true })).toHaveAttribute(
       "href",
       "/book-demo?segment=web-teams",
     );
     await expect(triggerCard).toContainText("meridiancloud.com");
     await expect(afterSection).toContainText("meridiancloud.com/pricing");
+
+    // 4. Integrations Hub-and-Spoke Flow Diagram keeps existing header copy and zero layout shift on tool selection
+    const integrationsSection = page.locator('section[aria-labelledby="v2-integrations-heading"]');
+    await expect(integrationsSection).toContainText("Works with your existing tools.");
+    await expect(integrationsSection).toContainText("Two-way sync with your stack, plus webhooks and a REST API.");
+    await integrationsSection.scrollIntoViewIfNeeded();
+
+    const intButtons = integrationsSection.locator("button[aria-pressed]");
+    await expect(intButtons).toHaveCount(14);
+    const intHeightBaseline = (await integrationsSection.boundingBox())!.height;
+
+    for (const label of ["Webflow", "Slack", "Asana", "Webhooks", "Claude (MCP)"]) {
+      const btn = integrationsSection.getByRole("button", { name: label, exact: true });
+      await btn.click();
+      await expect(btn).toHaveAttribute("aria-pressed", "true");
+      const currentHeight = (await integrationsSection.boundingBox())!.height;
+      expect(
+        Math.abs(currentHeight - intHeightBaseline),
+        `Integrations section shifted height after selecting ${label}`,
+      ).toBeLessThanOrEqual(1);
+    }
   });
 
   test("meets computed WCAG 2.1 AA contrast across key typography and visible text", async ({ page }) => {

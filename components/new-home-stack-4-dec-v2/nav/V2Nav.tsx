@@ -9,6 +9,7 @@ import {
   useState,
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -17,8 +18,6 @@ import {
   ASSETS_LABEL,
   BRAND_MARK_SRC,
   BRAND_NAME,
-  CTA_HREF,
-  CTA_LABEL,
   FEATURE_GROUPS,
   INTEGRATION_GROUPS,
   INTEGRATIONS_ALL_LABEL,
@@ -41,8 +40,12 @@ import {
 } from "@/components/home-2026/SiteNav";
 import { ChevronDownIcon } from "@/components/home-2026/HeroIcons";
 import { useSolutionSummaries } from "@/components/solutions-2026/SolutionsChrome";
+import { analytics } from "@/lib/analytics/analytics-service";
+import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
 import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
-import { PillButton } from "../primitives/PillButton";
+import { useAudience } from "../AudienceContext";
+import { HERO_AUDIENCES } from "../content";
+import { prefersReducedMotion } from "../primitives";
 import s from "./V2Nav.module.css";
 
 /* Every item, label, link and dropdown row comes from SiteNav's exported data,
@@ -214,7 +217,15 @@ function SolutionColumns({
  *
  * Render it first inside V2Root. The hero clears it with `--v2-nav-h`.
  */
+/** Minimum top clearance under the fixed navbar when scrolling to #hero-scan (px). */
+const HERO_SCROLL_CLEARANCE = 88;
+
+/** Top nav links, omitting the duplicate text Demo link now that Book demo is a primary navbar button. */
+const V2_NAV_ITEMS = NAV_ITEMS.filter((item) => item.label !== "Demo");
+
 export default function V2Nav() {
+  const { audienceId } = useAudience();
+  const activeAudience = HERO_AUDIENCES.find((item) => item.id === audienceId) ?? HERO_AUDIENCES[0];
   const solutionGroups = buildSolutionGroups(useSolutionSummaries());
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -228,6 +239,7 @@ export default function V2Nav() {
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const focusRafRef = useRef<number>(0);
   /* Set when the open dropdown was opened by hover, so a click on its trigger
      pins it open instead of closing it straight away. */
   const openedByHoverRef = useRef(false);
@@ -239,6 +251,106 @@ export default function V2Nav() {
   const triggerId = (label: string) => `${baseId}-trigger-${label.toLowerCase()}`;
   const cardId = (label: string) => `${baseId}-card-${label.toLowerCase()}`;
   const accordionId = (label: string) => `${baseId}-accordion-${label.toLowerCase()}`;
+
+  useEffect(() => {
+    return () => {
+      if (focusRafRef.current) {
+        window.cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = 0;
+      }
+    };
+  }, []);
+
+  function handleDemoClick(closeMenu = false) {
+    if (closeMenu) closeMobileMenu();
+    try {
+      analytics.trackEvent(AnalyticsEvents.BOOK_DEMO_CLICKED, {
+        audience: audienceId,
+        source: AnalyticsSource.NAVBAR,
+      });
+    } catch {
+      // Analytics errors must never block navigation.
+    }
+  }
+
+  function handleScanClick(event: ReactMouseEvent<HTMLAnchorElement>, closeMenu = false) {
+    if (closeMenu) closeMobileMenu();
+    try {
+      analytics.trackEvent(AnalyticsEvents.NAV_CTA_CLICKED, {
+        audience: audienceId,
+        source: AnalyticsSource.NAVBAR,
+      });
+    } catch {
+      // Analytics errors must never block navigation.
+    }
+
+    const target = document.getElementById("hero-scan");
+    if (!target) return;
+    event.preventDefault();
+
+    const reduced = prefersReducedMotion();
+    const rect = target.getBoundingClientRect();
+    const armedTrack = target.closest<HTMLElement>("[data-armed]");
+    const sticky = armedTrack?.firstElementChild as HTMLElement | null;
+
+    let top: number;
+    if (armedTrack && sticky) {
+      const trackTop = window.scrollY + armedTrack.getBoundingClientRect().top;
+      const offsetInSticky = rect.top - sticky.getBoundingClientRect().top;
+      const maxUnscannedScroll = trackTop + Math.max(0, sticky.offsetHeight - window.innerHeight);
+      const desiredTop = Math.max(
+        0,
+        trackTop + offsetInSticky - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
+      );
+      top = Math.min(desiredTop, maxUnscannedScroll);
+    } else {
+      top = Math.max(
+        0,
+        window.scrollY + rect.top - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
+      );
+    }
+
+    const targetTop = Math.round(top);
+    window.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
+
+    const input = target.querySelector<HTMLInputElement>("input");
+    if (!input) return;
+
+    const canFocusNow = () => {
+      const style = window.getComputedStyle(input);
+      return style.visibility !== "hidden" && style.display !== "none";
+    };
+
+    if (focusRafRef.current) {
+      window.cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = 0;
+    }
+
+    if ((reduced || Math.abs(window.scrollY - targetTop) <= 8) && canFocusNow()) {
+      input.focus({ preventScroll: true });
+      return;
+    }
+
+    let started: number | null = null;
+    const pollFocus = (now: number) => {
+      if (started === null) started = now;
+      const arrived = Math.abs(window.scrollY - targetTop) <= 8;
+      if (arrived && canFocusNow()) {
+        input.focus({ preventScroll: true });
+        focusRafRef.current = 0;
+        return;
+      }
+      if (now - started > 1800) {
+        if (Math.abs(window.scrollY - targetTop) <= 80 && canFocusNow()) {
+          input.focus({ preventScroll: true });
+        }
+        focusRafRef.current = 0;
+        return;
+      }
+      focusRafRef.current = window.requestAnimationFrame(pollFocus);
+    };
+    focusRafRef.current = window.requestAnimationFrame(pollFocus);
+  }
 
   /* ------------------------------------------------------------- scrolled */
 
@@ -654,7 +766,7 @@ export default function V2Nav() {
             </Link>
 
             <ul className={s.links}>
-              {NAV_ITEMS.map((item) => {
+              {V2_NAV_ITEMS.map((item) => {
                 const dropdown = item.hasMenu ? dropdownFor(item.label) : null;
                 if (!dropdown) {
                   return (
@@ -703,9 +815,22 @@ export default function V2Nav() {
             </ul>
 
             <div className={s.end}>
-              <PillButton href={CTA_HREF} variant="dark" size="sm" className={s.cta} tabIndex={isMenuOpen ? -1 : undefined}>
-                {CTA_LABEL}
-              </PillButton>
+              <Link
+                href={activeAudience.demoHref}
+                className={s.ctaDemo}
+                onClick={() => handleDemoClick(false)}
+                tabIndex={isMenuOpen ? -1 : undefined}
+              >
+                Book demo
+              </Link>
+              <Link
+                href="/#hero-scan"
+                className={s.ctaScan}
+                onClick={(event) => handleScanClick(event, false)}
+                tabIndex={isMenuOpen ? -1 : undefined}
+              >
+                Scan free
+              </Link>
               <button
                 type="button"
                 ref={toggleRef}
@@ -726,7 +851,7 @@ export default function V2Nav() {
               <>
                 <nav className={s.panelNav} aria-label="Mobile">
                   <ul className={s.panelList}>
-                    {NAV_ITEMS.map((item) => {
+                    {V2_NAV_ITEMS.map((item) => {
                       const dropdown = item.hasMenu ? dropdownFor(item.label) : null;
                       if (!dropdown) {
                         return (
@@ -759,9 +884,12 @@ export default function V2Nav() {
                   </ul>
                 </nav>
                 <div className={s.panelFoot}>
-                  <PillButton href={CTA_HREF} variant="dark" blockOnMobile onClick={closeMobileMenu}>
-                    {CTA_LABEL}
-                  </PillButton>
+                  <Link href={activeAudience.demoHref} className={s.ctaDemo} onClick={() => handleDemoClick(true)}>
+                    Book demo
+                  </Link>
+                  <Link href="/#hero-scan" className={s.ctaScan} onClick={(event) => handleScanClick(event, true)}>
+                    Scan free
+                  </Link>
                 </div>
               </>
             ) : null}
