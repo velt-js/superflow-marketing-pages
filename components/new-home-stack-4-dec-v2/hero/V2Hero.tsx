@@ -20,7 +20,7 @@ import s from "./Hero.module.css";
 /**
  * The v2 hero, from the Figma design: on a dashed 59px grid, a quiet audience
  * lens (All teams, Agencies, Web teams), the headline "Review, monitor, / and
- * fix every site." and three points on the left; on the right the URL form as
+ * fix your sites." and three points on the left; on the right the URL form as
  * three square rows (field, agents, black button) inside a design tool's
  * selection box; the strip of teams that use it along the bottom. DM Sans
  * throughout, as the design sets it.

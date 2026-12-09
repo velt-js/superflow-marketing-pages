@@ -46,6 +46,7 @@
 
 .rest {
   position: absolute;
+  will-change: transform;
   animation: v2-footer-bob 8s ease-in-out infinite;
 }
 

@@ -19,7 +19,7 @@ import {
 
 /* ------------------------------------------------------------ header */
 
-export const HUMAN_EYEBROW = "1B. Review by humans";
+export const HUMAN_EYEBROW = "1B. Review with humans";
 export const HUMAN_HEADING = "Then your team and reviewers comment on the page.";
 export const HUMAN_HEADER_SUB = "Click any element. Superflow grabs the screenshot.";
 

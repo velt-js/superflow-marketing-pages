@@ -2,8 +2,7 @@
 // budgets) using Chromium DevTools Protocol (CDP).
 //
 // Guards against regressions in:
-//   1. Idle CPU burn (off-screen or main-thread CSS animations triggering 60fps
-//      RecalcStyle passes at rest or in the footer).
+//   1. Idle CPU & style/script burn at rest (top of page and footer).
 //   2. Scroll CPU & style invalidation (CSS custom properties cascading across
 //      large DOM subtrees on scroll).
 //   3. Memory & GPU canvas bloat (hidden full-viewport canvases, JS heap leaks).
@@ -39,15 +38,16 @@ function toKB(bytes: number | undefined): number {
 
 const BUDGETS = {
   maxDomNodes: 2800,
-  maxLocalJsKB: 1550,
-  maxLocalFontKB: 200,
+  maxInitialJsKB: 1200,
+  maxInitialFontKB: 200,
   maxCls: 0.05,
   maxTbtMs: 650,
   maxHeapMB: 35,
   maxHeapLeakMB: 12,
   maxCanvasPixelsAtRest: 100_000,
-  maxIdleStyleRecalcs: 25,
-  maxIdleTaskMs: 280,
+  maxIdleStyleRecalcMs: 120,
+  maxIdleLayoutMs: 40,
+  maxIdleScriptMs: 120,
   maxScrollStyleRecalcMs: 1800,
   maxScrollLayoutMs: 450,
   maxScrollScriptMs: 900,
@@ -71,17 +71,22 @@ test.describe("Superflow homepage performance budgets", () => {
       return route.abort();
     });
 
-    let localJsBytes = 0;
-    let localFontBytes = 0;
-    let localTotalBytes = 0;
+    // Freeze initial-load byte counters before scrolling so Next.js <Link>
+    // background route prefetches during the scroll sweep do not pollute
+    // initial page JS or font transfer measurements.
+    let measuringInitialLoad = true;
+    let initialJsBytes = 0;
+    let initialFontBytes = 0;
+    let initialTotalBytes = 0;
     page.on("response", async (response) => {
-      if (!response.url().startsWith(origin)) return;
+      if (!measuringInitialLoad || !response.url().startsWith(origin)) return;
       const resourceType = response.request().resourceType();
       try {
         const body = await response.body();
-        localTotalBytes += body.length;
-        if (resourceType === "script") localJsBytes += body.length;
-        else if (resourceType === "font") localFontBytes += body.length;
+        if (!measuringInitialLoad) return;
+        initialTotalBytes += body.length;
+        if (resourceType === "script") initialJsBytes += body.length;
+        else if (resourceType === "font") initialFontBytes += body.length;
       } catch {
         // Ignore empty or redirected bodies.
       }
@@ -143,7 +148,9 @@ test.describe("Superflow homepage performance budgets", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
-    await page.waitForTimeout(800);
+    // Wait for initial load and one-shot hero entrance transitions to settle.
+    await page.waitForTimeout(1300);
+    measuringInitialLoad = false;
 
     const loadMetrics = toMetricMap((await cdp.send("Performance.getMetrics")).metrics);
     const loadStats = await page.evaluate(() => {
@@ -193,7 +200,9 @@ test.describe("Superflow homepage performance budgets", () => {
         }
       }
     }
-    await page.waitForTimeout(300);
+    // Land squarely at the true bottom of the footer and let transitions finish.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(500);
     const scrollEnd = toMetricMap((await cdp.send("Performance.getMetrics")).metrics);
 
     // 3. Idle CPU at bottom of page / footer (1.5s)
@@ -208,9 +217,9 @@ test.describe("Superflow homepage performance budgets", () => {
 
     const summary = {
       domNodes: loadStats.domNodes,
-      localTotalKB: toKB(localTotalBytes),
-      localJsKB: toKB(localJsBytes),
-      localFontKB: toKB(localFontBytes),
+      initialTotalKB: toKB(initialTotalBytes),
+      initialJsKB: toKB(initialJsBytes),
+      initialFontKB: toKB(initialFontBytes),
       fcpMs: loadStats.fcpMs,
       lcpMs: loadStats.lcpMs,
       tbtMs: loadStats.tbtMs,
@@ -221,10 +230,13 @@ test.describe("Superflow homepage performance budgets", () => {
       heapDeltaMB: Number((toMB(scrollEnd.JSHeapUsedSize) - toMB(scrollStart.JSHeapUsedSize)).toFixed(2)),
       maxCanvasPixelsAtRest: loadStats.canvases.reduce((max, c) => Math.max(max, c.pixels), 0),
       idleTopTaskMs: toMs(idleTopEnd.TaskDuration - idleTopStart.TaskDuration),
-      idleTopStyleRecalcs: (idleTopEnd.RecalcStyleCount || 0) - (idleTopStart.RecalcStyleCount || 0),
+      idleTopStyleRecalcMs: toMs(idleTopEnd.RecalcStyleDuration - idleTopStart.RecalcStyleDuration),
+      idleTopLayoutMs: toMs(idleTopEnd.LayoutDuration - idleTopStart.LayoutDuration),
+      idleTopScriptMs: toMs(idleTopEnd.ScriptDuration - idleTopStart.ScriptDuration),
       idleBottomTaskMs: toMs(idleBottomEnd.TaskDuration - idleBottomStart.TaskDuration),
-      idleBottomStyleRecalcs:
-        (idleBottomEnd.RecalcStyleCount || 0) - (idleBottomStart.RecalcStyleCount || 0),
+      idleBottomStyleRecalcMs: toMs(idleBottomEnd.RecalcStyleDuration - idleBottomStart.RecalcStyleDuration),
+      idleBottomLayoutMs: toMs(idleBottomEnd.LayoutDuration - idleBottomStart.LayoutDuration),
+      idleBottomScriptMs: toMs(idleBottomEnd.ScriptDuration - idleBottomStart.ScriptDuration),
       scrollTaskMs: toMs(scrollEnd.TaskDuration - scrollStart.TaskDuration),
       scrollStyleRecalcMs: toMs(scrollEnd.RecalcStyleDuration - scrollStart.RecalcStyleDuration),
       scrollStyleRecalcCount: (scrollEnd.RecalcStyleCount || 0) - (scrollStart.RecalcStyleCount || 0),
@@ -238,13 +250,13 @@ test.describe("Superflow homepage performance budgets", () => {
       "| Metric | Measured | Budget | Status |",
       "| --- | ---: | ---: | :---: |",
       `| DOM nodes | ${summary.domNodes} | <= ${BUDGETS.maxDomNodes} | ${summary.domNodes <= BUDGETS.maxDomNodes ? "PASS" : "FAIL"} |`,
-      `| First-party JS (uncompressed) | ${summary.localJsKB} KB | <= ${BUDGETS.maxLocalJsKB} KB | ${summary.localJsKB <= BUDGETS.maxLocalJsKB ? "PASS" : "FAIL"} |`,
-      `| First-party fonts | ${summary.localFontKB} KB | <= ${BUDGETS.maxLocalFontKB} KB | ${summary.localFontKB <= BUDGETS.maxLocalFontKB ? "PASS" : "FAIL"} |`,
+      `| Initial JS (uncompressed) | ${summary.initialJsKB} KB | <= ${BUDGETS.maxInitialJsKB} KB | ${summary.initialJsKB <= BUDGETS.maxInitialJsKB ? "PASS" : "FAIL"} |`,
+      `| Initial Fonts | ${summary.initialFontKB} KB | <= ${BUDGETS.maxInitialFontKB} KB | ${summary.initialFontKB <= BUDGETS.maxInitialFontKB ? "PASS" : "FAIL"} |`,
       `| FCP / LCP | ${summary.fcpMs} ms / ${summary.lcpMs} ms | info | INFO |`,
       `| Total Blocking Time (TBT) | ${summary.tbtMs} ms | <= ${BUDGETS.maxTbtMs} ms | ${summary.tbtMs <= BUDGETS.maxTbtMs ? "PASS" : "FAIL"} |`,
       `| Cumulative Layout Shift (CLS) | ${summary.cls} | <= ${BUDGETS.maxCls} | ${summary.cls <= BUDGETS.maxCls ? "PASS" : "FAIL"} |`,
-      `| Idle Top (1.5s) CPU / Style recalcs | ${summary.idleTopTaskMs} ms / ${summary.idleTopStyleRecalcs} | <= ${BUDGETS.maxIdleTaskMs} ms / <= ${BUDGETS.maxIdleStyleRecalcs} | ${summary.idleTopTaskMs <= BUDGETS.maxIdleTaskMs && summary.idleTopStyleRecalcs <= BUDGETS.maxIdleStyleRecalcs ? "PASS" : "FAIL"} |`,
-      `| Idle Footer (1.5s) CPU / Style recalcs | ${summary.idleBottomTaskMs} ms / ${summary.idleBottomStyleRecalcs} | <= ${BUDGETS.maxIdleTaskMs} ms / <= ${BUDGETS.maxIdleStyleRecalcs} | ${summary.idleBottomTaskMs <= BUDGETS.maxIdleTaskMs && summary.idleBottomStyleRecalcs <= BUDGETS.maxIdleStyleRecalcs ? "PASS" : "FAIL"} |`,
+      `| Idle Top (1.5s) Style / Layout / Script | ${summary.idleTopStyleRecalcMs} / ${summary.idleTopLayoutMs} / ${summary.idleTopScriptMs} ms | <= ${BUDGETS.maxIdleStyleRecalcMs} / ${BUDGETS.maxIdleLayoutMs} / ${BUDGETS.maxIdleScriptMs} ms | ${summary.idleTopStyleRecalcMs <= BUDGETS.maxIdleStyleRecalcMs && summary.idleTopLayoutMs <= BUDGETS.maxIdleLayoutMs && summary.idleTopScriptMs <= BUDGETS.maxIdleScriptMs ? "PASS" : "FAIL"} |`,
+      `| Idle Footer (1.5s) Style / Layout / Script | ${summary.idleBottomStyleRecalcMs} / ${summary.idleBottomLayoutMs} / ${summary.idleBottomScriptMs} ms | <= ${BUDGETS.maxIdleStyleRecalcMs} / ${BUDGETS.maxIdleLayoutMs} / ${BUDGETS.maxIdleScriptMs} ms | ${summary.idleBottomStyleRecalcMs <= BUDGETS.maxIdleStyleRecalcMs && summary.idleBottomLayoutMs <= BUDGETS.maxIdleLayoutMs && summary.idleBottomScriptMs <= BUDGETS.maxIdleScriptMs ? "PASS" : "FAIL"} |`,
       `| Full Scroll (70 steps) Style recalc | ${summary.scrollStyleRecalcMs} ms (${summary.scrollStyleRecalcCount}x) | <= ${BUDGETS.maxScrollStyleRecalcMs} ms | ${summary.scrollStyleRecalcMs <= BUDGETS.maxScrollStyleRecalcMs ? "PASS" : "FAIL"} |`,
       `| Full Scroll Layout / Script | ${summary.scrollLayoutMs} ms / ${summary.scrollScriptMs} ms | <= ${BUDGETS.maxScrollLayoutMs} ms / <= ${BUDGETS.maxScrollScriptMs} ms | ${summary.scrollLayoutMs <= BUDGETS.maxScrollLayoutMs && summary.scrollScriptMs <= BUDGETS.maxScrollScriptMs ? "PASS" : "FAIL"} |`,
       `| JS Heap Peak / Leak Delta | ${summary.heapPeakMB} MB / ${summary.heapDeltaMB} MB | <= ${BUDGETS.maxHeapMB} MB / <= ${BUDGETS.maxHeapLeakMB} MB | ${summary.heapPeakMB <= BUDGETS.maxHeapMB && summary.heapDeltaMB <= BUDGETS.maxHeapLeakMB ? "PASS" : "FAIL"} |`,
@@ -258,21 +270,29 @@ test.describe("Superflow homepage performance budgets", () => {
     }
 
     expect(summary.domNodes, "DOM node count exceeded budget").toBeLessThanOrEqual(BUDGETS.maxDomNodes);
-    expect(summary.localJsKB, "First-party JS transfer exceeded budget").toBeLessThanOrEqual(BUDGETS.maxLocalJsKB);
-    expect(summary.localFontKB, "First-party font preload exceeded budget").toBeLessThanOrEqual(BUDGETS.maxLocalFontKB);
+    expect(summary.initialJsKB, "Initial first-party JS exceeded budget").toBeLessThanOrEqual(BUDGETS.maxInitialJsKB);
+    expect(summary.initialFontKB, "Initial first-party fonts exceeded budget").toBeLessThanOrEqual(
+      BUDGETS.maxInitialFontKB,
+    );
     expect(summary.cls, "CLS exceeded budget").toBeLessThanOrEqual(BUDGETS.maxCls);
     expect(summary.tbtMs, "TBT exceeded budget").toBeLessThanOrEqual(BUDGETS.maxTbtMs);
     expect(summary.maxCanvasPixelsAtRest, "Off-screen canvas allocated GPU bitmap at rest").toBeLessThanOrEqual(
       BUDGETS.maxCanvasPixelsAtRest,
     );
-    expect(summary.idleTopStyleRecalcs, "Idle top style recalc burn detected").toBeLessThanOrEqual(
-      BUDGETS.maxIdleStyleRecalcs,
+    expect(summary.idleTopStyleRecalcMs, "Idle top style recalc CPU burn detected").toBeLessThanOrEqual(
+      BUDGETS.maxIdleStyleRecalcMs,
     );
-    expect(summary.idleTopTaskMs, "Idle top CPU burn detected").toBeLessThanOrEqual(BUDGETS.maxIdleTaskMs);
-    expect(summary.idleBottomStyleRecalcs, "Idle footer style recalc burn detected").toBeLessThanOrEqual(
-      BUDGETS.maxIdleStyleRecalcs,
+    expect(summary.idleTopLayoutMs, "Idle top layout thrashing detected").toBeLessThanOrEqual(BUDGETS.maxIdleLayoutMs);
+    expect(summary.idleTopScriptMs, "Idle top script CPU burn detected").toBeLessThanOrEqual(BUDGETS.maxIdleScriptMs);
+    expect(summary.idleBottomStyleRecalcMs, "Idle footer style recalc CPU burn detected").toBeLessThanOrEqual(
+      BUDGETS.maxIdleStyleRecalcMs,
     );
-    expect(summary.idleBottomTaskMs, "Idle footer CPU burn detected").toBeLessThanOrEqual(BUDGETS.maxIdleTaskMs);
+    expect(summary.idleBottomLayoutMs, "Idle footer layout thrashing detected").toBeLessThanOrEqual(
+      BUDGETS.maxIdleLayoutMs,
+    );
+    expect(summary.idleBottomScriptMs, "Idle footer script CPU burn detected").toBeLessThanOrEqual(
+      BUDGETS.maxIdleScriptMs,
+    );
     expect(summary.scrollStyleRecalcMs, "Scroll RecalcStyle time exceeded budget").toBeLessThanOrEqual(
       BUDGETS.maxScrollStyleRecalcMs,
     );

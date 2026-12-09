@@ -9,76 +9,70 @@ export type StoryChapterId = "1a" | "1b" | "2" | "3";
 export const STORY_CHAPTERS: readonly {
   id: StoryChapterId;
   sectionId: string;
-  short: string;
+  code: string;
+  label: string;
   ariaLabel: string;
 }[] = [
-  { id: "1a", sectionId: "before-handoff", short: "1A · Agents", ariaLabel: "Jump to 1A. Review by agents" },
-  { id: "1b", sectionId: "human-review", short: "1B · Humans", ariaLabel: "Jump to 1B. Review by humans" },
-  { id: "2", sectionId: "after-launch", short: "2 · Monitor", ariaLabel: "Jump to 2. Monitor" },
-  { id: "3", sectionId: "your-ai-agent", short: "3 · Fix MCP", ariaLabel: "Jump to 3. Fix with MCP" },
+  {
+    id: "1a",
+    sectionId: "before-handoff",
+    code: "1A.",
+    label: "Review with agents",
+    ariaLabel: "Jump to 1A. Review with agents",
+  },
+  {
+    id: "1b",
+    sectionId: "human-review",
+    code: "1B.",
+    label: "Review with humans",
+    ariaLabel: "Jump to 1B. Review with humans",
+  },
+  {
+    id: "2",
+    sectionId: "after-launch",
+    code: "2.",
+    label: "Monitor",
+    ariaLabel: "Jump to 2. Monitor",
+  },
+  {
+    id: "3",
+    sectionId: "your-ai-agent",
+    code: "3.",
+    label: "Fix with MCP",
+    ariaLabel: "Jump to 3. Fix with MCP",
+  },
 ];
 
-/**
- * Figma-style frame header eyebrow with a square vector anchor handle sitting
- * directly on StoryTrack's left guide line. Server-renders in "current" state
- * so no-JS and reduced-motion views stay crisp; StoryTrack updates
- * data-chapter-state live on scroll.
- */
-export function StoryChapterBadge({
-  chapterId,
-  label,
-  meta,
-  className,
-}: {
-  chapterId: StoryChapterId;
-  label: string;
-  meta?: string;
-  className?: string;
-}) {
-  try {
-    return (
-      <div
-        className={[s.chapterRow, className].filter(Boolean).join(" ")}
-        data-story-chapter={chapterId}
-        data-chapter-state="current"
-      >
-        <span className={s.anchor} data-story-anchor={chapterId} aria-hidden="true" />
-        <span className={s.frameBadge}>
-          <span className={s.statusDot} aria-hidden="true" />
-          <span>{label}</span>
-        </span>
-        {meta ? <span className={s.frameMeta}>{meta}</span> : null}
-      </div>
-    );
-  } catch {
-    return null;
-  }
-}
+/** Height of the fixed V2Nav bar plus the sticky horizontal stepper bar (px). */
+const SCROLL_JUMP_OFFSET = 122;
 
 /**
- * Wraps the four core story sections (1A, 1B, 2, 3) with:
- *   1. A straight Figma vector dashed guide line that traces solid Superflow
- *      blue as you scroll from 1A's square handle down to 3's square handle.
- *   2. A whisper-thin floating right-hand tick meter visible only while the
- *      four chapters are on screen.
+ * Wraps the four core story sections (1A, 1B, 2, 3) with a slim sticky
+ * horizontal stepper bar docked right beneath the navbar:
+ *   - Precision circular ring indicators (no checkmarks/ticks)
+ *   - Parallel verb step labels with a dot after every number
+ *   - Full-bleed bottom blue progress hairline updated via GPU scaleX
+ *   - Unpins naturally once section 3 finishes, leaving section layouts untouched
  */
 export default function StoryTrack({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const railFillRef = useRef<HTMLSpanElement>(null);
-  const meterRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const track = trackRef.current;
-    const railFill = railFillRef.current;
-    const meter = meterRef.current;
-    if (!track || !railFill || !meter) return undefined;
+    const bar = barRef.current;
+    const fill = fillRef.current;
+    if (!track || !bar || !fill) return undefined;
 
     const reduced = prefersReducedMotion();
-    let railTop = 0;
-    let railHeight = 0;
-    let anchorYs: number[] = [];
-    let chapterEls: HTMLElement[] = [];
-    const meterBtns = Array.from(meter.querySelectorAll<HTMLButtonElement>("button[data-meter-id]"));
+    const stepBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>("button[data-step-id]"));
+    const nodeEls = Array.from(bar.querySelectorAll<HTMLElement>("[data-step-ring]"));
+
+    let sectionEls: HTMLElement[] = [];
+    let sectionTops: number[] = [];
+    let nodeStops: number[] = [];
+    let trackEnd = 1;
     let raf = 0;
     let listening = false;
     let lastActive = -1;
@@ -87,58 +81,56 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
 
     const measure = () => {
       const trackRect = track.getBoundingClientRect();
-      chapterEls = STORY_CHAPTERS.map((ch) =>
-        track.querySelector<HTMLElement>(`[data-story-chapter="${ch.id}"]`),
-      ).filter((el): el is HTMLElement => Boolean(el));
+      sectionEls = STORY_CHAPTERS.map((ch) => document.getElementById(ch.sectionId)).filter(
+        (el): el is HTMLElement => Boolean(el),
+      );
+      sectionTops = sectionEls.map((el) => el.getBoundingClientRect().top - trackRect.top);
+      trackEnd = Math.max(1, trackRect.height - window.innerHeight * 0.45);
 
-      const anchors = STORY_CHAPTERS.map((ch) =>
-        track.querySelector<HTMLElement>(`[data-story-anchor="${ch.id}"]`),
-      ).filter((el): el is HTMLElement => Boolean(el));
-
-      if (anchors.length < 2) return;
-
-      const rects = anchors.map((el) => el.getBoundingClientRect());
-      const first = rects[0];
-      const last = rects[rects.length - 1];
-      const railX = first.left + first.width / 2 - trackRect.left;
-      railTop = first.top + first.height / 2 - trackRect.top;
-      const railBottom = last.top + last.height / 2 - trackRect.top;
-      railHeight = Math.max(0, railBottom - railTop);
-      anchorYs = rects.map((r) => r.top + r.height / 2 - trackRect.top);
-
-      track.style.setProperty("--rail-x", `${railX.toFixed(1)}px`);
-      track.style.setProperty("--rail-top", `${railTop.toFixed(1)}px`);
-      track.style.setProperty("--rail-height", `${railHeight.toFixed(1)}px`);
-      track.dataset.railReady = "";
+      const barRect = bar.getBoundingClientRect();
+      const barWidth = Math.max(1, barRect.width);
+      nodeStops = nodeEls.map((ring) => {
+        const r = ring.getBoundingClientRect();
+        // Align the bottom hairline cleanly just past each node ring.
+        return clamp((r.right - barRect.left + 12) / barWidth, 0.08, 0.98);
+      });
     };
 
     const update = () => {
       raf = 0;
-      if (!anchorYs.length) measure();
-      if (!anchorYs.length) return;
+      if (!sectionTops.length) measure();
+      if (!sectionTops.length) return;
 
       const trackRect = track.getBoundingClientRect();
       const vh = window.innerHeight;
-      const eyeY = vh * 0.42 - trackRect.top;
-
-      const fill = reduced ? 1 : clamp((eyeY - railTop) / Math.max(1, railHeight), 0, 1);
-      const fillStr = `scaleY(${fill.toFixed(3)})`;
-      if (fillStr !== lastFillStr) {
-        lastFillStr = fillStr;
-        railFill.style.transform = fillStr;
-      }
+      const eyeY = Math.max(160, vh * 0.34) - trackRect.top;
 
       let active = 0;
-      for (let i = 0; i < anchorYs.length; i += 1) {
-        if (eyeY + 18 >= anchorYs[i]) active = i;
+      for (let i = 0; i < sectionTops.length; i += 1) {
+        if (eyeY >= sectionTops[i] - 24) active = i;
+      }
+
+      // Compute smooth continuous fill aligned to each step node position.
+      let ratio = 1;
+      if (!reduced && nodeStops.length === sectionTops.length) {
+        const curTop = sectionTops[active] ?? 0;
+        const nextTop = active + 1 < sectionTops.length ? sectionTops[active + 1] : trackEnd;
+        const segLen = Math.max(1, nextTop - curTop);
+        const segT = clamp((eyeY - curTop) / segLen, 0, 1);
+        const startStop = nodeStops[active] ?? 0.14;
+        const endStop = active + 1 < nodeStops.length ? nodeStops[active + 1] : 1;
+        ratio = clamp(startStop + (endStop - startStop) * segT, nodeStops[0] ?? 0.12, 1);
+      }
+
+      const fillStr = `scaleX(${ratio.toFixed(4)})`;
+      if (fillStr !== lastFillStr) {
+        lastFillStr = fillStr;
+        fill.style.transform = fillStr;
       }
 
       if (active !== lastActive) {
         lastActive = active;
-        chapterEls.forEach((el, idx) => {
-          el.dataset.chapterState = idx < active ? "done" : idx === active ? "current" : "next";
-        });
-        meterBtns.forEach((btn, idx) => {
+        stepBtns.forEach((btn, idx) => {
           const state = idx < active ? "done" : idx === active ? "current" : "next";
           btn.dataset.state = state;
           if (state === "current") btn.setAttribute("aria-current", "step");
@@ -146,10 +138,9 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
         });
       }
 
-      const visible = trackRect.top < vh * 0.72 && trackRect.bottom > vh * 0.28;
+      const visible = trackRect.top < vh * 0.8 && trackRect.bottom > 140;
       if (visible !== lastVisible) {
         lastVisible = visible;
-        meter.dataset.visible = visible ? "true" : "false";
         track.toggleAttribute("data-visible", visible);
       }
     };
@@ -176,11 +167,11 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
     };
 
     const onJump = (event: MouseEvent) => {
-      const targetId = (event.currentTarget as HTMLButtonElement).dataset.meterTarget;
+      const targetId = (event.currentTarget as HTMLButtonElement).dataset.stepTarget;
       if (!targetId) return;
       const section = document.getElementById(targetId);
       if (!section) return;
-      const top = Math.max(0, window.scrollY + section.getBoundingClientRect().top - 84);
+      const top = Math.max(0, window.scrollY + section.getBoundingClientRect().top - SCROLL_JUMP_OFFSET);
       window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
     };
 
@@ -189,6 +180,7 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
 
     const resized = new ResizeObserver(remeasure);
     resized.observe(track);
+    resized.observe(bar);
 
     const observer =
       typeof IntersectionObserver !== "undefined"
@@ -205,15 +197,14 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
     if (observer) observer.observe(track);
     else listen(true);
 
-    for (const btn of meterBtns) btn.addEventListener("click", onJump);
+    for (const btn of stepBtns) btn.addEventListener("click", onJump);
 
     return () => {
       observer?.disconnect();
       listen(false);
       resized.disconnect();
       window.cancelAnimationFrame(raf);
-      for (const btn of meterBtns) btn.removeEventListener("click", onJump);
-      delete track.dataset.railReady;
+      for (const btn of stepBtns) btn.removeEventListener("click", onJump);
       delete track.dataset.visible;
     };
   }, []);
@@ -221,29 +212,35 @@ export default function StoryTrack({ children }: { children: ReactNode }) {
   try {
     return (
       <div ref={trackRef} className={s.track}>
-        <div className={s.rail} aria-hidden="true">
-          <span className={s.railDashed} />
-          <span ref={railFillRef} className={s.railFill} />
-        </div>
-
-        <div className={s.content}>{children}</div>
-
-        <nav ref={meterRef} className={s.meter} aria-label="Story sections" data-visible="false">
-          {STORY_CHAPTERS.map((ch) => (
-            <button
-              key={ch.id}
-              type="button"
-              className={s.meterBtn}
-              data-meter-id={ch.id}
-              data-meter-target={ch.sectionId}
-              data-state="next"
-              aria-label={ch.ariaLabel}
-            >
-              <span className={s.meterLabel}>{ch.short}</span>
-              <span className={s.meterTick} aria-hidden="true" />
-            </button>
-          ))}
+        <nav ref={barRef} className={s.bar} aria-label="How Superflow works">
+          <div className={s.inner}>
+            {STORY_CHAPTERS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                className={s.step}
+                data-step-id={ch.id}
+                data-step-target={ch.sectionId}
+                data-state={idx === 0 ? "current" : "next"}
+                aria-current={idx === 0 ? "step" : undefined}
+                aria-label={ch.ariaLabel}
+              >
+                <span className={s.ring} data-step-ring="" aria-hidden="true">
+                  <span className={s.dot} />
+                </span>
+                <span className={s.text}>
+                  <span className={s.code}>{ch.code}</span>
+                  <span className={s.label}>{ch.label}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className={s.progressTrack} aria-hidden="true">
+            <span ref={fillRef} className={s.progressFill} />
+          </div>
         </nav>
+
+        {children}
       </div>
     );
   } catch {

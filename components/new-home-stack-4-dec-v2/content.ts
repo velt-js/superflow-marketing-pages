@@ -26,11 +26,11 @@ export const BUBBLE_TIME_NOW = "just now";
 /**
  * The hero headline, as two lines (each held on one line on desktop). A line
  * can be split into `before` and `after`, drawn as two words; the h1 reads
- * "Review, monitor, and fix every site."
+ * "Review, monitor, and fix your sites."
  */
 export const HERO_HEADLINE: readonly { before: string; after?: string }[] = [
   { before: "Review, monitor," },
-  { before: "and fix every site." },
+  { before: "and fix your sites." },
 ];
 
 /** The headline as one plain sentence, for the page's Markdown copy. */

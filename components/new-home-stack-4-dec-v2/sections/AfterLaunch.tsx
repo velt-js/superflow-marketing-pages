@@ -7,8 +7,7 @@ import {
   AFTER_HEADING,
 } from "@/components/new-home-stack-4-dec/content";
 import { AudienceText } from "../AudienceContext";
-import { PillButton, Reveal, RevealGroup, RuledHeading, V2Section, V2Text } from "../primitives";
-import { StoryChapterBadge } from "./story-track/StoryTrack";
+import { MonoLabel, PillButton, Reveal, RevealGroup, RuledHeading, V2Section, V2Text } from "../primitives";
 import { DeployPicture, ReportPicture, SchedulePicture } from "./after-launch/Pictures";
 import { REPORT_TEXT_BY_AUDIENCE, SAMPLE_REPORT_HREF } from "./after-launch/afterLaunch.content";
 import s from "./after-launch/AfterLaunch.module.css";
@@ -39,19 +38,19 @@ const CARDS: readonly { key: string; title: string; text: ReactNode; picture: Re
 export default function AfterLaunch() {
   try {
     return (
-      <V2Section id="after-launch" labelledBy={HEADING_ID} className={s.section} innerClassName="v2-story-inner">
+      <V2Section id="after-launch" labelledBy={HEADING_ID} className={s.section}>
         <div className={s.head}>
-          <div className={s.headMain}>
-            <StoryChapterBadge chapterId="2" label={AFTER_EYEBROW} meta="After launch" className={s.eyebrow} />
-            <Reveal>
-              <RuledHeading id={HEADING_ID} size="h2" className={s.heading}>
-                {AFTER_HEADING}
-              </RuledHeading>
-              <V2Text variant="intro" className={s.headerSub}>
-                {AFTER_HEADER_SUB}
-              </V2Text>
-            </Reveal>
-          </div>
+          <Reveal className={s.headMain}>
+            <MonoLabel tone="blue" className={s.eyebrow}>
+              {AFTER_EYEBROW}
+            </MonoLabel>
+            <RuledHeading id={HEADING_ID} size="h2" className={s.heading}>
+              {AFTER_HEADING}
+            </RuledHeading>
+            <V2Text variant="intro" className={s.headerSub}>
+              {AFTER_HEADER_SUB}
+            </V2Text>
+          </Reveal>
           <Reveal className={s.headSide} delay={120}>
             <PillButton href={SAMPLE_REPORT_HREF} variant="outline" blockOnMobile className={s.cta}>
               {AFTER_CTA}
