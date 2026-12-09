@@ -9,7 +9,7 @@
 // twice.
 
 import { TESTIMONIALS as SITE_TESTIMONIALS } from "@/lib/testimonials";
-import { SIGNUP_URL } from "@/lib/use-case-types";
+import { APP_URL } from "../../content";
 
 /** "Real teams. / Real hours back." */
 export const TESTIMONIALS_HEADING_LINES = ["Real teams.", "Real hours back."] as const;
@@ -25,7 +25,7 @@ export const AGENCY_METRICS: readonly AgencyMetric[] = [
 
 export const TESTIMONIALS_CTAS = {
   secondary: { label: "Book a demo", href: "/book-demo" },
-  primary: { label: "Start free", href: SIGNUP_URL },
+  primary: { label: "Start free", href: APP_URL },
 } as const;
 
 export type QuoteStat = { value: string; label: string };
