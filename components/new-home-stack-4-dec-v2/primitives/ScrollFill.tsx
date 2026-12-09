@@ -60,14 +60,12 @@ export function ScrollFill({
     if (!words.length) return undefined;
     let shown = -1;
     let frame = 0;
-    let last = 0;
 
     const distance = () => pinDistance ?? (window.innerWidth >= 1024 ? PIN_DESKTOP : PIN_MOBILE);
     if (pin) outer.style.setProperty("--v2-pin", `${distance()}px`);
 
     const update = () => {
       frame = 0;
-      last = performance.now();
       const rect = (pin ? outer : block).getBoundingClientRect();
       const viewport = window.innerHeight;
       const progress = pin
@@ -87,13 +85,11 @@ export function ScrollFill({
     };
 
     const onScroll = () => {
-      if (frame) return;
-      const wait = Math.max(0, 16 - (performance.now() - last));
-      frame = window.setTimeout(() => window.requestAnimationFrame(update), wait);
+      if (!frame) frame = window.requestAnimationFrame(update);
     };
     const onResize = () => {
       if (pin) outer.style.setProperty("--v2-pin", `${distance()}px`);
-      update();
+      onScroll();
     };
 
     block.dataset.armed = "";
@@ -106,7 +102,7 @@ export function ScrollFill({
       bound = on;
       if (on) {
         window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onResize);
+        window.addEventListener("resize", onResize, { passive: true });
         update();
       } else {
         window.removeEventListener("scroll", onScroll);
@@ -118,6 +114,7 @@ export function ScrollFill({
     return () => {
       stopWatching();
       bind(false);
+      window.cancelAnimationFrame(frame);
       window.clearTimeout(frame);
       delete block.dataset.armed;
       delete outer.dataset.armed;

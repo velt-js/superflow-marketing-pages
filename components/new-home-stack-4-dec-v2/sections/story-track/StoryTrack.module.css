@@ -1,0 +1,374 @@
+/*
+ * StoryTrack: connects homepage chapters 1A, 1B, 2, and 3 with a single
+ * straight Figma canvas guide line (Option 3) and a whisper-thin right-hand
+ * tick meter (Option 4).
+ *
+ * The server renders every chapter in a crisp resting state (no faded
+ * content without JS). Once mounted, a rAF-throttled scroll listener writes
+ * --rail-top, --rail-height, --rail-x, --rail-fill, and data-chapter-state
+ * attributes directly to the DOM (never React state).
+ */
+
+.track {
+  --story-rail-pad: 44px;
+  --story-anchor-pull: 26px;
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--v2-w-wide) + 2 * var(--v2-gutter));
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+/* Give all 4 sections inside the track identical left-rail alignment so the
+   four square anchor handles sit on one straight vertical x-axis. */
+.content :global(.v2-story-inner) {
+  padding-left: var(--story-rail-pad);
+}
+
+@media (min-width: 1280px) and (max-width: 1619px) {
+  .content :global(.v2-story-inner) {
+    padding-right: 48px;
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------- vertical Figma vector guide */
+
+.rail {
+  position: absolute;
+  top: var(--rail-top, 0px);
+  left: var(--rail-x, 18px);
+  width: 2px;
+  height: var(--rail-height, 0px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.track[data-rail-ready] .rail {
+  opacity: 1;
+}
+
+.railDashed {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(18, 18, 19, 0.2) 0 4px,
+    transparent 4px 9px
+  );
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: var(--v2-blue);
+  transform-origin: top center;
+  transform: scaleY(1);
+}
+
+/* --------------------------------------------- Figma frame chapter badge */
+
+@keyframes chapterDotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+.chapterRow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Crisp 8px square Figma vector anchor handle sitting directly on the guide. */
+.anchor {
+  position: absolute;
+  left: calc(-1 * var(--story-anchor-pull));
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 1.5px;
+  background-color: #ffffff;
+  border: 1.5px solid #c5cad3;
+  box-sizing: border-box;
+  z-index: 3;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.chapterRow[data-chapter-state="current"] .anchor {
+  border-color: var(--v2-blue);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(8, 89, 212, 0.16);
+}
+
+.chapterRow[data-chapter-state="done"] .anchor {
+  border-color: var(--v2-blue);
+  background-color: var(--v2-blue);
+  box-shadow: none;
+}
+
+.frameBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #f5f5f7;
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 19, 0.08);
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease;
+}
+
+.chapterRow[data-chapter-state="current"] .frameBadge {
+  background-color: #eaf2ff;
+  box-shadow: inset 0 0 0 1px #b7d3ff;
+  color: var(--v2-blue);
+  font-weight: 600;
+}
+
+.chapterRow[data-chapter-state="done"] .frameBadge {
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 19, 0.12);
+  color: var(--v2-text);
+}
+
+.statusDot {
+  position: relative;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #b8bec9;
+  transition: background-color 220ms ease;
+}
+
+.statusDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: rgba(8, 89, 212, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chapterRow[data-chapter-state="current"] .statusDot {
+  background-color: var(--v2-blue);
+}
+
+.track[data-visible] .chapterRow[data-chapter-state="current"] .statusDot::after {
+  animation: chapterDotPulse 1.8s ease-in-out infinite;
+}
+
+.chapterRow[data-chapter-state="done"] .statusDot {
+  background-color: #14a865;
+}
+
+.chapterRow[data-chapter-state="done"] .statusDot::after {
+  animation: none;
+  opacity: 0;
+}
+
+.frameMeta {
+  color: var(--v2-muted);
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* ------------------------------------------- right-hand tick meter (Opt 4) */
+
+.meter {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translate(10px, -50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meter[data-visible="true"] {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.meterBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.meterBtn:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.meterLabel {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 2px 10px rgba(10, 10, 12, 0.08),
+    inset 0 0 0 1px rgba(18, 18, 19, 0.08);
+  color: var(--v2-text);
+  font-family: var(--v2-font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(4px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    color 180ms ease;
+}
+
+.meterBtn[data-state="current"] .meterLabel {
+  color: var(--v2-blue);
+  font-weight: 600;
+}
+
+/* On ultrawide screens (>= 1620px), keep the active chapter's label gently
+   visible in the wide right margin. On 1280px..1619px laptops, reveal on
+   hover/focus so it never covers cards. */
+@media (min-width: 1620px) {
+  .meterBtn[data-state="current"] .meterLabel {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.meterBtn:hover .meterLabel,
+.meterBtn:focus-visible .meterLabel {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.meterTick {
+  display: block;
+  width: 12px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: #cfd4dd;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms ease,
+    background-color 220ms ease;
+}
+
+.meterBtn[data-state="done"] .meterTick {
+  width: 14px;
+  background-color: #14a865;
+}
+
+.meterBtn[data-state="current"] .meterTick {
+  width: 24px;
+  height: 2.5px;
+  background-color: var(--v2-blue);
+}
+
+.meterBtn:hover .meterTick {
+  width: 20px;
+  background-color: var(--v2-ink);
+}
+
+.meterBtn[data-state="current"]:hover .meterTick {
+  width: 26px;
+  background-color: var(--v2-blue);
+}
+
+/* Hide the floating right tick meter below 1280px so it never crowds cards. */
+@media (max-width: 1279px) {
+  .meter {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------- phones */
+
+@media (max-width: 1023px) {
+  .track {
+    --story-rail-pad: 32px;
+    --story-anchor-pull: 18px;
+  }
+
+  .frameBadge {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .frameMeta {
+    font-size: 10px;
+  }
+}
+
+/* ------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .anchor,
+  .frameBadge,
+  .statusDot,
+  .meter,
+  .meterLabel,
+  .meterTick {
+    transition: none;
+  }
+
+  .chapterRow[data-chapter-state="current"] .statusDot::after {
+    animation: none !important;
+  }
+}

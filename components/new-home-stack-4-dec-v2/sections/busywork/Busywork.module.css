@@ -273,7 +273,7 @@
 
 .flowWrap {
   width: var(--bw-w);
-  margin: 0 0 22px;
+  margin: 0 0 26px;
   transition: opacity 240ms var(--bw-ease);
 }
 
@@ -282,7 +282,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .flowHeading {
@@ -321,12 +321,25 @@
   color: #0f7a4a;
 }
 
-/* Single unbroken horizontal flow line connecting the 3 stages. Connecting
-   rails darken smoothly left to right with scroll (--p). */
+/* Single unbroken horizontal flow line connecting the 3 stages. The active
+   stage elevates into a solid ink pill with a GPU-composited live dot, done
+   stages turn into green checkmarks, and rails darken continuously on scroll. */
+@keyframes stepPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
 .steps {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -341,21 +354,27 @@
 .stepButton {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-height: 30px;
   margin: 0;
-  padding: 0;
+  padding: 5px 6px;
   border: 0;
-  background: none;
-  color: var(--v2-muted);
+  border-radius: var(--v2-r-pill);
+  background-color: transparent;
+  color: #6b707a;
   font-family: var(--v2-font-sans);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.25;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 200ms ease;
+  transition:
+    background-color 220ms var(--bw-ease),
+    color 220ms var(--bw-ease),
+    padding 220ms var(--bw-ease),
+    box-shadow 220ms var(--bw-ease);
 }
 
 .stepButton:disabled {
@@ -363,22 +382,48 @@
 }
 
 .stepButton:focus-visible {
-  outline: 1px solid var(--v2-blue);
-  outline-offset: 4px;
-  border-radius: 2px;
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
 }
 
 .stepDot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background-color: var(--v2-bg);
-  box-shadow: inset 0 0 0 1.5px var(--v2-line-strong);
+  box-shadow: inset 0 0 0 1.5px rgba(18, 18, 19, 0.26);
   transition:
+    width 200ms var(--bw-ease),
+    height 200ms var(--bw-ease),
     background-color 200ms ease,
     box-shadow 200ms ease,
-    transform 200ms ease;
+    color 200ms ease;
+}
+
+.stepDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: rgba(96, 165, 250, 0.65);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stepCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 160ms ease,
+    transform 200ms var(--bw-ease);
 }
 
 /* Phones show the short label; the full one stays for screen readers. */
@@ -388,21 +433,61 @@
 
 .step[data-state="done"] .stepButton {
   color: var(--v2-text);
+  font-weight: 500;
+}
+
+.step[data-state="done"] .stepDot {
+  width: 16px;
+  height: 16px;
+  background-color: var(--bw-ok);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.step[data-state="done"] .stepCheck {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .step[data-state="current"] .stepButton {
-  color: var(--v2-ink);
+  padding: 5px 13px 5px 10px;
+  background-color: var(--v2-ink);
+  color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 4px 14px rgba(10, 10, 12, 0.16);
 }
 
-.step[data-state="done"] .stepDot,
 .step[data-state="current"] .stepDot {
-  background-color: var(--v2-ink);
-  box-shadow: inset 0 0 0 1.5px var(--v2-ink);
+  width: 8px;
+  height: 8px;
+  background-color: #60a5fa;
+  box-shadow: none;
+}
+
+.track[data-visible] .step[data-state="current"] .stepDot::after {
+  animation: stepPulse 1.8s ease-in-out infinite;
+}
+
+.scene[data-done] .step[data-state="current"] .stepDot {
+  width: 16px;
+  height: 16px;
+  background-color: var(--bw-ok);
+  color: #ffffff;
+}
+
+.scene[data-done] .step[data-state="current"] .stepDot::after {
+  animation: none;
+  opacity: 0;
+}
+
+.scene[data-done] .step[data-state="current"] .stepCheck {
+  opacity: 1;
+  transform: scale(1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .stepButton:not(:disabled):hover {
+  .step:not([data-state="current"]) .stepButton:not(:disabled):hover {
+    background-color: rgba(18, 18, 19, 0.05);
     color: var(--v2-ink);
   }
 }
@@ -411,8 +496,8 @@
    as scroll progress (--p) advances across its segment. */
 .flowRail {
   position: relative;
-  flex: 1 1 24px;
-  height: 2px;
+  flex: 1 1 20px;
+  height: 2.5px;
   overflow: hidden;
   border-radius: 999px;
   background-color: var(--v2-wire);
@@ -424,7 +509,7 @@
   border-radius: 999px;
   background-color: var(--v2-ink);
   transform-origin: 0 50%;
-  transform: scaleX(clamp(0, (var(--p, 1) - var(--from, 0)) / var(--span, 0.35), 1));
+  transform: scaleX(1);
 }
 
 /* ------------------------------------------------- the sample page */
@@ -1360,11 +1445,13 @@
   .approveDone,
   .stepButton,
   .stepDot,
+  .stepCheck,
   .loopBadge {
     transition: none;
   }
 
-  .ring {
+  .ring,
+  .step[data-state="current"] .stepDot::after {
     animation: none !important;
   }
 }
@@ -1403,17 +1490,34 @@
   }
 
   .steps {
-    gap: 8px;
+    gap: 6px;
   }
 
   .stepButton {
-    gap: 6px;
-    font-size: 12.5px;
+    gap: 5px;
+    min-height: 26px;
+    padding: 4px 4px;
+    font-size: 12px;
+  }
+
+  .step[data-state="current"] .stepButton {
+    padding: 4px 10px 4px 8px;
   }
 
   .stepDot {
     width: 8px;
     height: 8px;
+  }
+
+  .step[data-state="current"] .stepDot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .step[data-state="done"] .stepDot,
+  .scene[data-done] .step[data-state="current"] .stepDot {
+    width: 14px;
+    height: 14px;
   }
 
   .stepFull {

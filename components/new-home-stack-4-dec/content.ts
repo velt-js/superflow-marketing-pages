@@ -38,7 +38,7 @@ const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ??
 export const HERO_HEADLINE_LINES: readonly string[] = ["Your first round of QA,", "done before you start."];
 export const HERO_SUBHEAD = "AI agents check every page of your client sites. Your team keeps the final say.";
 export const HERO_CTA = "Scan a site free";
-export const HERO_SMALL_PRINT = "Free up to 100 pages. No credit card. Custom page limits on Enterprise.";
+export const HERO_SMALL_PRINT = "No credit card. Custom page limits on Enterprise.";
 /** The agents a first scan runs. All of them, not two. */
 export const HERO_AGENTS = FIRST_SCAN_AGENTS;
 export const HERO_PROOF_LINE = "Agents trained on 15,000+ website reviews.";
@@ -155,7 +155,7 @@ export const ASK_TIERS = [FREE_SITE_TIER, PAID_SITE_TIER] as const;
 /* ------------------------------------------ 9. Questions and last ask */
 
 export const LAST_ASK_HEADING = "Ship every site with less manual QA.";
-export const LAST_ASK_SUB = "Free up to 100 pages. No credit card.";
+export const LAST_ASK_SUB = "No credit card.";
 
 export type StackFaq = { question: string; answer: string };
 

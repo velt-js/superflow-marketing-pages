@@ -14,17 +14,15 @@ import {
 } from "@/components/new-home-stack-4-dec-v2/primitives";
 import { useAudience } from "@/components/new-home-stack-4-dec-v2/AudienceContext";
 import { BUBBLE_TIME_NOW } from "@/components/new-home-stack-4-dec-v2/content";
+import { exampleUseCaseFor } from "@/components/new-home-stack-4-dec-v2/exampleUseCases";
 import { APPROVER_NAME, CHAT_SOURCE } from "../ai-agent/ai-agent.content";
 import {
   BUSYWORK_AGENT_BADGE,
   BUSYWORK_APPROVED,
   BUSYWORK_CHIPS,
-  BUSYWORK_FIX_LINES,
   BUSYWORK_LOOP_LABEL,
   BUSYWORK_SCAN_LABEL,
-  BUSYWORK_SITES_BY_AUDIENCE,
   BUSYWORK_STEPS,
-  BUSYWORK_TEAM_LINE,
   BUSYWORK_WCAG_TAG,
   busyworkApprove,
   busyworkSummary,
@@ -279,7 +277,7 @@ function Cursor({ id, children }: { id: CursorId; children: ReactNode }) {
  */
 export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; heading: string }) {
   const { audienceId } = useAudience();
-  const site = BUSYWORK_SITES_BY_AUDIENCE[audienceId] ?? BUSYWORK_SITES_BY_AUDIENCE.all;
+  const example = exampleUseCaseFor(audienceId);
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
@@ -303,6 +301,8 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     const lines = all("[data-line]");
     const cursors = all("[data-cursor]");
     const steps = all("[data-step-item]");
+    const railFills = Array.from(bar.querySelectorAll<HTMLElement>("[data-rail-fill]"));
+    const lastRailScales = railFills.map(() => "");
     const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>("button[data-goto]"));
     const phone = window.matchMedia(PHONE_QUERY);
 
@@ -319,6 +319,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
 
     let lastKey = "";
     let lastPhase: IntroPhase | "" = "";
+    let lastSweepStr = "";
     let frame = 0;
     let listening = false;
     let dirty = false;
@@ -369,39 +370,6 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     /** Pinned scroll in px: the track's height past the stage's. */
     const range = () => Math.max(1, track.offsetHeight - stageH);
     const whole = () => clamp((-track.getBoundingClientRect().top - before()) / range(), 0, 1);
-
-    const update = () => {
-      frame = 0;
-      if (dirty) {
-        dirty = false;
-        layout();
-        lastKey = "";
-      }
-      const { q, p } = splitProgress(whole());
-      const phase = introPhase(q);
-      if (phase !== lastPhase) {
-        // The hero may have moved at rest (fonts, a dragged headline).
-        if (lastPhase === "rest") heroScan.measure();
-        sticky.dataset.intro = phase;
-        lastPhase = phase;
-      }
-      heroScan.draw(q, phase, before() + navH, stageH);
-
-      const layoutName: Layout = phone.matches ? "m" : "d";
-      const state = storyAt(p, layoutName);
-      bar.style.setProperty("--p", p.toFixed(4));
-      scan.style.transform = `translateY(${((state.sweep - 1) * 100).toFixed(2)}%)`;
-      if (state.key === lastKey) return;
-      lastKey = state.key;
-      applyStory(state);
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    const relayout = () => {
-      dirty = true;
-      schedule();
-    };
 
     /** Auto-settle if the reader stops mid-transition (scan or morph wireframe). */
     const SETTLE_IDLE_MS = 180;
@@ -462,19 +430,65 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       animateScrollTo(trackTop + targetWhole * range());
     };
 
+    const update = () => {
+      frame = 0;
+      if (dirty) {
+        dirty = false;
+        layout();
+        lastKey = "";
+      }
+      const { q, p } = splitProgress(whole());
+      const phase = introPhase(q);
+      if (phase !== lastPhase) {
+        // The hero may have moved at rest (fonts, a dragged headline).
+        if (lastPhase === "rest") heroScan.measure();
+        sticky.dataset.intro = phase;
+        lastPhase = phase;
+      }
+      heroScan.draw(q, phase, before() + navH, stageH);
+
+      if (!autoScrolling && !pointerHeld && q > 0.02 && q < 0.99) {
+        clearIdle();
+        idleTimer = window.setTimeout(settleIfMidIntro, SETTLE_IDLE_MS);
+      }
+
+      const layoutName: Layout = phone.matches ? "m" : "d";
+      const state = storyAt(p, layoutName);
+      for (let idx = 0; idx < railFills.length; idx += 1) {
+        const seg = RAIL_SEGMENTS[idx];
+        if (!seg) continue;
+        const fill = clamp((p - seg.from) / seg.span, 0, 1);
+        const str = `scaleX(${fill.toFixed(3)})`;
+        if (str !== lastRailScales[idx]) {
+          lastRailScales[idx] = str;
+          railFills[idx].style.transform = str;
+        }
+      }
+      const sweepStr = `translateY(${((state.sweep - 1) * 100).toFixed(2)}%)`;
+      if (sweepStr !== lastSweepStr) {
+        lastSweepStr = sweepStr;
+        scan.style.transform = sweepStr;
+      }
+      if (state.key === lastKey) return;
+      lastKey = state.key;
+      applyStory(state);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const relayout = () => {
+      dirty = true;
+      schedule();
+    };
+
     const onScroll = () => {
       const y = window.scrollY;
       if (y !== lastScrollY) {
         if (!autoScrolling) scrollDir = y > lastScrollY ? 1 : -1;
         lastScrollY = y;
       }
+      if (!autoScrolling) clearIdle();
       schedule();
-      if (autoScrolling) return;
-      clearIdle();
-      const { q } = splitProgress(whole());
-      if (q > 0.02 && q < 0.99) {
-        idleTimer = window.setTimeout(settleIfMidIntro, SETTLE_IDLE_MS);
-      }
     };
 
     const onPointerDown = () => {
@@ -484,11 +498,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
 
     const onPointerUp = () => {
       pointerHeld = false;
-      const { q } = splitProgress(whole());
-      if (q > 0.02 && q < 0.99) {
-        clearIdle();
-        idleTimer = window.setTimeout(settleIfMidIntro, SETTLE_IDLE_MS);
-      }
+      schedule();
     };
 
     const onUserInterrupt = () => {
@@ -551,6 +561,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
     // Off screen, stop listening, after one last update so a fast scroll
     // past still leaves the story at its start or its end.
     const stopWatching = watchVisibility(track, (visible) => {
+      track.toggleAttribute("data-visible", visible);
       listen(visible);
       schedule();
     });
@@ -569,6 +580,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
       }
       heroScan.reset();
       delete track.dataset.armed;
+      delete track.dataset.visible;
       delete scene.dataset.instant;
       delete morphLayer.dataset.instant;
       delete sticky.dataset.intro;
@@ -598,7 +610,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                   </span>
                 </div>
 
-                <ol className={s.steps} data-steps="" style={{ "--p": 1 } as CSSProperties}>
+                <ol className={s.steps} data-steps="">
                   {BUSYWORK_STEPS.map((label, index) => {
                     const n = index + 1;
                     const state = n < FINAL.step ? "done" : n === FINAL.step ? "current" : "next";
@@ -612,7 +624,11 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                           aria-current={state === "current" ? "step" : undefined}
                         >
                           <button type="button" className={s.stepButton} data-goto={index} disabled>
-                            <span className={s.stepDot} aria-hidden="true" />
+                            <span className={s.stepDot} aria-hidden="true">
+                              <span className={s.stepCheck}>
+                                <Check size={10} />
+                              </span>
+                            </span>
                             <span className={s.stepFull}>{label.full}</span>
                             <span className={s.stepShort} aria-hidden="true">
                               {label.short}
@@ -620,12 +636,8 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                           </button>
                         </li>
                         {seg ? (
-                          <li
-                            className={s.flowRail}
-                            aria-hidden="true"
-                            style={{ "--from": seg.from, "--span": seg.span } as CSSProperties}
-                          >
-                            <span className={s.flowFill} />
+                          <li className={s.flowRail} aria-hidden="true">
+                            <span className={s.flowFill} data-rail-fill="" />
                           </li>
                         ) : null}
                       </Fragment>
@@ -639,17 +651,18 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                   <SamplePage />
                 </BrowserFrame>
                 <div className={s.url} aria-hidden="true">
-                  <span className={s.urlDomain}>{site.domain}</span>
-                  <span className={s.siteQueue}>{site.queue}</span>
+                  <span className={s.urlDomain}>{example.busyworkUrl}</span>
+                  <span className={s.siteQueue}>{example.busyworkQueue}</span>
                 </div>
 
                 <div className={s.scanClip} aria-hidden="true">
                   <span className={s.scan} data-scan="" />
                 </div>
 
-                <ul className={s.pins} aria-label={site.domain}>
+                <ul className={s.pins} aria-label={example.busyworkUrl}>
                   {STORY_PINS.map(({ id, pin }) => {
                     const team = pin.by === "team";
+                    const dynamicText = example.busyworkPins[id]?.text ?? pin.text;
                     return (
                       <Pin
                         key={id}
@@ -666,7 +679,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                             width="auto"
                             className={`${s.bubble} ${s.humanBubble}`}
                           >
-                            {pin.text}
+                            {dynamicText}
                           </CommentBubble>
                         ) : (
                           <CommentBubble
@@ -682,7 +695,7 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                             width="auto"
                             className={`${s.bubble} ${s.agentBubble}`}
                           >
-                            {pin.text}
+                            {dynamicText}
                           </CommentBubble>
                         )}
                       </Pin>
@@ -713,14 +726,14 @@ export default function BusyworkScene({ hero, heading }: { hero?: ReactNode; hea
                         <span className={s.tick}>
                           <Check size={9} />
                         </span>
-                        {BUSYWORK_FIX_LINES[id]}
+                        {example.busyworkFixLines[id]}
                       </li>
                     ))}
                     <li className={`${s.fixLine} ${s.teamLine}`} data-line="team">
                       <span className={s.tick}>
                         <HandOn size={9} />
                       </span>
-                      {BUSYWORK_TEAM_LINE}
+                      {example.busyworkTeamLine}
                     </li>
                   </ul>
                   <span className={s.approve} data-approve="">

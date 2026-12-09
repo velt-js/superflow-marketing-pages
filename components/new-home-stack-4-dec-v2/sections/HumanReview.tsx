@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import {
-  MonoLabel,
   Reveal,
   RevealGroup,
   RuledHeading,
@@ -8,8 +7,10 @@ import {
   V2Section,
   V2Text,
 } from "@/components/new-home-stack-4-dec-v2/primitives";
+import { AudienceText } from "../AudienceContext";
+import { EXAMPLE_USE_CASES } from "../exampleUseCases";
+import { StoryChapterBadge } from "./story-track/StoryTrack";
 import {
-  HUMAN_CAPTIONS,
   HUMAN_CARDS,
   HUMAN_EYEBROW,
   HUMAN_HEADER_SUB,
@@ -34,6 +35,24 @@ const CARDS: readonly Card[] = [
   { key: "guest", picture: (delay) => <GuestPicture delay={delay} /> },
 ];
 
+const CAPTION_BY_AUDIENCE = {
+  tag: {
+    all: EXAMPLE_USE_CASES.all.humanCaptions.tag,
+    agencies: EXAMPLE_USE_CASES.agencies.humanCaptions.tag,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].humanCaptions.tag,
+  },
+  mobile: {
+    all: EXAMPLE_USE_CASES.all.humanCaptions.mobile,
+    agencies: EXAMPLE_USE_CASES.agencies.humanCaptions.mobile,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].humanCaptions.mobile,
+  },
+  guest: {
+    all: EXAMPLE_USE_CASES.all.humanCaptions.guest,
+    agencies: EXAMPLE_USE_CASES.agencies.humanCaptions.guest,
+    "web-teams": EXAMPLE_USE_CASES["web-teams"].humanCaptions.guest,
+  },
+} as const;
+
 /**
  * 4. Human review: people make the call, on any screen, and clients need no
  * account. It takes At handoff's place, between Before handoff and After
@@ -51,19 +70,20 @@ export default function HumanReview() {
       <V2Section
         id="human-review"
         labelledBy="human-review-heading"
+        innerClassName="v2-story-inner"
         style={{ paddingTop: "calc(var(--v2-section-y) * 2 / 3)" }}
       >
-        <Reveal className={s.header}>
+        <div className={s.header}>
           <div className={s.headerMain}>
-            <MonoLabel tone="blue" className={s.eyebrow}>
-              {HUMAN_EYEBROW}
-            </MonoLabel>
-            <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
-            <V2Text variant="intro" className={s.headerSub}>
-              {HUMAN_HEADER_SUB}
-            </V2Text>
+            <StoryChapterBadge chapterId="1b" label={HUMAN_EYEBROW} meta="Team and clients" className={s.eyebrow} />
+            <Reveal>
+              <RuledHeading id="human-review-heading" size="h2" lines={HEADING_LINES} className={s.heading} />
+              <V2Text variant="intro" className={s.headerSub}>
+                {HUMAN_HEADER_SUB}
+              </V2Text>
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
 
         <RevealGroup className={s.grid} stagger={STAGGER}>
           {CARDS.map((card, index) => (
@@ -78,7 +98,7 @@ export default function HumanReview() {
                 </article>
               </SelectionBox>
               <V2Text variant="small" className={s.caption}>
-                {HUMAN_CAPTIONS[card.key]}
+                <AudienceText byAudience={CAPTION_BY_AUDIENCE[card.key]} />
               </V2Text>
             </div>
           ))}

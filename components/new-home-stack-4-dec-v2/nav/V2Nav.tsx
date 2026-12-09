@@ -722,45 +722,49 @@ export default function V2Nav() {
           </nav>
 
           <div id={menuId} ref={panelRef} className={cx(s.panel, isMenuOpen && s.panelOpen)}>
-            <nav className={s.panelNav} aria-label="Mobile">
-              <ul className={s.panelList}>
-                {NAV_ITEMS.map((item) => {
-                  const dropdown = item.hasMenu ? dropdownFor(item.label) : null;
-                  if (!dropdown) {
-                    return (
-                      <li key={item.label} className={s.panelItem}>
-                        <a className={s.panelLink} href={item.href} onClick={closeMobileMenu}>
-                          {item.label}
-                        </a>
-                      </li>
-                    );
-                  }
-                  const isOpen = openAccordion === dropdown.label;
-                  return (
-                    <li key={item.label} className={s.panelItem}>
-                      <button
-                        type="button"
-                        className={cx(s.panelLink, s.panelToggle)}
-                        aria-expanded={isOpen}
-                        aria-controls={accordionId(dropdown.label)}
-                        onClick={() => handleAccordionToggle(dropdown.label)}
-                      >
-                        {dropdown.label}
-                        <ChevronDownIcon size={18} className={s.chevron} />
-                      </button>
-                      <div id={accordionId(dropdown.label)} className={s.accordion} hidden={!isOpen}>
-                        {dropdown.mobile}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-            <div className={s.panelFoot}>
-              <PillButton href={CTA_HREF} variant="dark" blockOnMobile onClick={closeMobileMenu}>
-                {CTA_LABEL}
-              </PillButton>
-            </div>
+            {isMenuOpen ? (
+              <>
+                <nav className={s.panelNav} aria-label="Mobile">
+                  <ul className={s.panelList}>
+                    {NAV_ITEMS.map((item) => {
+                      const dropdown = item.hasMenu ? dropdownFor(item.label) : null;
+                      if (!dropdown) {
+                        return (
+                          <li key={item.label} className={s.panelItem}>
+                            <a className={s.panelLink} href={item.href} onClick={closeMobileMenu}>
+                              {item.label}
+                            </a>
+                          </li>
+                        );
+                      }
+                      const isOpen = openAccordion === dropdown.label;
+                      return (
+                        <li key={item.label} className={s.panelItem}>
+                          <button
+                            type="button"
+                            className={cx(s.panelLink, s.panelToggle)}
+                            aria-expanded={isOpen}
+                            aria-controls={accordionId(dropdown.label)}
+                            onClick={() => handleAccordionToggle(dropdown.label)}
+                          >
+                            {dropdown.label}
+                            <ChevronDownIcon size={18} className={s.chevron} />
+                          </button>
+                          <div id={accordionId(dropdown.label)} className={s.accordion} hidden={!isOpen}>
+                            {isOpen ? dropdown.mobile : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+                <div className={s.panelFoot}>
+                  <PillButton href={CTA_HREF} variant="dark" blockOnMobile onClick={closeMobileMenu}>
+                    {CTA_LABEL}
+                  </PillButton>
+                </div>
+              </>
+            ) : null}
           </div>
         </header>
       </>

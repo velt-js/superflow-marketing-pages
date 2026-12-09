@@ -16,7 +16,7 @@ Audit any Superflow marketing page against visual craft, usability, accessibilit
    - Display headings need comfortable line height (`>= 1.12` on desktop, `>= 1.18` on mobile; tight display `>= 1.08`).
 4. **Comment and product clarity:** On canvas scenes, AI QA agent comments and human comments must be distinguishable in 0.1 seconds (distinct color + robot icon + comment pin vs. human photo + comment pin), and only one comment bubble should compete for focus at a time on scroll scenes.
 5. **Respect scroll budget and reduced motion:** Pinned scroll sequences should stay compact (`<= 2.5` screens total) with a visible heading from the start and full `@media (prefers-reduced-motion: reduce)` fallbacks.
-6. **Zero mobile regressions:** Zero horizontal overflow at `375px` and `390px`, balanced mobile grids (no awkward orphan rows), and strict dark-theme intersection bounds so dark sections never bleed into adjacent light sections.
+6. **Zero mobile regressions:** Zero horizontal overflow at `375px` and `390px`, balanced mobile grids (no awkward orphan rows), and a consistent light canvas across scroll sections without sudden whole-page dark-mode flips.
 
 ## 10-Heuristic Scorecard (0 to 4 each, Total / 40)
 
@@ -33,8 +33,8 @@ Score each heuristic honestly (0 = broken, 1 = poor, 2 = mixed, 3 = solid, 4 = e
 | 7 | Error Prevention and Accuracy | No overlapping dropdowns covering CTAs, accurate tiles/counts, HTTPS links |
 | 8 | Recognition Rather Than Recall | Explicit labels, scannable flow line, low working-memory nav |
 | 9 | Flexibility and Dual Paths | Clean paths for both self-serve and enterprise/agency buyers |
-| 10 | Mobile and Contrast Resilience | Zero overflow at 375px/390px, WCAG AA contrast, clean light/dark transitions |
+| 10 | Mobile and Contrast Resilience | Zero overflow at 375px/390px, WCAG AA contrast, consistent light-theme scroll |
 
 ## Automated Enforcement
 
-Run `npm run score:site` locally (and `npm run test:quality` after `npm run build`) to verify contrast tokens, line-height tokens, scroll-pin budget, visible headings, reduced-motion rules, and mobile dark-mode boundaries.
+Run `npm run score:site` locally (and `npm run test:quality` after `npm run build`) to verify contrast tokens, line-height tokens, scroll-pin budget, visible headings, reduced-motion rules, and consistent light-canvas theme checks.
