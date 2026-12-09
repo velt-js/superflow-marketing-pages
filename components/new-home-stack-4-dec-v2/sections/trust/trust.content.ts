@@ -1,12 +1,13 @@
 // Words for the v2 trust section.
 //
-// They are the shared home-2026 TrustSection's, character for character. That
-// component keeps them as unexported constants (SECTION_HEADING, PILLARS and
-// the CTA labels), so they cannot be imported, and the shared file is not ours
-// to change. They are mirrored here instead: if the shared copy changes,
-// change it here too, or export it from there and import it here.
+// They started as a mirror of the shared home-2026 TrustSection's, which
+// keeps them as unexported constants, and that shared file is not ours to
+// change. The homepage has since moved on: the heading, its highlight and the
+// fifth pillar (self-hosting) are this page's own. The four other pillars and
+// the CTAs still match the shared copy: if that changes, decide here whether
+// this page follows.
 
-export const TRUST_HEADING = "AI-first, with a human on every decision.";
+export const TRUST_HEADING = "What your security team will ask.";
 
 export const TRUST_CTAS = {
   primary: { label: "Book Demo", href: "/book-demo" },
@@ -14,7 +15,7 @@ export const TRUST_CTAS = {
 } as const;
 
 /** The words in the heading the selection highlight sweeps across. */
-export const TRUST_HIGHLIGHT = "a human";
+export const TRUST_HIGHLIGHT = "security team";
 
 export type TrustPillar = { id: string; title: string; description: string };
 
@@ -41,5 +42,10 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     id: "access-identity",
     title: "Access and identity",
     description: "Roles for Admin, Member, and Guest, per-project access, unlimited guest seats, SSO and SCIM on Enterprise.",
+  },
+  {
+    id: "self-hosting",
+    title: "Self-hosting",
+    description: "Run Superflow in your own cloud. Available on Enterprise.",
   },
 ];

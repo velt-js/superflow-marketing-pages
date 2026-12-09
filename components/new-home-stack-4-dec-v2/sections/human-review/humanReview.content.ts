@@ -19,16 +19,16 @@ import {
 
 /* ------------------------------------------------------------ header */
 
-export const HUMAN_EYEBROW = "Human review";
-export const HUMAN_HEADING = "People make the call. From any screen.";
-export const HUMAN_HEADER_SUB = "Pin comments to the live site. Clients need no account.";
+export const HUMAN_EYEBROW = "1. Review";
+export const HUMAN_HEADING = "Then your team and reviewers comment on the page.";
+export const HUMAN_HEADER_SUB = "Right on the page. Screenshots are captured automatically.";
 
 /* ------------------------------------------------------------- cards */
 
 export const HUMAN_CARDS = {
-  tag: { title: "Tag a comment to any element", text: "Select a button or a heading. Pin your comment to it." },
-  mobile: { title: "Review on mobile", text: "Open the link on a phone. Tap a spot to comment." },
-  guest: { title: "Guest mode for clients", text: "Clients comment from a link. No account or login." },
+  tag: { title: "Click to comment", text: "Your comment stays on that element." },
+  mobile: { title: "Works on a phone", text: "Open the link. Tap. Type." },
+  guest: { title: "No account needed", text: "Reviewers type a name and start." },
 } as const satisfies Record<string, StackCardCopy>;
 
 /* ---------------------------------------------------------- pictures */

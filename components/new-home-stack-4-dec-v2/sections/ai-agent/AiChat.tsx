@@ -11,7 +11,7 @@ const CLICK_AT_MS = 3200;
 /** How long the click dip lasts (ms), as on the hero's cursors. */
 const CLICK_MS = 220;
 /** When every step has landed (ms): the last step's delay plus its length, plus slack. */
-const DONE_AT_MS = 5000;
+const DONE_AT_MS = 7000;
 
 function Check({ size = 10 }: { size?: number }) {
   return (
@@ -34,8 +34,9 @@ function Spark({ size = 14 }: { size?: number }) {
  * The chat with the agency's AI agent, reading Superflow's findings over MCP.
  * In order, once it is in view: the team's ask, the agent's answer, the
  * Approve change and Reject pills, the person's cursor gliding in and
- * pressing Approve, and Superflow checking the page again, with a tick. It
- * plays once and holds the last frame.
+ * pressing Approve, the agents checking the page again, with a tick, and then
+ * a second turn: the team asks the AI agent to send their own check's issues
+ * to Superflow, and it answers. It plays once and holds the last frame.
  *
  * The base style is that last frame, so server HTML, no JS and reduced motion
  * show it. JS hides the steps only while the chat is still below the screen,
@@ -95,7 +96,7 @@ export default function AiChat() {
         ref={ref}
         className={s.chat}
         role="img"
-        aria-label={`Sample chat in ${AI_CHAT.tool}. You ask: ${AI_CHAT.ask}. The agent answers: ${AI_CHAT.answer} You press ${AI_CHAT.approve}. ${AI_CHAT.recheck}.`}
+        aria-label={`Sample chat in ${AI_CHAT.tool}. You ask: ${AI_CHAT.ask}. The agent answers: ${AI_CHAT.answer} You press ${AI_CHAT.approve}. ${AI_CHAT.recheck}. You ask: ${AI_CHAT.sendAsk}. The agent answers: ${AI_CHAT.sendAnswer}`}
       >
         <div className={s.chatHead} aria-hidden="true">
           <span className={s.toolMark}>
@@ -134,6 +135,15 @@ export default function AiChat() {
             </span>
             {AI_CHAT.recheck}
           </p>
+
+          <p className={`${s.step} ${s.ask} ${s.sendAsk}`}>{AI_CHAT.sendAsk}</p>
+
+          <div className={`${s.step} ${s.answer} ${s.sendAnswer}`}>
+            <span className={s.answerAvatar}>
+              <Spark size={11} />
+            </span>
+            <p>{AI_CHAT.sendAnswer}</p>
+          </div>
         </div>
       </div>
     );
