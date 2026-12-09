@@ -546,7 +546,7 @@
 
 .weeklyTitle {
   margin-top: 6px;
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 15px;
 }
 

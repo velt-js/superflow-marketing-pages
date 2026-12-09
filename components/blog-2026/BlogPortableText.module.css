@@ -5,7 +5,7 @@
    or vice versa — the two stay independent per-theme stylesheets. */
 
 .article {
-    --bpt-serif: var(--font-adamina), Georgia, serif;
+    --bpt-serif: var(--font-display);
     --bpt-ui: var(--font-urbanist), system-ui, sans-serif;
     --bpt-ink: #16171a;
     --bpt-body-ink: #33343a;
@@ -32,7 +32,7 @@
 .heading1 {
     margin: 48px 0 20px;
     font-family: var(--bpt-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(28px, 3.4vw, 38px);
     line-height: 1.15;
 }

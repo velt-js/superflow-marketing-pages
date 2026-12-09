@@ -10,7 +10,7 @@
   --ch-muted: #6b7079;
   --ch-accent: #433df3;
   --ch-border: #ececf1;
-  --ch-font-display: var(--font-adamina), Georgia, serif;
+  --ch-font-display: var(--font-display);
   --ch-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --ch-font-body: var(--font-poppins), system-ui, sans-serif;
   --ch-font-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
@@ -73,7 +73,7 @@
   margin: 0;
   max-width: 960px;
   font-family: var(--ch-font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(36px, 4.8vw, 56px);
   line-height: 1.16;
   letter-spacing: -1.4px;

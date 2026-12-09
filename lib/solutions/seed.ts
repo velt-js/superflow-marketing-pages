@@ -12,7 +12,6 @@ import dental from "@/content/solutions/dental-marketing-agencies.json";
 import healthcare from "@/content/solutions/healthcare-marketing.json";
 import homeServices from "@/content/solutions/home-services-marketing.json";
 import preLaunch from "@/content/solutions/pre-launch-qa.json";
-import siteCare from "@/content/solutions/site-care.json";
 import migration from "@/content/solutions/website-migration-qa.json";
 import webDesignStudios from "@/content/solutions/web-design-studios.json";
 import shopifyEcommerce from "@/content/solutions/shopify-ecommerce-agencies.json";
@@ -32,7 +31,6 @@ export const SOLUTION_SEED: readonly SolutionPage[] = [
   shopifyEcommerce as SolutionPage,
   inHouseWebTeams as SolutionPage,
   preLaunch as SolutionPage,
-  siteCare as SolutionPage,
   migration as SolutionPage,
   accessibilityReview as SolutionPage,
   brandCompliance as SolutionPage,

@@ -10,7 +10,7 @@
   --cmp-line: rgba(30, 30, 31, 0.12);
   --cmp-accent: #1a78e0;
   --cmp-accent-soft: rgba(26, 120, 224, 0.08);
-  --cmp-font-display: var(--font-adamina), Georgia, serif;
+  --cmp-font-display: var(--font-display);
   --cmp-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --cmp-font-body: var(--font-poppins), system-ui, sans-serif;
   /* Matches the 1200px grid used by the hero split, the home FAQ card and
@@ -108,7 +108,7 @@
 .heroHeadline {
   margin: 0;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(32px, 4.4vw, 50px);
   line-height: 1.16;
   letter-spacing: -1.2px;
@@ -364,7 +364,7 @@
 .sectionHeading {
   margin: 0 0 14px;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(26px, 3.2vw, 36px);
   line-height: 1.2;
   letter-spacing: -0.8px;
@@ -443,7 +443,7 @@
 .dimensionLabel {
   margin: 0;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(26px, 3.2vw, 40px);
   line-height: 1.2;
   letter-spacing: -1.2px;
@@ -754,7 +754,7 @@
 .entryName {
   margin: 0;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 22px;
   letter-spacing: -0.4px;
   color: var(--cmp-ink);
@@ -836,7 +836,7 @@
   margin: 0;
   max-width: 320px;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(34px, 4vw, 52px);
   line-height: 1.2;
   letter-spacing: -1.56px;
@@ -985,7 +985,7 @@ a.criteriaCard:hover {
 .thirdOptionHeadline {
   margin: 0;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 24px;
   line-height: 1.5;
   letter-spacing: -0.72px;
@@ -1083,7 +1083,7 @@ a.criteriaCard:hover {
 .ctaBandHeadline {
   margin: 0;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(24px, 3vw, 34px);
   letter-spacing: -0.7px;
   color: #ffffff;
@@ -1215,7 +1215,7 @@ a.criteriaCard:hover {
 .hubGroupHeading {
   margin: 42px 0 6px;
   font-family: var(--cmp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 24px;
   letter-spacing: -0.5px;
   color: var(--cmp-ink);

@@ -33,7 +33,6 @@ import {
   SOLUTIONS_LABEL,
   buildSolutionGroups,
   externalLinkProps,
-  solutionIcon,
   type NavMenuGroup,
   type NavMenuLink,
   type SolutionGroup,
@@ -42,7 +41,7 @@ import { ChevronDownIcon } from "@/components/home-2026/HeroIcons";
 import { useSolutionSummaries } from "@/components/solutions-2026/SolutionsChrome";
 import { analytics } from "@/lib/analytics/analytics-service";
 import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
-import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
+import { SOLUTIONS_BASE_PATH } from "@/lib/solutions/seed";
 import { useAudience } from "../AudienceContext";
 import { HERO_AUDIENCES } from "../content";
 import { prefersReducedMotion } from "../primitives";
@@ -93,15 +92,16 @@ function cx(...names: Array<string | false | null | undefined>): string {
 }
 
 /** The leading visual of a row: brand logo, else stroke icon, else nothing. */
-function RowVisual({ link }: { link: NavMenuLink }) {
+function RowVisual({ link, showIcon = true }: { link: NavMenuLink; showIcon?: boolean }) {
   try {
     if (link?.logo) {
       return <Image className={s.logo} src={link.logo} alt="" width={18} height={18} />;
     }
     if (link?.Icon) {
+      const Icon = link.Icon;
       return (
         <span className={s.icon} aria-hidden="true">
-          <link.Icon size={16} />
+          {showIcon ? <Icon size={16} /> : null}
         </span>
       );
     }
@@ -112,11 +112,21 @@ function RowVisual({ link }: { link: NavMenuLink }) {
 }
 
 /** A dropdown or panel row for a SiteNav menu link, with its "$" cue. */
-function MenuRow({ link, className, onNavigate }: { link: NavMenuLink; className: string; onNavigate: () => void }) {
+function MenuRow({
+  link,
+  className,
+  onNavigate,
+  showIcon = true,
+}: {
+  link: NavMenuLink;
+  className: string;
+  onNavigate: () => void;
+  showIcon?: boolean;
+}) {
   try {
     return (
       <a className={className} href={link.href} onClick={onNavigate} {...externalLinkProps(link.href)}>
-        <RowVisual link={link} />
+        <RowVisual link={link} showIcon={showIcon} />
         <span className={s.rowLabel}>{link.label}</span>
         {link.badge ? (
           <span className={s.badge} aria-hidden="true">
@@ -136,11 +146,13 @@ function LinkGroups({
   gridClass,
   rowClass,
   onNavigate,
+  showIcons = true,
 }: {
   groups: readonly NavMenuGroup[];
   gridClass: string;
   rowClass: string;
   onNavigate: () => void;
+  showIcons?: boolean;
 }) {
   try {
     return (
@@ -149,7 +161,13 @@ function LinkGroups({
           <div key={group.heading} className={s.column}>
             <p className={s.groupHeading}>{group.heading}</p>
             {group.links.map((link) => (
-              <MenuRow key={`${group.heading}-${link.label}`} link={link} className={rowClass} onNavigate={onNavigate} />
+              <MenuRow
+                key={`${group.heading}-${link.label}`}
+                link={link}
+                className={rowClass}
+                onNavigate={onNavigate}
+                showIcon={showIcons}
+              />
             ))}
           </div>
         ))}
@@ -160,37 +178,51 @@ function LinkGroups({
   }
 }
 
-/** The Solutions columns (By agency / By job) from the resolved summaries. */
+/** The Solutions columns (By agency / In-house web teams / By industry / By job). */
 function SolutionColumns({
   groups,
   gridClass,
   rowClass,
   onNavigate,
+  twoRow = false,
+  showIcons = true,
 }: {
   groups: readonly SolutionGroup[];
   gridClass: string;
   rowClass: string;
   onNavigate: () => void;
+  twoRow?: boolean;
+  showIcons?: boolean;
 }) {
+  const renderGroup = (group: SolutionGroup) => (
+    <div key={group.id} className={s.column}>
+      <p className={s.groupHeading}>{group.heading}</p>
+      {group.links.map((solution) => {
+        const Icon = solution.Icon;
+        return (
+          <a key={solution.slug} className={rowClass} href={solution.href} onClick={onNavigate}>
+            <span className={s.icon} aria-hidden="true">
+              {showIcons ? <Icon size={16} /> : null}
+            </span>
+            <span className={s.rowLabel}>{solution.navLabel}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
+
   try {
+    if (!twoRow) {
+      return <div className={gridClass}>{groups.map(renderGroup)}</div>;
+    }
+    const topGroups = groups.filter((group) => group.row === 1);
+    const bottomGroups = groups.filter((group) => group.row === 2);
     return (
-      <div className={gridClass}>
-        {groups.map((group) => (
-          <div key={group.kind} className={s.column}>
-            <p className={s.groupHeading}>{group.heading}</p>
-            {group.links.map((solution) => {
-              const Icon = solutionIcon(solution.slug);
-              return (
-                <a key={solution.slug} className={rowClass} href={solutionPath(solution.slug)} onClick={onNavigate}>
-                  <span className={s.icon} aria-hidden="true">
-                    <Icon size={16} />
-                  </span>
-                  <span className={s.rowLabel}>{solution.navLabel}</span>
-                </a>
-              );
-            })}
-          </div>
-        ))}
+      <div className={s.productMega}>
+        {topGroups.length > 0 ? <div className={gridClass}>{topGroups.map(renderGroup)}</div> : null}
+        {bottomGroups.length > 0 ? (
+          <div className={cx(gridClass, s.productRowBottom)}>{bottomGroups.map(renderGroup)}</div>
+        ) : null}
       </div>
     );
   } catch {
@@ -641,20 +673,44 @@ export default function V2Nav() {
       shape: "mega3",
       align: "start",
       desktop: (
-        <div className={s.grid3}>
-          {FEATURE_GROUPS.map((group) => (
-            <div key={group.heading} className={s.column}>
-              <p className={s.groupHeading}>{group.heading}</p>
-              {group.links.map((link) => (
-                <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
-                  <span className={s.icon} aria-hidden="true">
-                    <link.Icon size={16} />
-                  </span>
-                  <span className={s.rowLabel}>{link.label}</span>
-                </a>
-              ))}
-            </div>
-          ))}
+        <div className={s.productMega}>
+          <div className={s.grid3}>
+            {FEATURE_GROUPS.filter((group) => (group.row ?? 1) === 1).map((group) => (
+              <div
+                key={group.heading}
+                className={cx(s.column, group.columns === 2 && s.columnSpan2)}
+              >
+                <p className={s.groupHeading}>{group.heading}</p>
+                <div className={group.columns === 2 ? s.subGrid2 : s.subList}>
+                  {group.links.map((link) => (
+                    <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
+                      <span className={s.icon} aria-hidden="true">
+                        {openDropdown === PRODUCT_LABEL ? <link.Icon size={16} /> : null}
+                      </span>
+                      <span className={s.rowLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={cx(s.grid3, s.productRowBottom)}>
+            {FEATURE_GROUPS.filter((group) => group.row === 2).map((group) => (
+              <div key={group.heading} className={s.column}>
+                <p className={s.groupHeading}>{group.heading}</p>
+                <div className={s.subList}>
+                  {group.links.map((link) => (
+                    <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
+                      <span className={s.icon} aria-hidden="true">
+                        {openDropdown === PRODUCT_LABEL ? <link.Icon size={16} /> : null}
+                      </span>
+                      <span className={s.rowLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ),
       mobile: FEATURE_GROUPS.map((group) => (
@@ -681,7 +737,14 @@ export default function V2Nav() {
       align: "start",
       desktop: (
         <>
-          <SolutionColumns groups={solutionGroups} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />
+          <SolutionColumns
+            groups={solutionGroups}
+            gridClass={s.grid2}
+            rowClass={s.row}
+            onNavigate={closeDropdown}
+            twoRow
+            showIcons={openDropdown === SOLUTIONS_LABEL}
+          />
           <a className={cx(s.row, s.allRow)} href={SOLUTIONS_BASE_PATH} onClick={closeDropdown}>
             <span className={s.rowLabel}>{SOLUTIONS_ALL_LABEL}</span>
           </a>
@@ -702,7 +765,13 @@ export default function V2Nav() {
       shape: "list",
       align: "start",
       desktop: ASSET_LINKS.map((link) => (
-        <MenuRow key={link.href} link={link} className={s.row} onNavigate={closeDropdown} />
+        <MenuRow
+          key={link.href}
+          link={link}
+          className={s.row}
+          onNavigate={closeDropdown}
+          showIcon={openDropdown === ASSETS_LABEL}
+        />
       )),
       mobile: (
         <div className={s.column}>
@@ -719,7 +788,13 @@ export default function V2Nav() {
       align: "start",
       desktop: (
         <>
-          <LinkGroups groups={INTEGRATION_GROUPS} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />
+          <LinkGroups
+            groups={INTEGRATION_GROUPS}
+            gridClass={s.grid2}
+            rowClass={s.row}
+            onNavigate={closeDropdown}
+            showIcons={openDropdown === INTEGRATIONS_LABEL}
+          />
           <a className={cx(s.row, s.allRow)} href={INTEGRATIONS_INDEX_HREF} onClick={closeDropdown}>
             <span className={s.rowLabel}>{INTEGRATIONS_ALL_LABEL}</span>
           </a>
@@ -739,7 +814,15 @@ export default function V2Nav() {
       ariaLabel: `${RESOURCES_LABEL} links`,
       shape: "group",
       align: "end",
-      desktop: <LinkGroups groups={RESOURCE_GROUPS} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />,
+      desktop: (
+        <LinkGroups
+          groups={RESOURCE_GROUPS}
+          gridClass={s.grid2}
+          rowClass={s.row}
+          onNavigate={closeDropdown}
+          showIcons={openDropdown === RESOURCES_LABEL}
+        />
+      ),
       mobile: <LinkGroups groups={RESOURCE_GROUPS} gridClass={s.mStack} rowClass={s.mRow} onNavigate={closeMobileMenu} />,
     },
   ];

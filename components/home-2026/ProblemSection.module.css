@@ -144,8 +144,8 @@
 
 .headlineTitle {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(30px, 4.4vw, 52px);
   line-height: 1.2;
   letter-spacing: -0.03em;

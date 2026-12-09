@@ -44,11 +44,12 @@ import {
   PinIcon,
   EyeIcon,
   LayoutDashboardIcon,
+  PlugIcon,
 } from "./HeroIcons";
 import { GtmMark } from "@/components/integration-2026/IntegrationBrandMarks";
 import { DIRECTORY_BASE_PATH } from "@/lib/directory/constants";
 import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
-import type { SolutionKind, SolutionSummary } from "@/lib/solutions/types";
+import type { SolutionSummary } from "@/lib/solutions/types";
 import { useSolutionSummaries } from "@/components/solutions-2026/SolutionsChrome";
 
 /** A single top-navigation entry. Chevron is shown for menu-style links. */
@@ -72,10 +73,14 @@ export type FeatureLink = {
   Icon: MenuIconComponent;
 };
 
-/** A titled group of feature links rendered as one mega-menu column. */
+/** A titled group of feature links rendered inside the Product mega-menu. */
 export type FeatureGroup = {
   heading: string;
   tone: FeatureTone;
+  /** Desktop column span inside the 3-column Product mega-menu (2 renders a 2-column link subgrid). */
+  columns?: 1 | 2;
+  /** Desktop row placement inside the 2-row Product mega-menu. */
+  row?: 1 | 2;
   links: readonly FeatureLink[];
 };
 
@@ -138,15 +143,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 /**
- * Feature pages surfaced in the Product mega-menu, grouped into the same three
- * buckets used across the marketing site. Each link carries a small icon and a
- * benefit-oriented one-liner. Shared by the desktop dropdown and the mobile
- * accordion so both stay in sync.
+ * Feature pages surfaced in the Product mega-menu, organized into five
+ * product pillars: Agent review, Human review, Monitoring, MCP, and Reporting.
+ * Shared by the desktop dropdown (V2Nav + SiteNav) and mobile accordions so
+ * every navigation surface stays in sync.
  */
 export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
-    heading: "AI layer",
+    heading: "Agent review",
     tone: "ai",
+    row: 1,
+    columns: 1,
     links: [
       {
         label: "AI Review Agents",
@@ -166,17 +173,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         description: "Answers in the exact spot you're working",
         Icon: SparklesIcon,
       },
-      {
-        label: "Analytics",
-        href: `${FEATURE_ROUTE_PREFIX}analytics`,
-        description: "Track review velocity and team health",
-        Icon: ChartBarIcon,
-      },
     ],
   },
   {
-    heading: "Review anywhere",
+    heading: "Human review",
     tone: "review",
+    row: 1,
+    columns: 2,
     links: [
       {
         label: "Comments",
@@ -191,18 +194,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         Icon: UserCheckIcon,
       },
       {
-        label: "Cross-Device Review",
-        href: `${FEATURE_ROUTE_PREFIX}cross-device-review`,
-        description: "Review on real phones and tablets",
-        Icon: DevicesIcon,
-      },
-      {
-        label: "Private Comments",
-        href: `${FEATURE_ROUTE_PREFIX}private-comments`,
-        description: "Notes only your team can see",
-        Icon: LockIcon,
-      },
-      {
         label: "Recordings",
         href: `${FEATURE_ROUTE_PREFIX}recordings`,
         description: "Capture bugs with a quick screen record",
@@ -215,23 +206,23 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         Icon: CameraIcon,
       },
       {
+        label: "Cross-Device Review",
+        href: `${FEATURE_ROUTE_PREFIX}cross-device-review`,
+        description: "Review on real phones and tablets",
+        Icon: DevicesIcon,
+      },
+      {
         label: "Authenticated Pages",
         href: `${FEATURE_ROUTE_PREFIX}authenticated-pages`,
         description: "Review behind logins and gated flows",
         Icon: KeyIcon,
       },
       {
-        label: "White Label",
-        href: `${FEATURE_ROUTE_PREFIX}white-label`,
-        description: "Put your agency logo and domain on every review",
-        Icon: PaletteIcon,
+        label: "Private Comments",
+        href: `${FEATURE_ROUTE_PREFIX}private-comments`,
+        description: "Notes only your team can see",
+        Icon: LockIcon,
       },
-    ],
-  },
-  {
-    heading: "Workflow & ops",
-    tone: "ops",
-    links: [
       {
         label: "Review Workflows",
         href: `${FEATURE_ROUTE_PREFIX}review-workflows`,
@@ -244,48 +235,163 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         description: "Track every review from open to done",
         Icon: LayoutKanbanIcon,
       },
+    ],
+  },
+  {
+    heading: "Monitoring",
+    tone: "ops",
+    row: 2,
+    columns: 1,
+    links: [
       {
-        label: "Monitoring",
+        label: "Site Monitoring",
         href: "/monitoring",
-        description: "Always-on checks and a client report",
+        description: "Always-on change checks and visual diffs",
         Icon: GlobeIcon,
+      },
+    ],
+  },
+  {
+    heading: "MCP",
+    tone: "ai",
+    row: 2,
+    columns: 1,
+    links: [
+      {
+        label: "MCP Server",
+        href: "/tools/mcp",
+        description: "Connect Claude, Cursor, and Claude Code",
+        Icon: PlugIcon,
+      },
+      {
+        label: "REST API",
+        href: "/docs/rest-apis/projects/create-project",
+        description: "Automate reviews and fetch findings",
+        Icon: CloudIcon,
+      },
+      {
+        label: "Webhooks",
+        href: "/integrations",
+        description: "Trigger scans on deploys and push events",
+        Icon: WebhookIcon,
+      },
+    ],
+  },
+  {
+    heading: "Reporting",
+    tone: "ops",
+    row: 2,
+    columns: 1,
+    links: [
+      {
+        label: "Analytics",
+        href: `${FEATURE_ROUTE_PREFIX}analytics`,
+        description: "Track review velocity and team health",
+        Icon: ChartBarIcon,
+      },
+      {
+        label: "Sample Client Report",
+        href: "/site-care-sample-report",
+        description: "See a monthly before-and-after client report",
+        Icon: FileTextIcon,
+      },
+      {
+        label: "White Label",
+        href: `${FEATURE_ROUTE_PREFIX}white-label`,
+        description: "Brand client reports, toolbar, and domain",
+        Icon: PaletteIcon,
       },
     ],
   },
 ];
 
-/** A titled column of solution pages inside the Solutions mega-menu. */
-export type SolutionGroup = {
-  heading: string;
-  kind: SolutionKind;
-  tone: FeatureTone;
-  links: readonly SolutionSummary[];
+/** A single link inside the Solutions mega-menu. */
+export type SolutionNavItem = {
+  slug: string;
+  href: string;
+  navLabel: string;
+  navDescriptor: string;
+  Icon: MenuIconComponent;
 };
 
-/** The two Solutions columns, without their links. */
-const SOLUTION_GROUP_SHAPES: readonly Omit<SolutionGroup, "links">[] = [
-  { heading: "By agency", kind: "agency", tone: "ai" },
-  { heading: "By job", kind: "job", tone: "review" },
-];
+/** A titled category of solution links inside the Solutions mega-menu. */
+export type SolutionGroup = {
+  id: "agency" | "in-house" | "industry" | "job";
+  heading: string;
+  tone: FeatureTone;
+  /** Desktop row placement inside the 2x2 Solutions mega-menu. */
+  row: 1 | 2;
+  links: readonly SolutionNavItem[];
+};
+
+/** Solution slugs grouped under "By industry" rather than "By agency". */
+const INDUSTRY_SOLUTION_SLUGS = new Set([
+  "dental-marketing-agencies",
+  "healthcare-marketing",
+  "home-services-marketing",
+  "real-estate-marketing",
+]);
+
+/** Solution slugs grouped under "In-house web teams". */
+const IN_HOUSE_SOLUTION_SLUGS = new Set(["in-house-web-teams"]);
 
 /**
- * Solution pages surfaced in the Solutions mega-menu, one column per kind.
+ * Solution pages surfaced in the Solutions mega-menu, organized into four
+ * categories: By agency, In-house web teams, By industry, and By job.
  * Built from the summaries the root layout resolves (CMS merged over the
  * seed, hidden documents removed; see SolutionsChromeProvider), so a page
  * added or hidden in Sanity shows up or disappears here with no code change.
- * Shared by the desktop sheet and the mobile accordion so both stay in sync.
+ * Shared by the desktop sheet (V2Nav + SiteNav) and mobile accordions.
  *
  * @param summaries - The resolved summaries, in display order.
- * @returns The columns; a kind with no pages is left out.
+ * @returns The non-empty solution groups in display order.
  */
 export function buildSolutionGroups(
   summaries: readonly SolutionSummary[],
 ): SolutionGroup[] {
   try {
-    return SOLUTION_GROUP_SHAPES.map((shape) => ({
-      ...shape,
-      links: summaries.filter((summary) => summary?.kind === shape.kind),
-    })).filter((group) => group.links.length > 0);
+    const toItem = (summary: SolutionSummary): SolutionNavItem => ({
+      slug: summary.slug,
+      href: solutionPath(summary.slug),
+      navLabel: summary.navLabel,
+      navDescriptor: summary.navDescriptor,
+      Icon: solutionIcon(summary.slug),
+    });
+
+    const agencyLinks = summaries
+      .filter(
+        (summary) =>
+          summary?.kind === "agency" &&
+          !INDUSTRY_SOLUTION_SLUGS.has(summary.slug) &&
+          !IN_HOUSE_SOLUTION_SLUGS.has(summary.slug),
+      )
+      .map(toItem);
+
+    const inHouseLinks = summaries
+      .filter((summary) => IN_HOUSE_SOLUTION_SLUGS.has(summary?.slug ?? ""))
+      .map(toItem);
+
+    const industryLinks = summaries
+      .filter((summary) => INDUSTRY_SOLUTION_SLUGS.has(summary?.slug ?? ""))
+      .map(toItem);
+
+    const jobLinks = summaries
+      .filter(
+        (summary) =>
+          summary?.kind === "job" &&
+          !INDUSTRY_SOLUTION_SLUGS.has(summary.slug) &&
+          !IN_HOUSE_SOLUTION_SLUGS.has(summary.slug),
+      )
+      .map(toItem);
+
+    const groups: SolutionGroup[] = [
+      { id: "agency", heading: "By agency", tone: "ai", row: 1, links: agencyLinks },
+      { id: "in-house", heading: "In-house web teams", tone: "review", row: 1, links: inHouseLinks },
+      { id: "industry", heading: "By industry", tone: "ops", row: 2, links: industryLinks },
+      { id: "job", heading: "By job", tone: "review", row: 2, links: jobLinks },
+    ];
+
+    return groups.filter((group) => group.links.length > 0);
   } catch {
     return [];
   }
@@ -1276,30 +1382,63 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
         onMouseLeave={scheduleDropdownClose}
         onBlur={handleDropdownBlur}
       >
-        <div className={styles.megaInner}>
-          {FEATURE_GROUPS.map((group) => (
-            <div
-              key={group.heading}
-              className={`${styles.megaColumn} ${toneClassName(group.tone)}`}
-            >
-              <p className={styles.megaHeading}>{group.heading}</p>
-              <div className={styles.megaLinks}>
-                {group.links.map((link) => (
-                  <a
-                    key={link.href}
-                    className={styles.megaLink}
-                    href={link.href}
-                    onClick={closeDropdownMenu}
-                  >
-                    <span className={styles.megaLinkIcon}>
-                      <link.Icon size={20} />
-                    </span>
-                    <span className={styles.megaLinkLabel}>{link.label}</span>
-                  </a>
-                ))}
+        <div className={styles.megaProductStack}>
+          <div className={styles.megaInner}>
+            {FEATURE_GROUPS.filter((group) => (group.row ?? 1) === 1).map((group) => (
+              <div
+                key={group.heading}
+                className={`${styles.megaColumn} ${toneClassName(group.tone)} ${
+                  group.columns === 2 ? styles.megaColumnWide : ""
+                }`}
+              >
+                <p className={styles.megaHeading}>{group.heading}</p>
+                <div
+                  className={
+                    group.columns === 2 ? styles.megaLinksTwoCol : styles.megaLinks
+                  }
+                >
+                  {group.links.map((link) => (
+                    <a
+                      key={link.href}
+                      className={styles.megaLink}
+                      href={link.href}
+                      onClick={closeDropdownMenu}
+                    >
+                      <span className={styles.megaLinkIcon}>
+                        <link.Icon size={20} />
+                      </span>
+                      <span className={styles.megaLinkLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className={`${styles.megaInner} ${styles.megaRowBottom}`}>
+            {FEATURE_GROUPS.filter((group) => group.row === 2).map((group) => (
+              <div
+                key={group.heading}
+                className={`${styles.megaColumn} ${toneClassName(group.tone)}`}
+              >
+                <p className={styles.megaHeading}>{group.heading}</p>
+                <div className={styles.megaLinks}>
+                  {group.links.map((link) => (
+                    <a
+                      key={link.href}
+                      className={styles.megaLink}
+                      href={link.href}
+                      onClick={closeDropdownMenu}
+                    >
+                      <span className={styles.megaLinkIcon}>
+                        <link.Icon size={20} />
+                      </span>
+                      <span className={styles.megaLinkLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1315,44 +1454,84 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
         onMouseLeave={scheduleDropdownClose}
         onBlur={handleDropdownBlur}
       >
-        <div className={`${styles.megaInner} ${styles.megaInnerTwoCol}`}>
-          {solutionGroups.map((group) => (
-            <div
-              key={group.kind}
-              className={`${styles.megaColumn} ${toneClassName(group.tone)}`}
-            >
-              <p className={styles.megaHeading}>{group.heading}</p>
-              <div className={styles.megaLinks}>
-                {group.links.map((solution) => {
-                  const Icon = solutionIcon(solution.slug);
-                  return (
-                    <a
-                      key={solution.slug}
-                      className={styles.megaLink}
-                      href={solutionPath(solution.slug)}
-                      onClick={closeDropdownMenu}
-                    >
-                      <span className={styles.megaLinkIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span className={styles.megaLinkText}>
-                        <span className={styles.megaLinkLabel}>
-                          {solution.navLabel}
-                        </span>
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <a
-            className={`${styles.megaLink} ${styles.megaAllLink}`}
-            href={SOLUTIONS_BASE_PATH}
-            onClick={closeDropdownMenu}
+        <div className={styles.megaProductStack}>
+          <div className={`${styles.megaInner} ${styles.megaInnerTwoCol}`}>
+            {solutionGroups
+              .filter((group) => group.row === 1)
+              .map((group) => (
+                <div
+                  key={group.id}
+                  className={`${styles.megaColumn} ${toneClassName(group.tone)}`}
+                >
+                  <p className={styles.megaHeading}>{group.heading}</p>
+                  <div className={styles.megaLinks}>
+                    {group.links.map((solution) => {
+                      const Icon = solution.Icon;
+                      return (
+                        <a
+                          key={solution.slug}
+                          className={styles.megaLink}
+                          href={solution.href}
+                          onClick={closeDropdownMenu}
+                        >
+                          <span className={styles.megaLinkIcon}>
+                            <Icon size={20} />
+                          </span>
+                          <span className={styles.megaLinkText}>
+                            <span className={styles.megaLinkLabel}>
+                              {solution.navLabel}
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+          </div>
+          <div
+            className={`${styles.megaInner} ${styles.megaInnerTwoCol} ${styles.megaRowBottom}`}
           >
-            {SOLUTIONS_ALL_LABEL}
-          </a>
+            {solutionGroups
+              .filter((group) => group.row === 2)
+              .map((group) => (
+                <div
+                  key={group.id}
+                  className={`${styles.megaColumn} ${toneClassName(group.tone)}`}
+                >
+                  <p className={styles.megaHeading}>{group.heading}</p>
+                  <div className={styles.megaLinks}>
+                    {group.links.map((solution) => {
+                      const Icon = solution.Icon;
+                      return (
+                        <a
+                          key={solution.slug}
+                          className={styles.megaLink}
+                          href={solution.href}
+                          onClick={closeDropdownMenu}
+                        >
+                          <span className={styles.megaLinkIcon}>
+                            <Icon size={20} />
+                          </span>
+                          <span className={styles.megaLinkText}>
+                            <span className={styles.megaLinkLabel}>
+                              {solution.navLabel}
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            <a
+              className={`${styles.megaLink} ${styles.megaAllLink}`}
+              href={SOLUTIONS_BASE_PATH}
+              onClick={closeDropdownMenu}
+            >
+              {SOLUTIONS_ALL_LABEL}
+            </a>
+          </div>
         </div>
       </div>
 
@@ -1462,7 +1641,7 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
                   >
                     {solutionGroups.map((group) => (
                       <div
-                        key={group.kind}
+                        key={group.id}
                         className={`${styles.mobileSubGroup} ${toneClassName(
                           group.tone
                         )}`}
@@ -1471,12 +1650,12 @@ export default function SiteNav({ solidAtTop = false }: SiteNavProps = {}) {
                           {group.heading}
                         </p>
                         {group.links.map((solution) => {
-                          const Icon = solutionIcon(solution.slug);
+                          const Icon = solution.Icon;
                           return (
                             <a
                               key={solution.slug}
                               className={styles.mobileSubLink}
-                              href={solutionPath(solution.slug)}
+                              href={solution.href}
                               onClick={closeMenu}
                             >
                               <span className={styles.megaLinkIcon}>

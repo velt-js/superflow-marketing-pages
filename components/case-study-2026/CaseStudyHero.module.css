@@ -8,7 +8,7 @@
     --cshero-card: #feffff;
     --cshero-ink: #16171a;
     --cshero-muted: #6b7079;
-    --cshero-serif: var(--font-adamina), Georgia, serif;
+    --cshero-serif: var(--font-display);
     --cshero-display: var(--font-urbanist), system-ui, sans-serif;
     --cshero-body: var(--font-poppins), system-ui, sans-serif;
     --cshero-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
@@ -89,7 +89,7 @@
     margin: 0;
     max-width: 980px;
     font-family: var(--cshero-serif);
-    font-weight: 400;
+    font-weight: 700;
     font-size: clamp(36px, 4.8vw, 56px);
     line-height: 1.16;
     letter-spacing: -1.4px;

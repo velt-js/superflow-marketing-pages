@@ -24,7 +24,7 @@
 .quote {
     margin: 0;
     min-height: 0;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     color: #ffffff;
     letter-spacing: -0.3px;
     overflow: hidden;

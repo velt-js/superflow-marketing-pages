@@ -26,7 +26,7 @@
     /* Font stacks — Adamina and Urbanist are provided by the root layout;
        Inter / Geist Mono are not loaded, so those degrade to the closest
        inherited or system faces. */
-    --sol-font-serif: var(--font-adamina), Georgia, serif;
+    --sol-font-serif: var(--font-display);
     --sol-font-body: Inter, var(--font-poppins), system-ui, sans-serif;
     --sol-font-display: var(--font-urbanist), system-ui, sans-serif;
     --sol-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -274,7 +274,7 @@
 .heading {
     margin: 0;
     font-family: var(--sol-font-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: 52px;
     line-height: 1.2;
     letter-spacing: -1.56px;

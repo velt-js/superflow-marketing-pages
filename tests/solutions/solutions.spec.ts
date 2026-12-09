@@ -30,7 +30,7 @@ const REDIRECTS: Array<[string, string]> = [
   ["/use-case/conversion-optimization", "/solutions"],
   ["/use-case/ux-ui-optimization", "/solutions"],
   ["/user-persona/qa-teams", "/solutions/pre-launch-qa"],
-  ["/user-persona/project-managers", "/solutions/site-care"],
+  ["/user-persona/project-managers", "/monitoring"],
   ["/user-persona/founders", "/"],
   ["/user-persona/developers", "/solutions/website-migration-qa"],
   ["/user-persona/product-companies", "/"],
@@ -38,6 +38,7 @@ const REDIRECTS: Array<[string, string]> = [
   ["/user-persona/designers", "/solutions/pre-launch-qa"],
   ["/user-persona/product-managers", "/"],
   ["/user-persona/marketers", "/solutions"],
+  ["/solutions/site-care", "/monitoring"],
 ];
 
 /**
@@ -163,7 +164,7 @@ test.describe("home and agents page", () => {
       await expect(page.getByText(agentName, { exact: true }).first()).toBeAttached();
     }
     await expect(page.locator('a[href="/solutions/dental-marketing-agencies"]').first()).toBeAttached();
-    await expect(page.locator('a[href="/solutions/site-care"]').first()).toBeAttached();
+    await expect(page.locator('a[href="/monitoring"]').first()).toBeAttached();
     await expect(page.locator('a[href="/solutions/website-migration-qa"]').first()).toBeAttached();
 
     await page.setViewportSize(PHONE_VIEWPORT);

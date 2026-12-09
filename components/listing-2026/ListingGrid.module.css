@@ -6,7 +6,7 @@
  */
 
 .section {
-  --lg-serif: var(--font-adamina), Georgia, serif;
+  --lg-serif: var(--font-display);
   --lg-display: var(--font-urbanist), system-ui, sans-serif;
   --lg-body: var(--font-poppins), system-ui, sans-serif;
   --lg-ink: #16171a;

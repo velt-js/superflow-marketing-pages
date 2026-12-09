@@ -3,7 +3,7 @@
    body and the author's avatar/name/role. */
 
 .section {
-    --cst-serif: var(--font-adamina), Georgia, serif;
+    --cst-serif: var(--font-display);
     --cst-display: var(--font-urbanist), system-ui, sans-serif;
     --cst-body: var(--font-poppins), system-ui, sans-serif;
     --cst-ink: #16171a;
@@ -48,7 +48,7 @@
 .headline {
     margin: 0;
     font-family: var(--cst-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(26px, 3.4vw, 38px);
     line-height: 1.2;
     letter-spacing: -0.5px;

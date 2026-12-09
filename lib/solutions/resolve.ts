@@ -13,6 +13,7 @@ import {
   getHiddenSolutionSlugs,
   getSolutionPageBySlug,
 } from "@/sanity/lib/queries";
+import { RETIRED_SOLUTION_SLUGS } from "./retired-pages";
 import {
   SOLUTION_SLUGS,
   SOLUTION_SUMMARIES,
@@ -49,32 +50,33 @@ function isRenderable(doc: unknown): doc is SolutionPage {
 }
 
 /**
- * Slugs an editor has hidden in the CMS, as a set. A hidden document beats the
- * seed: the page is not served, listed, or linked, even though a seed file
- * for it exists (a pack that is not live in the app yet). When the CMS is
- * unreachable nothing is hidden and the seed stands in, which keeps the site
- * up through an outage. Memoised per request so the layout, the route and
- * the footer share one lookup.
+ * Slugs an editor has hidden in the CMS (plus code-retired slugs), as a set.
+ * A hidden or retired slug beats the seed: the page is not served, listed, or
+ * linked, even though a seed file or CMS document exists. Memoised per request
+ * so the layout, the route and the footer share one lookup.
  *
- * @returns The hidden slugs.
+ * @returns The hidden and retired slugs.
  */
 const resolveHiddenSlugs = cache(async (): Promise<ReadonlySet<string>> => {
   try {
-    return new Set((await getHiddenSolutionSlugs()) ?? []);
+    return new Set([...((await getHiddenSolutionSlugs()) ?? []), ...RETIRED_SOLUTION_SLUGS]);
   } catch {
-    return new Set();
+    return new Set(RETIRED_SOLUTION_SLUGS);
   }
 });
 
 /**
- * Resolve one solution page: the Sanity document when it exists and is
- * renderable; null when an editor has hidden it; else the seed with the same
- * slug; else null.
+ * Resolve one solution page: null when retired in code; the Sanity document
+ * when it exists and is renderable; null when an editor has hidden it; else
+ * the seed with the same slug; else null.
  *
  * @param slug - The page slug.
- * @returns The page to render, or null for an unknown or hidden slug.
+ * @returns The page to render, or null for an unknown, hidden, or retired slug.
  */
 export async function resolveSolutionPage(slug: string): Promise<SolutionPage | null> {
+  if (RETIRED_SOLUTION_SLUGS.has(slug)) {
+    return null;
+  }
   let doc: unknown = null;
   try {
     doc = await getSolutionPageBySlug(slug);

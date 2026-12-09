@@ -35,8 +35,8 @@
 
 .heading {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 52px;
   line-height: 1.2;
   letter-spacing: -1.56px;
@@ -154,8 +154,8 @@
 
 .closing {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 28px;
   line-height: 1.25;
   letter-spacing: -0.7px;
