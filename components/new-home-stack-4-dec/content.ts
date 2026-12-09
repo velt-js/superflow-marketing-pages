@@ -26,12 +26,13 @@ import { FREE_SITE_TIER, PAID_SITE_TIER } from "@/components/pricing-2026/site-a
 
 export const STACK_HOME_PATH = "/new-home-stack-4-dec";
 
-export const PAGE_TITLE = "Website QA, review, and monitoring for agencies and web teams";
+export const PAGE_TITLE = "Website QA & monitoring for agencies & web teams";
 export const PAGE_DESCRIPTION =
   "Superflow's QA agents and your team review every page before launch, keep monitoring after every deploy, and fix open issues with Claude or Cursor over MCP.";
 
-/** Seat price on the yearly plan, read from /pricing. */
-const SEAT_FROM = `$${TIERS.find((tier) => tier.id === "growth")?.annualPrice ?? ""}`;
+const GROWTH_TIER = TIERS.find((tier) => tier.id === "growth");
+/** Seat price and billing cadence on the yearly plan, read from /pricing. */
+const SEAT_FROM = GROWTH_TIER ? `$${GROWTH_TIER.annualPrice}/seat/mo billed yearly` : "";
 
 /* ------------------------------------------------------------- 1. Hero */
 
@@ -80,14 +81,17 @@ export type StackCardCopy = { title: string; text: string };
 /** Header line for the section, shorter than BEFORE_SUB (which the .md keeps). */
 export const BEFORE_HEADER_SUB = "Seven QA agents review first. Your team decides what to fix.";
 export const BEFORE_CARDS = {
-  agents: { title: "Built-in QA agents", text: "Compliance, accessibility, privacy, links, images, mobile, and AI visibility." },
+  agents: {
+    title: "Built-in QA agents",
+    text: "Links, images, mobile, accessibility, AI visibility, copy, and consistency, plus one-click compliance and privacy.",
+  },
   custom: { title: "Your own rules", text: "Write brand or legal checks in plain English." },
-  decide: { title: "You decide", text: "Accept or reject each issue before it's actioned." },
+  decide: { title: "You decide", text: "Accept or reject each issue before your team acts on it." },
 } as const satisfies Record<string, StackCardCopy>;
 
 export type Finding = { agent: string; text: string; decision: "accept" | "reject" };
 export const BEFORE_FINDINGS: readonly Finding[] = [
-  { agent: "Image Inspector", text: "3 images with no alt text", decision: "accept" },
+  { agent: "Image Inspector", text: "3 product images distorted on mobile", decision: "accept" },
   { agent: "Mobile Inspector", text: "Menu covers the logo below 380px", decision: "accept" },
   { agent: "Consistency Checker", text: "“Bright Smile” and “BrightSmile”", decision: "reject" },
   { agent: "Your check", text: "No phone number on /blog", decision: "accept" },
@@ -120,7 +124,7 @@ export const AFTER_SUB = "Superflow checks every page daily or weekly, and after
 export const AFTER_HEADER_SUB = "You hear about a break before your visitors do.";
 export const AFTER_CARDS = {
   schedule: { title: "Daily or weekly", text: "Every page checked, plus uptime every 5 minutes." },
-  deploy: { title: "After each deploy", text: "New issues go to Slack, email, GitHub or a webhook." },
+  deploy: { title: "After each deploy", text: "New issues go to Slack, email, Asana, ClickUp, or a webhook." },
   report: { title: "Monthly report", text: "With your logo, ready for clients or leadership." },
 } as const satisfies Record<string, StackCardCopy>;
 export const AFTER_TIMELINE: readonly string[] = ["Launch", "Daily check", "Deploy, checked again", "Monthly report"];
@@ -155,7 +159,7 @@ export const ASK_TIERS = [FREE_SITE_TIER, PAID_SITE_TIER] as const;
 /* ------------------------------------------ 9. Questions and last ask */
 
 export const LAST_ASK_HEADING = "Ship every site with less manual QA.";
-export const LAST_ASK_SUB = "No credit card.";
+export const LAST_ASK_SUB = "Start with a free scan. No credit card required.";
 
 export type StackFaq = { question: string; answer: string };
 
@@ -185,7 +189,7 @@ export function buildStackFaq(priceLabel: string): StackFaq[] {
     },
     {
       question: "What does it cost after the free scan?",
-      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Team seats from ${SEAT_FROM}; clients and stakeholders review free. Enterprise covers 25+ sites, VPN staging, and self-hosting.`,
+      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Team seats start at ${SEAT_FROM}; clients and stakeholders review free. Enterprise covers 25+ sites, VPN staging, and self-hosting.`,
     },
     {
       question: "Does it make a site compliant?",

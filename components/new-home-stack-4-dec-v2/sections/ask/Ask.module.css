@@ -54,8 +54,53 @@
   margin-top: 36px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 16px 0 0;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-sans);
+  font-size: var(--v2-fs-small);
+  line-height: 1.5;
+  transition: color var(--v2-d-theme) var(--v2-ease-theme);
+}
+
+.actionPrompt {
+  color: var(--v2-muted);
+}
+
+.actionLink {
+  color: var(--v2-blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(8, 89, 212, 0.35);
+  transition:
+    color var(--v2-d-hover) var(--v2-ease-theme),
+    text-decoration-color var(--v2-d-hover) var(--v2-ease-theme);
+}
+
+.actionLink:hover,
+.actionLink:focus-visible {
+  color: var(--v2-link-hover);
+  text-decoration-color: var(--v2-link-hover);
+}
+
+.actionLink:focus-visible {
+  outline: 2px solid var(--v2-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.actionSep {
+  color: var(--v2-line-strong);
+  user-select: none;
+}
+
 .copy .small {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 /* ------------------------------------------------------------ the collage */

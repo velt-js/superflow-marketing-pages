@@ -1,8 +1,7 @@
-// Browser quality gate encoding the rendered rules from the three Superflow
-// evaluation skills (.claude/skills/superflow-site-scorecard):
-//   1. Impeccable Design (zero overflow, mobile DarkPage bounds, visible Busywork header)
-//   2. Marketingskills CRO (HTTPS CTAs, Hero switcher, demo path, live integrations only)
-//   3. Stop-Slop / Voice (zero em/en dashes or banned buzzwords in rendered body copy)
+// Layer 2 browser quality telemetry gate for the Superflow homepage.
+// Verifies real rendered DOM, geometry, landmarks, contrast, and interaction
+// invariants complementing Layer 1 static checks (scripts/score-site-quality.mjs)
+// and CDP performance budgets (tests/quality/site-performance.spec.ts).
 //
 // Run against a local production build (default) or any deployment:
 //   npx playwright test tests/quality
@@ -10,17 +9,31 @@
 
 import { test, expect, type Page } from "@playwright/test";
 
+/** Unified 17-phrase banned slop list (synced with stop-slop-humanizer/SKILL.md). */
 const BANNED_RENDERED = [
   "one per row",
   "per row",
   "one per line",
+  "website monitoring",
   "seamless",
   "verification",
   "game-changer",
   "revolutionize",
   "supercharge",
   "unlock the power",
+  "elevate your",
+  "cutting-edge",
+  "next-generation",
+  "delve",
+  "tapestry",
+  "leverage our",
+  "streamline your workflow",
 ];
+
+const MOBILE_VIEWPORTS = [
+  { name: "375px", width: 375, height: 812 },
+  { name: "390px", width: 390, height: 844 },
+] as const;
 
 async function renderedBodyCopy(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -31,7 +44,9 @@ async function renderedBodyCopy(page: Page): Promise<string> {
 }
 
 test.describe("Superflow homepage quality gate", () => {
-  test("passes desktop design, CRO, and copy-voice checks", async ({ page }) => {
+  test("passes desktop landmarks, Hero dropdown geometry, CRO, anchor integrity, and copy-voice checks", async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
@@ -39,17 +54,48 @@ test.describe("Superflow homepage quality gate", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
 
-    // 1. Impeccable Design: zero console/page errors and zero horizontal overflow
+    // 1. Runtime health & horizontal overflow
     expect(errors).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
 
-    // 2. CRO: dual-audience <title>, above-the-fold free scan + demo link, HTTPS app URLs
+    // 2. Top-level HTML5 landmarks: single <main>, site <header> and <footer> outside <main>
+    const landmarks = await page.evaluate(() => {
+      const mains = Array.from(document.querySelectorAll("main"));
+      const main = mains[0] ?? null;
+      const siteHeader = document.querySelector("header[data-v2-nav]") ?? document.querySelector("header");
+      const siteFooter = document.querySelector("footer");
+      const bannerHeadersInsideMain = main
+        ? Array.from(main.querySelectorAll("header")).filter((h) => !h.closest("section, article, aside, nav")).length
+        : 0;
+      const footersInsideMain = main ? main.querySelectorAll("footer").length : 0;
+      return {
+        mainCount: mains.length,
+        hasSiteHeader: Boolean(siteHeader),
+        hasSiteFooter: Boolean(siteFooter),
+        headerInsideMain: Boolean(main && siteHeader && main.contains(siteHeader)),
+        footerInsideMain: Boolean(main && siteFooter && main.contains(siteFooter)),
+        bannerHeadersInsideMain,
+        footersInsideMain,
+      };
+    });
+    expect(landmarks.mainCount, "Expected exactly one <main> landmark").toBe(1);
+    expect(landmarks.hasSiteHeader, "Expected top-level site <header>").toBe(true);
+    expect(landmarks.hasSiteFooter, "Expected top-level site <footer>").toBe(true);
+    expect(landmarks.headerInsideMain, "Site <header> must not be nested inside <main>").toBe(false);
+    expect(landmarks.footerInsideMain, "Site <footer> must not be nested inside <main>").toBe(false);
+    expect(landmarks.bannerHeadersInsideMain, "Top-level banner <header> must not sit inside <main>").toBe(0);
+    expect(landmarks.footersInsideMain, "<footer> must not be nested inside <main>").toBe(0);
+
+    // 3. CRO: dual-audience <title>, above-the-fold free scan + demo link, HTTPS app URLs
     const title = await page.title();
     expect(title.toLowerCase()).toContain("agenc");
     expect(title.toLowerCase()).toContain("web team");
+    expect(title.length).toBeLessThanOrEqual(67);
 
-    await expect(page.getByRole("button", { name: "Scan a site free" }).first()).toBeVisible();
+    const heroSubmit = page.locator('section[aria-labelledby="v2-hero-heading"] button[type="submit"]').first();
+    await expect(heroSubmit).toBeVisible();
+    await expect(heroSubmit).toContainText("Scan a site free");
     await expect(page.locator("[data-hero-demo] a[href^='/book-demo']")).toBeVisible();
 
     const insecureLinks = await page.evaluate(() => {
@@ -59,7 +105,38 @@ test.describe("Superflow homepage quality gate", () => {
     });
     expect(insecureLinks).toEqual([]);
 
-    // 3. CRO: Hero audience switcher updates bullets, demo CTA, report card, and dynamic example site live
+    // 4. Hero "7 Agents" dropdown must NOT overlap the primary submit CTA
+    const agentsToggle = page.locator("[data-hero-agents] button[aria-expanded]");
+    const agentsList = page.locator("[data-hero-agents] ul");
+    await expect(agentsToggle).toBeVisible();
+    await agentsToggle.click();
+    await expect(agentsToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(agentsList).toBeVisible();
+
+    await expect
+      .poll(async () => (await agentsList.boundingBox())?.height ?? 0, { timeout: 2000 })
+      .toBeGreaterThan(120);
+    // Let the max-height / padding transition settle before measuring overlap.
+    await page.waitForTimeout(300);
+
+    const listBox = await agentsList.boundingBox();
+    const ctaBox = await heroSubmit.boundingBox();
+    expect(listBox, "Expanded Hero agents list bounding box missing").not.toBeNull();
+    expect(ctaBox, "Hero primary CTA bounding box missing").not.toBeNull();
+    const overlapX = Math.max(
+      0,
+      Math.min(listBox!.x + listBox!.width, ctaBox!.x + ctaBox!.width) - Math.max(listBox!.x, ctaBox!.x),
+    );
+    const overlapY = Math.max(
+      0,
+      Math.min(listBox!.y + listBox!.height, ctaBox!.y + ctaBox!.height) - Math.max(listBox!.y, ctaBox!.y),
+    );
+    expect(overlapX * overlapY, "Open Hero 7 Agents list overlaps the primary Scan CTA").toBe(0);
+
+    await agentsToggle.click();
+    await expect(agentsToggle).toHaveAttribute("aria-expanded", "false");
+
+    // 5. CRO: Hero audience switcher updates demo CTA, report card, and dynamic example site live
     const reportCard = page.locator("#after-launch");
     const mcpSection = page.locator("#your-ai-agent");
     await expect(reportCard).toContainText("ready for clients or leadership.");
@@ -75,18 +152,47 @@ test.describe("Superflow homepage quality gate", () => {
     await expect(reportCard).toContainText("ready for leadership.");
     await expect(mcpSection).toContainText("meridiancloud.com");
 
-    // 4. CRO trust accuracy: no unbuilt Trello or Jira tiles in homepage integrations section
-    const integrationsText = await page.locator('section[aria-labelledby="v2-integrations-heading"]').innerText();
-    expect(integrationsText).not.toMatch(/\b(Trello|Jira)\b/);
+    // 6. Whole-page unbuilt connector check (rendered body + nav/integrations/footer DOM)
+    const wholePageText = await page.evaluate(() => ({
+      rendered: document.body.innerText || "",
+      chromeAndGrid: Array.from(
+        document.querySelectorAll('header, nav, footer, section[aria-labelledby="v2-integrations-heading"]'),
+      )
+        .map((el) => el.textContent || "")
+        .join("\n"),
+    }));
+    expect(wholePageText.rendered, "Rendered page text must not list unbuilt Trello/Jira connectors").not.toMatch(
+      /\b(Trello|Jira)\b/,
+    );
+    expect(
+      wholePageText.chromeAndGrid,
+      "Nav menus, integrations grid, and footer must not list unbuilt Trello/Jira connectors",
+    ).not.toMatch(/\b(Trello|Jira)\b/);
 
-    // 5. Design: Busywork heading is visible (not sr-only) and flow rail has 3 stages
+    // 7. Zero broken internal #anchor links on /
+    const brokenAnchors = await page.evaluate(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="/#"], a[href^="#"]'));
+      const broken: string[] = [];
+      for (const link of links) {
+        const href = link.getAttribute("href") || "";
+        const hashIdx = href.indexOf("#");
+        const targetId = hashIdx >= 0 ? decodeURIComponent(href.slice(hashIdx + 1)) : "";
+        if (!targetId || !document.getElementById(targetId)) {
+          broken.push(`${(link.textContent || "").trim()} -> ${href}`);
+        }
+      }
+      return broken;
+    });
+    expect(brokenAnchors, "Broken internal #anchor link(s) found on /").toEqual([]);
+
+    // 8. Design: Busywork heading is visible (not sr-only) and flow rail has 3 stages
     const headingBox = await page.locator("#busywork-heading").boundingBox();
     expect(headingBox).not.toBeNull();
     expect(headingBox!.width).toBeGreaterThan(40);
     expect(headingBox!.height).toBeGreaterThan(10);
     await expect(page.locator("#busywork [data-step-item]")).toHaveCount(3);
 
-    // 6. Stop-Slop: zero em/en dashes and zero banned phrases in rendered body text
+    // 9. Stop-Slop: zero em/en dashes and zero banned phrases in rendered body text
     const body = await renderedBodyCopy(page);
     expect(body).not.toMatch(/[\u2014\u2013]/);
     const lower = body.toLowerCase();
@@ -95,25 +201,324 @@ test.describe("Superflow homepage quality gate", () => {
     }
   });
 
-  test("passes mobile 390px overflow and consistent light-theme checks", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("pins Modern 1 sticky horizontal stepper across chapters with zero SVG ticks", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-armed]")).toBeAttached();
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(1);
+    const stepper = page.locator('nav[aria-label="How Superflow works"]');
+    await expect(stepper).toBeAttached();
+    await expect(stepper.locator("button")).toHaveCount(4);
+    await expect(stepper.locator("svg")).toHaveCount(0);
 
-    // Scroll to Fix with MCP (#your-ai-agent) and Pricing (#ask) and confirm no surprise dark flip
-    await page.locator("#your-ai-agent").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    const themeAtAi = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
-    expect(themeAtAi).toBe("light");
+    const stepLabels = await stepper.locator("button").evaluateAll((buttons) =>
+      buttons.map((btn) =>
+        Array.from(btn.querySelectorAll("span"))
+          .filter((span) => span.childElementCount === 0 && Boolean(span.textContent?.trim()))
+          .map((span) => span.textContent!.trim())
+          .join(" "),
+      ),
+    );
+    expect(stepLabels).toEqual([
+      "1A. Review with agents",
+      "1B. Review with team & clients",
+      "2. Monitor",
+      "3. Fix with MCP",
+    ]);
 
-    await page.locator("#ask").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    const themeAtAsk = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
-    expect(themeAtAsk).toBe("light");
+    // Scroll to #after-launch and verify stepper pins beneath the 64px nav and activates step "2".
+    await page.evaluate(() => {
+      const target = document.getElementById("after-launch");
+      if (!target) return;
+      const top = window.scrollY + target.getBoundingClientRect().top - 130;
+      window.scrollTo({ top: Math.round(top), behavior: "instant" });
+    });
+
+    const stepTwo = stepper.locator('button[data-step-id="2"]');
+    await expect(stepTwo).toHaveAttribute("data-state", "current", { timeout: 3000 });
+
+    await expect
+      .poll(
+        async () => {
+          const box = await stepper.boundingBox();
+          return box ? Math.round(box.y) : 9999;
+        },
+        { timeout: 2000 },
+      )
+      .toBeLessThanOrEqual(68);
   });
+
+  test("meets computed WCAG 2.1 AA contrast across key typography and visible text", async ({ page }) => {
+    // Emulate reduced motion so Reveal sections and the Busywork final summary pill
+    // render in their settled resting state with production colors and zero fade races.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
+
+    const audit = await page.evaluate(() => {
+      type RGBA = [number, number, number, number];
+      type RGB = [number, number, number];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      function parseCssColor(value: string): RGBA | null {
+        const trimmed = value.trim();
+        if (!trimmed || trimmed === "transparent") return [0, 0, 0, 0];
+
+        const rgbMatch = trimmed.match(
+          /^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i,
+        );
+        if (rgbMatch) {
+          const aRaw = rgbMatch[4];
+          const a = aRaw ? (aRaw.endsWith("%") ? parseFloat(aRaw) / 100 : parseFloat(aRaw)) : 1;
+          return [parseFloat(rgbMatch[1]), parseFloat(rgbMatch[2]), parseFloat(rgbMatch[3]), a];
+        }
+
+        const srgbMatch = trimmed.match(
+          /^color\(srgb\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/i,
+        );
+        if (srgbMatch) {
+          const aRaw = srgbMatch[4];
+          const a = aRaw ? (aRaw.endsWith("%") ? parseFloat(aRaw) / 100 : parseFloat(aRaw)) : 1;
+          return [
+            parseFloat(srgbMatch[1]) * 255,
+            parseFloat(srgbMatch[2]) * 255,
+            parseFloat(srgbMatch[3]) * 255,
+            a,
+          ];
+        }
+
+        if (ctx) {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = "rgba(0, 0, 0, 0)";
+          ctx.fillStyle = trimmed;
+          ctx.fillRect(0, 0, 1, 1);
+          const data = ctx.getImageData(0, 0, 1, 1).data;
+          return [data[0], data[1], data[2], data[3] / 255];
+        }
+        return null;
+      }
+
+      function overRgba(top: RGBA, bot: RGBA): RGBA {
+        const ta = Math.max(0, Math.min(1, top[3]));
+        const ba = Math.max(0, Math.min(1, bot[3]));
+        const outA = ta + ba * (1 - ta);
+        if (outA <= 0) return [0, 0, 0, 0];
+        return [
+          (top[0] * ta + bot[0] * ba * (1 - ta)) / outA,
+          (top[1] * ta + bot[1] * ba * (1 - ta)) / outA,
+          (top[2] * ta + bot[2] * ba * (1 - ta)) / outA,
+          outA,
+        ];
+      }
+
+      function relativeLuminance(rgb: RGB): number {
+        const channels = rgb.map((c) => {
+          const v = Math.max(0, Math.min(255, c)) / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      }
+
+      function contrastRatio(a: RGB, b: RGB): number {
+        const lA = relativeLuminance(a);
+        const lB = relativeLuminance(b);
+        return (Math.max(lA, lB) + 0.05) / (Math.min(lA, lB) + 0.05);
+      }
+
+      function formatRgb(rgb: RGB): string {
+        return `rgb(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])})`;
+      }
+
+      function describeElement(el: Element): string {
+        const tag = el.tagName.toLowerCase();
+        const id = el.id ? `#${el.id}` : "";
+        const aria = el.getAttribute("aria-label") ? `[aria-label="${el.getAttribute("aria-label")}"]` : "";
+        const section = el.closest("section[id], footer, header, nav[aria-label]");
+        const prefix = section
+          ? section.id
+            ? `#${section.id} `
+            : `${section.tagName.toLowerCase()}${section.getAttribute("aria-label") ? `[aria-label="${section.getAttribute("aria-label")}"]` : ""} `
+          : "";
+        return `${prefix}${tag}${id}${aria}`;
+      }
+
+      function hasDirectText(el: Element): boolean {
+        return Array.from(el.childNodes).some(
+          (node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent && node.textContent.trim().length > 0),
+        );
+      }
+
+      function evaluateElement(el: Element) {
+        if (el.closest('[aria-hidden="true"], script, style, noscript, svg, template, [data-decision="reject"]')) {
+          return null;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 2 || rect.height <= 2) return null;
+
+        const cs = window.getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden") return null;
+        if (cs.clip === "rect(0px, 0px, 0px, 0px)" || cs.clipPath === "inset(50%)") return null;
+
+        const parsedFg = parseCssColor(cs.color);
+        if (!parsedFg) return null;
+        const elBg = parseCssColor(cs.backgroundColor) ?? ([0, 0, 0, 0] as RGBA);
+        const elOpRaw = Number.parseFloat(cs.opacity);
+        const elOp = Number.isFinite(elOpRaw) ? elOpRaw : 1;
+
+        let chainOpacity = elOp;
+        let bgPixel: RGBA = [elBg[0], elBg[1], elBg[2], elBg[3] * elOp];
+        const fgOverElBg = overRgba(parsedFg, elBg);
+        let fgPixel: RGBA = [fgOverElBg[0], fgOverElBg[1], fgOverElBg[2], fgOverElBg[3] * elOp];
+
+        // Walk up the ancestor chain applying each ancestor's background and group opacity.
+        let cur: Element | null = el.parentElement;
+        while (cur) {
+          const nodeStyle = window.getComputedStyle(cur);
+          if (nodeStyle.display === "none" || nodeStyle.visibility === "hidden") return null;
+          const opRaw = Number.parseFloat(nodeStyle.opacity);
+          const op = Number.isFinite(opRaw) ? opRaw : 1;
+          chainOpacity *= op;
+          if (chainOpacity < 0.05) return null;
+
+          const nodeBg = parseCssColor(nodeStyle.backgroundColor) ?? ([0, 0, 0, 0] as RGBA);
+          bgPixel = overRgba(bgPixel, nodeBg);
+          fgPixel = overRgba(fgPixel, nodeBg);
+          bgPixel = [bgPixel[0], bgPixel[1], bgPixel[2], bgPixel[3] * op];
+          fgPixel = [fgPixel[0], fgPixel[1], fgPixel[2], fgPixel[3] * op];
+          cur = cur.parentElement;
+        }
+
+        if (chainOpacity < 0.05) return null;
+
+        const whiteCanvas: RGBA = [255, 255, 255, 1];
+        const finalBg = overRgba(bgPixel, whiteCanvas);
+        const finalFg = overRgba(fgPixel, whiteCanvas);
+        const bg: RGB = [finalBg[0], finalBg[1], finalBg[2]];
+        const fg: RGB = [finalFg[0], finalFg[1], finalFg[2]];
+
+        const fontSize = Number.parseFloat(cs.fontSize) || 16;
+        const fontWeight = Number.parseInt(cs.fontWeight, 10) || 400;
+        const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+        const required = isLarge ? 3.0 : 4.5;
+        const ratio = Number(contrastRatio(fg, bg).toFixed(2));
+        const text = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 60);
+
+        return {
+          selector: describeElement(el),
+          text,
+          ratio,
+          required,
+          pass: ratio >= required,
+          fg: formatRgb(fg),
+          bg: formatRgb(bg),
+          fontSize,
+          fontWeight,
+        };
+      }
+
+      // 1. General walk across visible non-decorative text elements in main, nav, and footer.
+      const seen = new Set<Element>();
+      const containers = Array.from(document.querySelectorAll("main, nav, footer"));
+      const failures: Array<NonNullable<ReturnType<typeof evaluateElement>>> = [];
+      let checkedCount = 0;
+
+      for (const rootEl of containers) {
+        const nodes = [rootEl, ...Array.from(rootEl.querySelectorAll("*"))];
+        for (const el of nodes) {
+          if (seen.has(el)) continue;
+          seen.add(el);
+          if (!hasDirectText(el)) continue;
+          const result = evaluateElement(el);
+          if (!result) continue;
+          checkedCount += 1;
+          if (!result.pass) failures.push(result);
+        }
+      }
+
+      // 2. Explicit spot-checks for key typography targets (fail-closed if any selector resolves 0).
+      const keyGroups: Record<string, Element[]> = {
+        testimonialRolesAndAskSmallPrint: [
+          ...Array.from(document.querySelectorAll('section[aria-labelledby="v2-testimonials-heading"] figcaption span')),
+          ...Array.from(document.querySelectorAll("#ask p")).filter((el) => /no credit card/i.test(el.textContent || "")),
+        ].filter(hasDirectText),
+        faqSecondaryIntro: Array.from(document.querySelectorAll('section[aria-labelledby="v2-faq-heading"] p')).filter(
+          (el) => /have questions/i.test(el.textContent || ""),
+        ),
+        footerLinksAndLegal: [
+          ...Array.from(document.querySelectorAll('footer nav[aria-label="Footer"] a')),
+          ...Array.from(document.querySelectorAll("footer p")).filter((el) => /superflow/i.test(el.textContent || "")),
+          ...Array.from(document.querySelectorAll("footer p a")),
+        ].filter(hasDirectText),
+        recheckSummaryPill: Array.from(document.querySelectorAll("#busywork [data-summary]")).filter(hasDirectText),
+        stickyStepperSteps: Array.from(document.querySelectorAll('nav[aria-label="How Superflow works"] button span')).filter(
+          hasDirectText,
+        ),
+      };
+
+      const keyGroupResults: Record<
+        string,
+        { checked: number; minRatio: number | null; failures: Array<NonNullable<ReturnType<typeof evaluateElement>>> }
+      > = {};
+
+      for (const [groupName, elements] of Object.entries(keyGroups)) {
+        const evaluated = elements
+          .map(evaluateElement)
+          .filter((item): item is NonNullable<ReturnType<typeof evaluateElement>> => Boolean(item));
+        const minRatio = evaluated.length ? Math.min(...evaluated.map((item) => item.ratio)) : null;
+        keyGroupResults[groupName] = {
+          checked: evaluated.length,
+          minRatio,
+          failures: evaluated.filter((item) => !item.pass),
+        };
+      }
+
+      return { checkedCount, failures, keyGroupResults };
+    });
+
+    expect(audit.checkedCount, "Contrast walker should audit visible text across main, nav, and footer").toBeGreaterThanOrEqual(
+      40,
+    );
+
+    for (const [groupName, group] of Object.entries(audit.keyGroupResults)) {
+      expect(group.checked, `Key contrast group "${groupName}" resolved 0 visible elements`).toBeGreaterThan(0);
+      expect(
+        group.failures,
+        `WCAG AA contrast failure in key group "${groupName}": ${JSON.stringify(group.failures)}`,
+      ).toEqual([]);
+    }
+
+    expect(
+      audit.failures,
+      `WCAG 2.1 AA contrast failures in main/nav/footer: ${JSON.stringify(audit.failures.slice(0, 10), null, 2)}`,
+    ).toEqual([]);
+  });
+
+  for (const vp of MOBILE_VIEWPORTS) {
+    test(`passes mobile ${vp.name} overflow and consistent light-theme checks`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-armed]")).toBeAttached();
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+
+      // Scroll to Fix with MCP (#your-ai-agent) and Pricing (#ask) and confirm no surprise dark flip
+      await page.locator("#your-ai-agent").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      const themeAtAi = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
+      expect(themeAtAi).toBe("light");
+
+      await page.locator("#ask").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      const themeAtAsk = await page.locator("[data-v2-root]").getAttribute("data-v2-theme");
+      expect(themeAtAsk).toBe("light");
+    });
+  }
 
   test("auto-settles Hero-to-Busywork transition if user stops mid-scan", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

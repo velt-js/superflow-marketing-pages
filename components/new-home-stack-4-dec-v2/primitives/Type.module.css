@@ -23,7 +23,7 @@
 }
 
 .mono-faint {
-  color: color-mix(in srgb, var(--v2-text) 40%, transparent);
+  color: color-mix(in srgb, var(--v2-text) 80%, transparent);
 }
 
 .mono-blue {
@@ -141,8 +141,7 @@
 .text-secondary {
   font-size: var(--v2-fs-secondary);
   line-height: var(--v2-lh-intro);
-  color: var(--v2-ink);
-  opacity: 0.5;
+  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
   text-wrap: balance;
 }
 

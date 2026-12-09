@@ -58,22 +58,24 @@ export default function HomePage() {
       <PageJsonLd name={PAGE_TITLE_WITH_BRAND} description={PAGE_DESCRIPTION} path={HOME_PATH} />
       <JsonLd id="ld-faq-home" data={FAQ_SCHEMA} />
       <V2Nav />
-      {/* Sections in page order. Each lives in its own file in
-          components/new-home-stack-4-dec-v2/sections/. The hero rides in
-          the busywork section's pinned stage, where it is scanned into the
-          page under review. */}
-      <Busywork hero={<V2Hero />} />
-      <StoryTrack>
-        <BeforeHandoff />
-        <HumanReview />
-        <AfterLaunch />
-        <AiAgent />
-      </StoryTrack>
-      <Ask />
-      <Testimonials />
-      <Trust />
-      <Integrations />
-      <Faq />
+      <main>
+        {/* Sections in page order. Each lives in its own file in
+            components/new-home-stack-4-dec-v2/sections/. The hero rides in
+            the busywork section's pinned stage, where it is scanned into the
+            page under review. */}
+        <Busywork hero={<V2Hero />} />
+        <StoryTrack>
+          <BeforeHandoff />
+          <HumanReview />
+          <AfterLaunch />
+          <AiAgent />
+        </StoryTrack>
+        <Ask />
+        <Testimonials />
+        <Trust />
+        <Integrations />
+        <Faq />
+      </main>
       <Footer />
 
       <IntercomButton />

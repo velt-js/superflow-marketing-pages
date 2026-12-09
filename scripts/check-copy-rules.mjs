@@ -26,7 +26,6 @@ const DEFAULT_TARGETS = [
   "content/solutions",
   "components/solutions-2026",
   "components/home-2026/AgentsCatchSection.tsx",
-  "components/home-2026/AgentsCatchSection.module.css",
   "components/new-home-stack-4-dec",
   "app/new-home-stack-4-dec",
   "components/new-home-stack-4-dec-v2",
@@ -39,6 +38,9 @@ const DEFAULT_TARGETS = [
   "HANDOFF-app.md",
 ];
 
+/** Only text and code extensions are scanned; binary assets and CSS are skipped. */
+const COPY_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".md", ".mdx", ".txt"]);
+
 const DASHES = /[\u2014\u2013]/;
 const BANNED = [
   "one per row",
@@ -50,7 +52,17 @@ const BANNED = [
 ];
 
 /**
- * Recursively list files under a path (or the path itself for a file).
+ * Return true when a file path has an allowed text/code copy extension.
+ * @param {string} filePath
+ * @returns {boolean}
+ */
+function isCopyFile(filePath) {
+  return COPY_EXTENSIONS.has(path.extname(filePath).toLowerCase());
+}
+
+/**
+ * Recursively list text/code copy files under a path (or the path itself).
+ * Binary assets (.woff2, .png, .jpg, .svg) and .css files are skipped.
  * @param {string} target
  * @returns {Promise<string[]>}
  */
@@ -59,7 +71,7 @@ async function listFiles(target) {
   try {
     const info = await stat(absolute);
     if (info.isFile()) {
-      return [absolute];
+      return isCopyFile(absolute) ? [absolute] : [];
     }
     const entries = await readdir(absolute, { withFileTypes: true });
     const nested = await Promise.all(
@@ -73,9 +85,9 @@ async function listFiles(target) {
 
 async function main() {
   const targets = process.argv.slice(2);
-  const files = (
-    await Promise.all((targets.length ? targets : DEFAULT_TARGETS).map(listFiles))
-  ).flat();
+  const files = Array.from(
+    new Set((await Promise.all((targets.length ? targets : DEFAULT_TARGETS).map(listFiles))).flat()),
+  );
 
   let failures = 0;
   for (const file of files) {

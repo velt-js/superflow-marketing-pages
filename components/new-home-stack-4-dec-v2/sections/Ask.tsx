@@ -1,5 +1,12 @@
+"use client";
+
+import Link from "next/link";
 import { ASK_CTA, ASK_HEADING, ASK_SMALL_PRINT, ASK_SUB } from "@/components/new-home-stack-4-dec/content";
 import { PAID_SITE_TIER } from "@/components/pricing-2026/site-agents-data";
+import { analytics } from "@/lib/analytics/analytics-service";
+import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
+import { useAudience } from "../AudienceContext";
+import { HERO_AUDIENCES } from "../content";
 import HeroForm from "../hero/HeroForm";
 import { MonoLabel, SelectionHighlight, V2Container, V2Text } from "../primitives";
 import AskCollage from "./ask/AskCollage";
@@ -38,10 +45,36 @@ function splitAtPrice(line: string): { before: string; phrase: string; after: st
  * collage on a dot pattern that brightens around the pointer (the price in
  * huge outline type, client sites in browser frames, CMS tiles and one agent
  * cursor touring them), on the right the heading one sentence to a line with
- * the price phrase selected, the seat price, and the hero's own URL form with
- * its small print. Phones stack the collage on top.
+ * the price phrase selected, the seat price, the hero's own URL form with
+ * segment continuity, inline Enterprise demo + pricing links, and small print.
+ * Phones stack the collage on top.
  */
 export default function Ask() {
+  const { audienceId } = useAudience();
+  const activeAudience = HERO_AUDIENCES.find((item) => item.id === audienceId) ?? HERO_AUDIENCES[0];
+
+  function handleDemoClick() {
+    try {
+      analytics.trackEvent(AnalyticsEvents.BOOK_DEMO_CLICKED, {
+        audience: audienceId,
+        source: AnalyticsSource.PRICING_SECTION,
+      });
+    } catch {
+      // Analytics errors must never block navigation.
+    }
+  }
+
+  function handlePricingClick() {
+    try {
+      analytics.trackEvent(AnalyticsEvents.PRICING_CTA_CLICKED, {
+        audience: audienceId,
+        source: AnalyticsSource.PRICING_SECTION,
+      });
+    } catch {
+      // Analytics errors must never block navigation.
+    }
+  }
+
   try {
     return (
       <section id="ask" aria-labelledby="v2-ask-heading" className={s.section}>
@@ -72,8 +105,20 @@ export default function Ask() {
               {ASK_SUB}
             </V2Text>
             <div className={s.form}>
-              <HeroForm submitLabel={ASK_CTA} />
+              <HeroForm submitLabel={ASK_CTA} segment={audienceId} />
             </div>
+            <p className={s.actions} data-ask-actions="">
+              <span className={s.actionPrompt}>{activeAudience.demoPrompt}</span>
+              <Link href={activeAudience.demoHref} className={s.actionLink} onClick={handleDemoClick}>
+                {activeAudience.demoCta}
+              </Link>
+              <span className={s.actionSep} aria-hidden="true">
+                ·
+              </span>
+              <Link href="/pricing" className={s.actionLink} onClick={handlePricingClick}>
+                Compare all plans
+              </Link>
+            </p>
             <MonoLabel tone="faint" className={s.small}>
               {ASK_SMALL_PRINT}
             </MonoLabel>

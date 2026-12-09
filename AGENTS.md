@@ -1,7 +1,7 @@
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes - APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
 # Superflow marketing site
@@ -14,9 +14,9 @@ Mirror the patterns established in `velt-marketing-pages`:
   `components/<category>/` and render Sanity-backed documents via
   `app/<category>/[slug]/page.tsx`.
 - `/public/pages-html/<category>/` holds the raw Framer HTML export as a
-  fallback during migration — once a Sanity doc + route is wired up,
+  fallback during migration - once a Sanity doc + route is wired up,
   delete the matching HTML directory.
-- Use `scripts/transform-framer-jsx.mjs` to convert Framer HTML → JSX.
+- Use `scripts/transform-framer-jsx.mjs` to convert Framer HTML -> JSX.
 - All Sanity env config flows through `sanity/env.ts`.
 - `npm run lint` must pass. `eslint.config.mjs` documents the two rules that
   are not plain defaults: `react-hooks/error-boundaries` is off because it
@@ -24,21 +24,20 @@ Mirror the patterns established in `velt-marketing-pages`:
   convention, and `react-hooks/set-state-in-effect` is a warning because its
   28 hits are a real backlog rather than a style choice.
 
-## Site quality scoring gate (required locally and in CI)
+## Site quality gate (3-layer architecture, required locally and in CI)
 
-Every marketing page change must pass the three project evaluation skills stored in
-`.claude/skills/`:
+Marketing page quality is enforced across three distinct layers so automated
+pass/fail checks are never confused with qualitative rubric scores:
 
-- `impeccable-design-audit` (`/40`, pass bar `>= 30`): design craft, WCAG AA contrast, heading line heights, scroll-pin budget, distinct AI vs. human canvas cues, mobile DarkPage boundaries.
-- `marketingskills-cro` (`/10`, pass bar `>= 7.5`): dual-audience clarity (agencies + enterprise web teams), HTTPS CTAs, above-the-fold demo path, live integrations accuracy, enterprise scale cues.
-- `stop-slop-humanizer` (`/50`, pass bar `>= 35`): zero em/en dashes, zero AI buzzwords, no compliance overclaims, active voice, clear actor naming, terse zen brevity.
-- `superflow-site-scorecard`: orchestrates all three skills plus the automated scorer.
+- **Layer 1 (Deterministic CI invariants):** `npm run check:copy` (text/code copy files only) and `npm run score:site` (`scripts/score-site-quality.mjs`) report fail-closed binary `X / Y checks PASS` across `Design & A11y`, `CRO & Trust Accuracy`, and `Copy Hygiene` (never fake `100%` rubric scores).
+- **Layer 2 (Browser quality & CDP performance telemetry):** `npm run test:quality` runs `tests/quality/site-quality.spec.ts` (top-level landmarks, Hero dropdown non-overlap geometry, whole-page unbuilt connector checks, `#anchor` integrity, computed WCAG 2.1 AA contrast, sticky `Modern 1` stepper, `375px`/`390px` mobile checks, auto-settle) and `tests/quality/site-performance.spec.ts` (CDP load, idle, scroll, and memory budgets).
+- **Layer 3 (Qualitative bottom-up rubric review):** `.claude/skills/superflow-site-scorecard` orchestrates `impeccable-design-audit` (`/40`, pass bar `>= 30`), `marketingskills-cro` (`/10`, pass bar `>= 7.5`), `stop-slop-humanizer` (`/50`, pass bar `>= 35`), and Buyer Story clarity, scored bottom-up from `0` with concrete observed evidence per point and an adversarial weaknesses check.
 
 Enforcement runs automatically at three points:
 
-1. **Local pre-commit (`.githooks/pre-commit`):** installed via `npm install` (`package.json` `"prepare"` sets `git config core.hooksPath .githooks`). Runs `npm run check:copy`, `npm run score:site`, and ESLint on staged files before any commit lands.
-2. **Build gate (`package.json` `"prebuild"`):** `npm run build` runs `scripts/check-copy-rules.mjs` and `scripts/score-site-quality.mjs` before compiling.
-3. **CI/CD (`.github/workflows/site-quality-gate.yml`):** runs on every PR and push to `main`, publishes the Markdown scorecard to the GitHub Actions job summary, runs ESLint, builds Next.js, and runs Playwright browser quality tests (`tests/quality/site-quality.spec.ts`).
+1. **Local pre-commit (`.githooks/pre-commit`):** installed via `npm install` (`package.json` `"prepare"` sets `git config core.hooksPath .githooks`). Runs Layer 1 (`npm run check:copy`, `npm run score:site`) and ESLint on staged files before any commit lands.
+2. **Build gate (`package.json` `"prebuild"`):** `npm run build` runs Layer 1 (`scripts/check-copy-rules.mjs` and `scripts/score-site-quality.mjs`) before compiling.
+3. **CI/CD (`.github/workflows/site-quality-gate.yml`):** runs on every PR and push to `main`, publishes the Layer 1 Markdown invariant report to the GitHub Actions job summary, runs ESLint, builds Next.js, and runs Layer 2 Playwright quality and CDP performance tests (`tests/quality`).
 
 ## Machine-readable surface
 

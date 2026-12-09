@@ -19,18 +19,32 @@ function LinkColumn({ column }: { column: FooterColumn }) {
       </MonoLabel>
       <ul className={s.links}>
         {column.solutions ? <SolutionsFooterLinks linkClassName={s.link} /> : null}
-        {column.links.map((link) => (
-          <li key={link.label}>
-            <Link href={link.href} className={s.link}>
+        {column.links.map((link) => {
+          const isExternal = /^https?:\/\//i.test(link.href);
+          const content = (
+            <>
               {link.label}
               {link.paid ? (
                 <span className={s.paid} aria-hidden="true">
                   $
                 </span>
               ) : null}
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={link.label}>
+              {isExternal ? (
+                <a href={link.href} className={s.link} target="_blank" rel="noopener noreferrer">
+                  {content}
+                </a>
+              ) : (
+                <Link href={link.href} className={s.link}>
+                  {content}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
