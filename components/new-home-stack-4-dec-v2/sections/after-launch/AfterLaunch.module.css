@@ -1645,6 +1645,118 @@
   background-color: rgba(4, 108, 78, 0.08);
 }
 
+/* ------------------------------------------ layout options under review */
+
+.optStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A + C: snapshots as tabs across the top */
+.optTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.optTabs .diffSnapBtn + .diffSnapBtn {
+  border-top: 0;
+  border-left: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.optTabs .diffSnapActive,
+.optTabs .diffSnapActive:hover {
+  box-shadow: inset 0 -2px 0 #0859d4;
+}
+
+.optWide {
+  margin-top: 8px;
+}
+
+.optWide .diffStage {
+  height: 300px;
+}
+
+/* Notes side by side under the viewer */
+.optNotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 auto;
+}
+
+.optNotes .diagSection + .diagSection {
+  border-top: 0;
+  border-left: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+/* B: wide viewer with a snapshot rail; the open snapshot holds its notes */
+.optRailViewer {
+  grid-column: span 8;
+}
+
+.optRail {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.optRailList {
+  flex: 1 1 auto;
+}
+
+.optRailItem + .optRailItem {
+  border-top: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.optRailItem[data-active] {
+  background-color: #f4f7fd;
+  box-shadow: inset 2px 0 0 #0859d4;
+}
+
+.optRailItem[data-active] .diffSnapActive {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.optRailDetail {
+  padding-bottom: 8px;
+}
+
+.optRailDetail .diagSection {
+  padding: 4px 16px 8px;
+}
+
+.optRailDetail .diagSection + .diagSection {
+  border-top: 0;
+}
+
+.optRailDetail .diagText {
+  min-height: 0;
+}
+
+/* C: before and after as two still panes */
+.optPair {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid rgba(18, 18, 19, 0.08);
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: var(--v2-chip-shadow);
+}
+
+.optPane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
 /* ------------------------------------------------------------- phones */
 
 @media (max-width: 1023px) {
@@ -1746,3 +1858,43 @@
   }
 }
 
+/* Layout options under review: narrow screens */
+@media (max-width: 1023px) {
+  .optRailViewer,
+  .optRail {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .optPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .optTabs .diffSnapBtn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .optTabs .diffSnapTime,
+  .optTabs .diffSnapSource {
+    display: none;
+  }
+
+  .optNotes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .optNotes .diagSection + .diagSection {
+    border-top: 1px solid rgba(18, 18, 19, 0.06);
+    border-left: 0;
+  }
+
+  .optWide .diffStage {
+    height: 292px;
+  }
+}

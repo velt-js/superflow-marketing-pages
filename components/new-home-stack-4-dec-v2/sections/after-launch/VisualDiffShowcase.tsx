@@ -305,7 +305,10 @@ function SnapshotScene({ scene, variant }: { scene: VisualDiffSceneId; variant: 
  * for Section 2. Monitor. Adapts live to the Hero audience tab while locking
  * panel heights so switching snapshots, modes, or audiences causes 0px shift.
  */
-export function VisualDiffShowcase() {
+/** "columns" is the live homepage layout; the others are layout options under review. */
+export type VisualDiffLayout = "columns" | "tabs" | "rail" | "pair";
+
+export function VisualDiffShowcase({ layout = "columns" }: { layout?: VisualDiffLayout }) {
   const { audienceId } = useAudience();
   const data = VISUAL_DIFF_BY_AUDIENCE[audienceId] ?? VISUAL_DIFF_BY_AUDIENCE.all;
 
@@ -370,177 +373,292 @@ export function VisualDiffShowcase() {
     }
   };
 
+  const snapshotButtons = data.snapshots.map((snap) => {
+    const active = snap.id === ver.id;
+    return (
+      <button
+        key={snap.id}
+        type="button"
+        aria-pressed={active}
+        className={`${s.diffSnapBtn} ${active ? s.diffSnapActive : ""}`}
+        onClick={() => setSelectedId(snap.id)}
+      >
+        <span className={s.diffSnapMain}>
+          <span className={s.diffSnapTop}>
+            <code className={s.diffSnapVer}>{snap.shortLabel}</code>
+            <span className={s.diffSnapTime}>{snap.timeLabel}</span>
+          </span>
+          <span className={s.diffSnapSource}>{snap.source}</span>
+        </span>
+        <span
+          className={`${s.diffStatusBadge} ${snap.status === "clean" ? s.diffBadgeClean : s.diffBadgeBroken}`}
+        >
+          {snap.statusBadge}
+        </span>
+      </button>
+    );
+  });
+
+  const listHead = (
+    <div className={s.diffLeftHead}>
+      <span className={s.diffLeftTitle}>Snapshot history</span>
+      <span className={s.diffPath}>{data.pagePath}</span>
+    </div>
+  );
+
+  const changedBlock = (
+    <div className={s.diagSection}>
+      <div className={s.diagHead}>
+        <span className={s.diagLabel}>What changed</span>
+        <span className={s.diagRange}>
+          {ver.prevLabel} to {ver.shortLabel}
+        </span>
+      </div>
+      <p className={s.diagText}>{ver.changed}</p>
+    </div>
+  );
+
+  const brokeBlock = (
+    <div className={s.diagSection}>
+      <span className={`${s.diagLabel} ${isClean ? s.diagLabelGreen : s.diagLabelRed}`}>
+        {isClean ? "Nothing broke" : "What broke"}
+      </span>
+      <p className={s.diagText}>{ver.broke}</p>
+    </div>
+  );
+
+  const legend = (
+    <span className={s.diffLegend}>
+      <span className={s.diffLegendChanged}>Changed</span>
+      <span className={isClean ? s.diffLegendClean : s.diffLegendBroken}>{isClean ? "Fixed" : "Broke"}</span>
+    </span>
+  );
+
+  const viewerHead = (
+    <div className={s.diffViewerHead}>
+      <span className={s.diffCompareTitle}>
+        {ver.prevLabel} vs. {ver.shortLabel}
+      </span>
+      <div className={s.diffModeGroup} role="group" aria-label="Diff view mode">
+        <button
+          type="button"
+          aria-pressed={isSplit}
+          className={`${s.diffModeBtn} ${isSplit ? s.diffModeActive : ""}`}
+          onClick={() => setMode("split")}
+        >
+          Split
+        </button>
+        <button
+          type="button"
+          aria-pressed={!isSplit}
+          className={`${s.diffModeBtn} ${!isSplit ? s.diffModeActive : ""}`}
+          onClick={() => setMode("highlight")}
+        >
+          Highlight diff
+        </button>
+      </div>
+    </div>
+  );
+
+  const strip = (
+    <div className={s.diffStrip}>
+      {isSplit ? (
+        <>
+          <span className={s.diffStripSide}>
+            <strong>Before</strong> {ver.prevLabel}
+            <span className={s.diffStripTime}> · {ver.prevTimeLabel}</span>
+          </span>
+          <span className={s.diffStripSide}>
+            <strong>After</strong> {ver.shortLabel}
+            <span className={s.diffStripTime}> · {ver.timeLabel}</span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className={s.diffStripSide}>
+            <strong>Changes</strong> since {ver.prevLabel}
+          </span>
+          {legend}
+        </>
+      )}
+    </div>
+  );
+
+  const stage = (
+    <div
+      ref={stageRef}
+      role="region"
+      aria-label={`${ver.prevLabel} vs. ${ver.shortLabel}. ${ver.changed} ${ver.broke}`}
+      className={`${s.diffStage} ${isSplit ? s.diffStageSplit : ""}`}
+      onPointerDown={handleStagePointerDown}
+      onPointerMove={handleStagePointerMove}
+      onPointerUp={handleStagePointerEnd}
+      onPointerCancel={handleStagePointerEnd}
+    >
+      {isSplit ? (
+        <>
+          <div className={s.diffLayer} aria-hidden="true">
+            <SnapshotScene scene={ver.scene} variant="after" />
+          </div>
+          <div className={s.diffLayer} style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }} aria-hidden="true">
+            <SnapshotScene scene={ver.scene} variant="before" />
+          </div>
+          <div className={s.diffDivider} style={{ left: `${splitPct}%` }}>
+            <button
+              type="button"
+              role="slider"
+              aria-label="Drag to compare before and after snapshots"
+              aria-valuemin={SPLIT_MIN}
+              aria-valuemax={SPLIT_MAX}
+              aria-valuenow={splitPct}
+              aria-valuetext={`${splitPct}% before snapshot visible`}
+              className={s.diffHandle}
+              onKeyDown={handleSliderKeyDown}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className={s.diffLayer} aria-hidden="true">
+          <SnapshotScene scene={ver.scene} variant="highlight" />
+        </div>
+      )}
+    </div>
+  );
+
+  const viewer = (extraCls = "") => (
+    <div className={`${s.diffRight} ${extraCls}`}>
+      {viewerHead}
+      {strip}
+      {stage}
+    </div>
+  );
+
   try {
+    // Option A: tabs across the top, full-width viewer, notes in two columns.
+    if (layout === "tabs") {
+      return (
+        <div className={`${s.diffFrame} ${s.optStack}`}>
+          {listHead}
+          <div className={`${s.diffList} ${s.optTabs}`} role="group" aria-label="Snapshot history">
+            {snapshotButtons}
+          </div>
+          {viewer(s.optWide)}
+          <div className={`${s.diffDiag} ${s.optNotes}`}>
+            {changedBlock}
+            {brokeBlock}
+          </div>
+        </div>
+      );
+    }
+
+    // Option B: wide viewer, timeline rail on the right; the open snapshot holds its notes.
+    if (layout === "rail") {
+      return (
+        <div className={s.diffFrame}>
+          <div className={s.diffGrid}>
+            {viewer(s.optRailViewer)}
+            <div className={s.optRail}>
+              {listHead}
+              <div className={`${s.diffList} ${s.optRailList}`} role="group" aria-label="Snapshot history">
+                {data.snapshots.map((snap, i) => {
+                  const active = snap.id === ver.id;
+                  return (
+                    <div key={snap.id} className={s.optRailItem} data-active={active || undefined}>
+                      {snapshotButtons[i]}
+                      {active ? (
+                        <div className={s.optRailDetail}>
+                          {changedBlock}
+                          {brokeBlock}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Option C: tabs on top, before and after shown side by side, notes below.
+    if (layout === "pair") {
+      return (
+        <div className={`${s.diffFrame} ${s.optStack}`}>
+          {listHead}
+          <div className={`${s.diffList} ${s.optTabs}`} role="group" aria-label="Snapshot history">
+            {snapshotButtons}
+          </div>
+          <div
+            className={s.optPair}
+            role="region"
+            aria-label={`${ver.prevLabel} vs. ${ver.shortLabel}. ${ver.changed} ${ver.broke}`}
+          >
+            <div className={s.optPane}>
+              <div className={s.diffStrip}>
+                <span className={s.diffStripSide}>
+                  <strong>Before</strong> {ver.prevLabel} · {ver.prevTimeLabel}
+                </span>
+              </div>
+              <div className={s.diffStage}>
+                <div className={s.diffLayer} aria-hidden="true">
+                  <SnapshotScene scene={ver.scene} variant="before" />
+                </div>
+              </div>
+            </div>
+            <div className={s.optPane}>
+              <div className={s.diffStrip}>
+                <span className={s.diffStripSide}>
+                  <strong>After</strong> {ver.shortLabel} · {ver.timeLabel}
+                </span>
+                {legend}
+              </div>
+              <div className={s.diffStage}>
+                <div className={s.diffLayer} aria-hidden="true">
+                  <SnapshotScene scene={ver.scene} variant="highlight" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className={`${s.diffDiag} ${s.optNotes}`}>
+            {changedBlock}
+            {brokeBlock}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={s.diffFrame}>
         <div className={s.diffGrid}>
           {/* Left column: snapshot list + what changed / what broke */}
           <div className={s.diffLeft}>
-            <div className={s.diffLeftHead}>
-              <span className={s.diffLeftTitle}>Snapshot history</span>
-              <span className={s.diffPath}>{data.pagePath}</span>
-            </div>
-
+            {listHead}
             <div className={s.diffList} role="group" aria-label="Snapshot history">
-              {data.snapshots.map((snap) => {
-                const active = snap.id === ver.id;
-                return (
-                  <button
-                    key={snap.id}
-                    type="button"
-                    aria-pressed={active}
-                    className={`${s.diffSnapBtn} ${active ? s.diffSnapActive : ""}`}
-                    onClick={() => setSelectedId(snap.id)}
-                  >
-                    <span className={s.diffSnapMain}>
-                      <span className={s.diffSnapTop}>
-                        <code className={s.diffSnapVer}>{snap.shortLabel}</code>
-                        <span className={s.diffSnapTime}>{snap.timeLabel}</span>
-                      </span>
-                      <span className={s.diffSnapSource}>{snap.source}</span>
-                    </span>
-                    <span
-                      className={`${s.diffStatusBadge} ${
-                        snap.status === "clean" ? s.diffBadgeClean : s.diffBadgeBroken
-                      }`}
-                    >
-                      {snap.statusBadge}
-                    </span>
-                  </button>
-                );
-              })}
+              {snapshotButtons}
             </div>
-
             <div className={s.diffDiag}>
-              <div className={s.diagSection}>
-                <div className={s.diagHead}>
-                  <span className={s.diagLabel}>What changed</span>
-                  <span className={s.diagRange}>
-                    {ver.prevLabel} to {ver.shortLabel}
-                  </span>
-                </div>
-                <p className={s.diagText}>{ver.changed}</p>
-              </div>
-
-              <div className={s.diagSection}>
-                <span className={`${s.diagLabel} ${isClean ? s.diagLabelGreen : s.diagLabelRed}`}>
-                  {isClean ? "Nothing broke" : "What broke"}
-                </span>
-                <p className={s.diagText}>{ver.broke}</p>
-              </div>
+              {changedBlock}
+              {brokeBlock}
             </div>
           </div>
 
           {/* Right column: before/after viewer, fixed height in both modes */}
-          <div className={s.diffRight}>
-            <div className={s.diffViewerHead}>
-              <span className={s.diffCompareTitle}>
-                {ver.prevLabel} vs. {ver.shortLabel}
-              </span>
-              <div className={s.diffModeGroup} role="group" aria-label="Diff view mode">
-                <button
-                  type="button"
-                  aria-pressed={isSplit}
-                  className={`${s.diffModeBtn} ${isSplit ? s.diffModeActive : ""}`}
-                  onClick={() => setMode("split")}
-                >
-                  Split
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!isSplit}
-                  className={`${s.diffModeBtn} ${!isSplit ? s.diffModeActive : ""}`}
-                  onClick={() => setMode("highlight")}
-                >
-                  Highlight diff
-                </button>
-              </div>
-            </div>
-
-            <div className={s.diffStrip}>
-              {isSplit ? (
-                <>
-                  <span className={s.diffStripSide}>
-                    <strong>Before</strong> {ver.prevLabel}
-                    <span className={s.diffStripTime}> · {ver.prevTimeLabel}</span>
-                  </span>
-                  <span className={s.diffStripSide}>
-                    <strong>After</strong> {ver.shortLabel}
-                    <span className={s.diffStripTime}> · {ver.timeLabel}</span>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className={s.diffStripSide}>
-                    <strong>Changes</strong> since {ver.prevLabel}
-                  </span>
-                  <span className={s.diffLegend}>
-                    <span className={s.diffLegendChanged}>Changed</span>
-                    <span className={isClean ? s.diffLegendClean : s.diffLegendBroken}>
-                      {isClean ? "Fixed" : "Broke"}
-                    </span>
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div
-              ref={stageRef}
-              role="region"
-              aria-label={`${ver.prevLabel} vs. ${ver.shortLabel}. ${ver.changed} ${ver.broke}`}
-              className={`${s.diffStage} ${isSplit ? s.diffStageSplit : ""}`}
-              onPointerDown={handleStagePointerDown}
-              onPointerMove={handleStagePointerMove}
-              onPointerUp={handleStagePointerEnd}
-              onPointerCancel={handleStagePointerEnd}
-            >
-              {isSplit ? (
-                <>
-                  <div className={s.diffLayer} aria-hidden="true">
-                    <SnapshotScene scene={ver.scene} variant="after" />
-                  </div>
-                  <div
-                    className={s.diffLayer}
-                    style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
-                    aria-hidden="true"
-                  >
-                    <SnapshotScene scene={ver.scene} variant="before" />
-                  </div>
-                  <div className={s.diffDivider} style={{ left: `${splitPct}%` }}>
-                    <button
-                      type="button"
-                      role="slider"
-                      aria-label="Drag to compare before and after snapshots"
-                      aria-valuemin={SPLIT_MIN}
-                      aria-valuemax={SPLIT_MAX}
-                      aria-valuenow={splitPct}
-                      aria-valuetext={`${splitPct}% before snapshot visible`}
-                      className={s.diffHandle}
-                      onKeyDown={handleSliderKeyDown}
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />
-                      </svg>
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className={s.diffLayer} aria-hidden="true">
-                  <SnapshotScene scene={ver.scene} variant="highlight" />
-                </div>
-              )}
-            </div>
-          </div>
+          {viewer()}
         </div>
       </div>
     );
