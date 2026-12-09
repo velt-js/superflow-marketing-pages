@@ -1,0 +1,122 @@
+/* Quiet Zen FAQ accordion for /pricing with hairline dividers, collapsed by
+   default, and WCAG 2.1 AA text contrast on white canvas. */
+
+.section {
+  --pf-bg: #ffffff;
+  --pf-ink: #1d1d1f;
+  --pf-secondary: #525258;
+  --pf-meta: #5c5c62;
+  --pf-blue: #0859d4;
+  --pf-line: #e4e4e8;
+  --pf-font-hero: var(--v2-font-hero, "DM Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --pf-font-sans: var(--v2-font-sans, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+
+  width: 100%;
+  background: var(--pf-bg);
+  color: var(--pf-ink);
+  font-family: var(--pf-font-sans);
+}
+
+.section *,
+.section *::before,
+.section *::after {
+  box-sizing: border-box;
+}
+
+.inner {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--pf-font-hero);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--pf-ink);
+  text-align: center;
+}
+
+.list {
+  margin-top: 24px;
+  border-top: 1px solid var(--pf-line);
+}
+
+.item {
+  border-bottom: 1px solid var(--pf-line);
+}
+
+.questionHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.trigger {
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--pf-font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--pf-ink);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.trigger:hover {
+  color: var(--pf-blue);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--pf-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--pf-meta);
+  transition: transform 180ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.answer {
+  padding: 0 0 16px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.625;
+  color: var(--pf-secondary);
+}
+
+.answer[hidden] {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .inner {
+    padding: 0 28px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .chevron {
+    transition: none;
+  }
+}

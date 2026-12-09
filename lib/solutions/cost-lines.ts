@@ -1,13 +1,14 @@
 // Cost lines for the solutions "What it costs" section (spec S7).
 //
 // Every number comes from the pricing source of truth the /pricing page
-// renders - components/pricing-2026/site-agents-data.ts for the per-site
-// monitoring price and components/pricing/pricing-data.ts for seats - and is
-// filled into the line templates at render time. Nothing here types a price.
+// renders - components/pricing-2026/site-agents-data.ts for AI page credits
+// and components/pricing/pricing-data.ts for seats - and is filled into the
+// line templates at render time. Nothing here types a price.
 // `fillCostTokens` is a pure string helper with no imports of its own, so a
 // test can check the interpolation without the pricing modules.
 
 import {
+  AI_CREDITS_INCLUDED,
   CARE_SITES_INCLUDED,
   SITE_AGENTS_PRICE_LABEL,
 } from "@/components/pricing-2026/site-agents-data";
@@ -16,7 +17,7 @@ import { TIERS } from "@/components/pricing/pricing-data";
 /** A token value. Rendered with `String()`. */
 export type CostTokenValue = string | number;
 
-/** Token name to value, e.g. `{ growthSitesIncluded: 1 }`. */
+/** Token name to value, e.g. `{ growthCreditsIncluded: 50 }`. */
 export type CostTokens = Readonly<Record<string, CostTokenValue>>;
 
 /**
@@ -25,9 +26,9 @@ export type CostTokens = Readonly<Record<string, CostTokenValue>>;
  * and use the same tokens.
  */
 export const DEFAULT_COST_LINES: readonly string[] = [
-  "Every site gets basic monitoring and version history for free. Full monitoring is {fullMonitoringPrice}, with {growthSitesIncluded} site included on Growth and {scaleSitesIncluded} on Scale.",
-  "Paid seats start at ${growthSeatPrice} a month, billed yearly. Guest reviewers are always free.",
-  "Your first full site scan is on us.",
+  "AI page scans are {fullMonitoringPrice} (1 credit = 1 page), with {growthCreditsIncluded} credits/month included on Growth and {scaleCreditsIncluded} on Scale.",
+  "Paid seats start at ${growthSeatPrice} a month, billed yearly. Guest reviewers and unchanged pages are free.",
+  `Start free with ${AI_CREDITS_INCLUDED.starter} AI page credits on us.`,
 ];
 
 /** Matches `{tokenName}` placeholders. */
@@ -65,6 +66,9 @@ export function getCostTokens(): CostTokens {
     tokens.fullMonitoringPrice = SITE_AGENTS_PRICE_LABEL;
     tokens.growthSitesIncluded = CARE_SITES_INCLUDED.growth;
     tokens.scaleSitesIncluded = CARE_SITES_INCLUDED.scale;
+    tokens.starterCreditsIncluded = AI_CREDITS_INCLUDED.starter;
+    tokens.growthCreditsIncluded = AI_CREDITS_INCLUDED.growth;
+    tokens.scaleCreditsIncluded = AI_CREDITS_INCLUDED.scale;
     const growth = TIERS.find((tier) => tier.id === "growth");
     if (growth?.annualPrice) {
       tokens.growthSeatPrice = growth.annualPrice;

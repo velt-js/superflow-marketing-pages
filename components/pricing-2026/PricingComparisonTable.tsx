@@ -1,66 +1,27 @@
 "use client";
 
-// Feature comparison table — 2026 light restyle of
-// components/pricing/PricingComparisonTable. Same data
-// (components/pricing/pricing-data.ts) and billing context; the rainbow
-// per-section accents give way to the 2026 monochrome + single-accent
-// palette, and check/cross circles become a green Tabler check and a
-// muted dash.
-//
-// Desktop (≥1280px): one label column + four tier columns, with the tier
-// header pinned under the fixed SiteNav and collapsible sticky section
-// headers. Below 1280px: a per-tier accordion (one <details> per tier).
+// Tabbed Zen feature comparison table for /pricing.
+// Reads all categories and rows from components/pricing/pricing-data.ts and
+// billing cadence from BillingContext so seat rates stay synchronized with the
+// tier cards and cost estimator above.
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { toInternalHref } from "@/lib/links";
+import { Fragment, useId, useState, type KeyboardEvent } from "react";
 import {
   SECTIONS,
   TIERS,
   type CellValue,
-  type Tier,
 } from "@/components/pricing/pricing-data";
 import { useBilling, type BillingPeriod } from "@/components/pricing/BillingContext";
 import styles from "./PricingComparisonTable.module.css";
 
-/** Height of the fixed SiteNav; sticky offsets stack beneath it. */
-const NAV_OFFSET = 70;
-
-/** Per-tier CTA shown in the comparison-table column headers: the card's own. */
-const HEADER_CTA = Object.fromEntries(
-  TIERS.map((tier) => [tier.id, tier.cta]),
-) as Record<Tier["id"], { label: string; href: string }>;
-
-/**
- * The short price line shown in a tier's column header.
- *
- * @param tier - The tier whose price is displayed.
- * @param billing - The active billing period.
- * @returns The display string and an optional "/seat/mo" suffix.
- */
-function headerPrice(
-  tier: Tier,
-  billing: BillingPeriod,
-): { display: string; suffix?: string } {
-  try {
-    if (tier?.customPrice) {
-      return { display: tier.monthlyPrice };
-    }
-    const price = billing === "annual" ? tier.annualPrice : tier.monthlyPrice;
-    return { display: `$${price}`, suffix: "/seat/mo" };
-  } catch {
-    return { display: "" };
-  }
-}
-
-/** Tabler "check" glyph for included features. */
-function ComparisonCheckIcon() {
+function IncludedCheckIcon() {
   return (
     <svg
       className={styles.checkIcon}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.4}
+      strokeWidth={2.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -70,14 +31,6 @@ function ComparisonCheckIcon() {
   );
 }
 
-/**
- * A single table cell: a green check, a muted dash (not included) or a
- * text value with an optional muted sub-line.
- *
- * @param props.value - The cell's data value.
- * @param props.billing - The active billing period; picks `annualValue`
- *                        over `value` on annual billing.
- */
 function ComparisonCell({
   value,
   billing,
@@ -87,20 +40,26 @@ function ComparisonCell({
 }) {
   try {
     if (value?.kind === "check") {
-      return <ComparisonCheckIcon />;
-    }
-    if (value?.kind === "x") {
       return (
-        <span className={styles.dash} aria-label="Not included">
-          &ndash;
+        <span className={styles.cellIncluded}>
+          <IncludedCheckIcon />
+          <span>Included</span>
         </span>
       );
     }
+
+    if (value?.kind === "x") {
+      return <span className={styles.cellNo}>No</span>;
+    }
+
+    const displayValue =
+      billing === "annual" && value?.annualValue
+        ? value.annualValue
+        : value?.value;
+
     return (
       <span className={styles.cellText}>
-        <span className={styles.cellValue}>
-          {billing === "annual" && value?.annualValue ? value.annualValue : value?.value}
-        </span>
+        <span className={styles.cellValue}>{displayValue}</span>
         {value?.sub ? <span className={styles.cellSub}>{value.sub}</span> : null}
       </span>
     );
@@ -109,244 +68,176 @@ function ComparisonCell({
   }
 }
 
-/** Chevron indicator for collapsible section headers. */
-function ComparisonChevron({ open }: { open: boolean }) {
-  const className = open
-    ? `${styles.chevron} ${styles.chevronOpen}`
-    : styles.chevron;
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6l6 -6" />
-    </svg>
-  );
-}
-
 /**
- * Desktop tier-header row: "All Plans" label plus each tier's name, price
- * and CTA. Pinned under the SiteNav while the table scrolls.
- *
- * @param props.billing - The active billing period.
- */
-function ComparisonTierHeader({ billing }: { billing: BillingPeriod }) {
-  return (
-    <div role="row" className={styles.tierHeader}>
-      <div className={styles.tierHeaderLabel}>All Plans</div>
-      {TIERS.map((tier) => {
-        const cta = HEADER_CTA[tier.id];
-        const external = cta.href.startsWith("http");
-        const price = headerPrice(tier, billing);
-        return (
-          <div key={tier.id} role="columnheader" className={styles.tierHeaderCell}>
-            <span className={styles.tierHeaderName}>{tier.name}</span>
-            <span className={styles.tierHeaderPrice}>
-              {price.display}
-              {price.suffix ? (
-                <span className={styles.tierHeaderSuffix}>{price.suffix}</span>
-              ) : null}
-            </span>
-            <a
-              href={toInternalHref(cta.href) ?? "#"}
-              target={external ? "_blank" : undefined}
-              rel={external ? "noopener" : undefined}
-              className={styles.tierHeaderCta}
-            >
-              {cta.label}
-            </a>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * Sub-1280px layout: one expandable <details> per tier listing every
- * section and row vertically. The first tier is open by default so the
- * content is visible without JS.
- *
- * @param props.billing - The active billing period.
- */
-function ComparisonMobileAccordion({ billing }: { billing: BillingPeriod }) {
-  return (
-    <div className={styles.mobileList}>
-      {TIERS.map((tier, tierIndex) => {
-        const cta = HEADER_CTA[tier.id];
-        const external = cta.href.startsWith("http");
-        const price = headerPrice(tier, billing);
-        return (
-          <details key={tier.id} open={tierIndex === 0} className={styles.mobileTier}>
-            <summary className={styles.mobileSummary}>
-              <span className={styles.mobileSummaryText}>
-                <span className={styles.mobileTierName}>{tier.name}</span>
-                <span className={styles.mobileTierPrice}>
-                  {price.suffix ? `${price.display} ${price.suffix}` : price.display}
-                </span>
-              </span>
-              <span className={styles.mobileSummaryActions}>
-                <a
-                  href={toInternalHref(cta.href) ?? "#"}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener" : undefined}
-                  className={styles.mobileCta}
-                  onClick={(clickEvent) => clickEvent.stopPropagation()}
-                >
-                  {cta.label}
-                </a>
-                <ComparisonChevron open={false} />
-              </span>
-            </summary>
-            <div className={styles.mobileBody}>
-              {SECTIONS.map((section) => (
-                <div key={section.title}>
-                  <p className={styles.mobileSectionTitle}>{section.title}</p>
-                  {section.rows.map((row) => (
-                    <div key={`${section.title}-${row.label}`} className={styles.mobileRow}>
-                      <span className={styles.mobileRowLabel}>
-                        {row.label}
-                        {row.sublabel ? (
-                          <span className={styles.mobileRowSublabel}>{row.sublabel}</span>
-                        ) : null}
-                      </span>
-                      <span className={styles.mobileRowValue}>
-                        <ComparisonCell value={row.values[tierIndex]} billing={billing} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </details>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * 2026 feature comparison table for /pricing. Must render inside a
- * `BillingProvider` (shared with the tier cards so prices stay in sync).
+ * Tabbed feature comparison matrix across all plans. Must render inside
+ * BillingProvider so annual/monthly seat rows track the top billing toggle.
  */
 export default function PricingComparisonTable() {
-  const tierHeaderRef = useRef<HTMLDivElement>(null);
-  const [tierHeaderHeight, setTierHeaderHeight] = useState(120);
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { billing } = useBilling();
+  const [activeId, setActiveId] = useState<string>(SECTIONS[0]?.id ?? "core");
+  const baseId = useId();
 
-  // Measure the pinned tier header so each section header's sticky `top`
-  // stacks exactly beneath it.
-  useEffect(() => {
-    try {
-      const headerElement = tierHeaderRef.current;
-      if (!headerElement) {
+  try {
+    const activeSection =
+      SECTIONS.find((section) => section.id === activeId) ?? SECTIONS[0];
+
+    if (!activeSection) {
+      return null;
+    }
+
+    const panelId = `${baseId}-panel`;
+    const activeTabId = `${baseId}-tab-${activeSection.id}`;
+
+    function handleTabKeyDown(
+      event: KeyboardEvent<HTMLButtonElement>,
+      index: number,
+    ) {
+      let nextIndex = -1;
+      if (event.key === "ArrowRight") {
+        nextIndex = (index + 1) % SECTIONS.length;
+      } else if (event.key === "ArrowLeft") {
+        nextIndex = (index - 1 + SECTIONS.length) % SECTIONS.length;
+      } else if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = SECTIONS.length - 1;
+      } else {
         return;
       }
-      const update = () => setTierHeaderHeight(headerElement.offsetHeight);
-      update();
-      const observer = new ResizeObserver(update);
-      observer.observe(headerElement);
-      return () => observer.disconnect();
-    } catch {
-      return undefined;
+
+      event.preventDefault();
+      const nextSection = SECTIONS[nextIndex];
+      if (!nextSection) return;
+      setActiveId(nextSection.id);
+      const nextButton = document.getElementById(`${baseId}-tab-${nextSection.id}`);
+      nextButton?.focus();
     }
-  }, []);
 
-  /**
-   * Collapse/expand a section by title.
-   */
-  const toggleSection = (title: string) => {
-    try {
-      setCollapsed((previous) => {
-        const next = new Set(previous);
-        if (next.has(title)) {
-          next.delete(title);
-        } else {
-          next.add(title);
-        }
-        return next;
-      });
-    } catch {
-      // State update failed — leave the section as-is.
-    }
-  };
+    return (
+      <section
+        className={styles.section}
+        data-section="pricing-comparison"
+        aria-labelledby={`${baseId}-heading`}
+      >
+        <div className={styles.inner}>
+          <div className={styles.header}>
+            <h2 id={`${baseId}-heading`} className={styles.heading}>
+              Compare plans
+            </h2>
 
-  return (
-    <section className={styles.section} data-section="pricing-comparison">
-      <div className={styles.inner}>
-        <h2 className={styles.heading}>
-          Compare plans <span className={styles.headingRest}>in detail</span>
-        </h2>
-
-        <div className={styles.mobileOnly}>
-          <ComparisonMobileAccordion billing={billing} />
-        </div>
-
-        <div className={styles.desktopOnly}>
-          <div
-            ref={tierHeaderRef}
-            className={styles.tierHeaderSticky}
-            style={{ top: NAV_OFFSET }}
-          >
-            <ComparisonTierHeader billing={billing} />
+            <div
+              className={styles.tabList}
+              role="tablist"
+              aria-label="Feature categories"
+            >
+              {SECTIONS.map((section, index) => {
+                const isActive = section.id === activeSection.id;
+                return (
+                  <button
+                    key={section.id}
+                    id={`${baseId}-tab-${section.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={panelId}
+                    tabIndex={isActive ? 0 : -1}
+                    className={
+                      isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
+                    }
+                    onClick={() => setActiveId(section.id)}
+                    onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  >
+                    {section.title}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {SECTIONS.map((section) => {
-            const open = !collapsed.has(section.title);
-            return (
-              <Fragment key={section.title}>
-                <div
-                  className={styles.sectionHeaderSticky}
-                  style={{ top: NAV_OFFSET + tierHeaderHeight }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleSection(section.title)}
-                    aria-expanded={open}
-                    className={styles.sectionToggle}
-                  >
-                    <span className={styles.sectionTitle}>{section.title}</span>
-                    <ComparisonChevron open={open} />
-                  </button>
-                </div>
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            className={styles.tableCard}
+          >
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr className={styles.headRow}>
+                    <th
+                      scope="col"
+                      className={`${styles.headCell} ${styles.colFeature}`}
+                    >
+                      Feature
+                    </th>
+                    {TIERS.map((tier, tierIndex) => {
+                      const isScale = Boolean(tier.highlighted) || tierIndex === 2;
+                      return (
+                        <th
+                          key={tier.id}
+                          scope="col"
+                          className={
+                            isScale
+                              ? `${styles.headCell} ${styles.colTier} ${styles.headCellScale}`
+                              : `${styles.headCell} ${styles.colTier}`
+                          }
+                        >
+                          {tier.name}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody className={styles.tbody}>
+                  {activeSection.rows.map((row, rowIndex) => {
+                    const previousGroup =
+                      rowIndex > 0 ? activeSection.rows[rowIndex - 1]?.group : undefined;
+                    const showGroupHeader = Boolean(
+                      row.group && row.group !== previousGroup,
+                    );
 
-                {open
-                  ? section.rows.map((row, rowIndex) => (
-                      <div
-                        key={`${section.title}-${row.label}`}
-                        role="row"
-                        className={
-                          rowIndex === section.rows.length - 1
-                            ? `${styles.row} ${styles.rowLast}`
-                            : styles.row
-                        }
-                      >
-                        <div className={styles.rowLabelCell}>
-                          <span className={styles.rowLabel}>{row.label}</span>
-                          {row.sublabel ? (
-                            <span className={styles.rowSublabel}>{row.sublabel}</span>
-                          ) : null}
-                        </div>
-                        {row.values.map((value, valueIndex) => (
-                          <div key={valueIndex} role="cell" className={styles.rowValueCell}>
-                            <ComparisonCell value={value} billing={billing} />
-                          </div>
-                        ))}
-                      </div>
-                    ))
-                  : null}
-              </Fragment>
-            );
-          })}
+                    return (
+                      <Fragment key={`${activeSection.id}-${row.label}`}>
+                        {showGroupHeader ? (
+                          <tr className={styles.groupRow}>
+                            <td colSpan={5} className={styles.groupCell}>
+                              {row.group}
+                            </td>
+                          </tr>
+                        ) : null}
+                        <tr className={styles.row}>
+                          <th scope="row" className={styles.featureCell}>
+                            <div className={styles.featureLabel}>{row.label}</div>
+                            {row.sublabel ? (
+                              <div className={styles.featureSublabel}>
+                                {row.sublabel}
+                              </div>
+                            ) : null}
+                          </th>
+                          {row.values.map((cell, colIndex) => (
+                            <td
+                              key={colIndex}
+                              className={
+                                colIndex === 2
+                                  ? `${styles.valueCell} ${styles.scaleCell}`
+                                  : styles.valueCell
+                              }
+                            >
+                              <ComparisonCell value={cell} billing={billing} />
+                            </td>
+                          ))}
+                        </tr>
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-  );
+      </section>
+    );
+  } catch {
+    return null;
+  }
 }

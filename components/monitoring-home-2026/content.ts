@@ -26,7 +26,7 @@
 //   backend, or sell these as custom checks, before this page ships.
 
 import { AGENTS } from "@/components/home-new-2026/content";
-import { CARE_SITES_INCLUDED } from "@/components/pricing-2026/site-agents-data";
+import { AI_CREDITS_INCLUDED } from "@/components/pricing-2026/site-agents-data";
 
 /** Where the page lives now: the backup of the Dec 8 homepage. */
 export const MONITORING_HOME_PATH = "/home-backup-8-dec";
@@ -376,7 +376,7 @@ export function buildMonitoringHomeFaq(priceLabel: string): MonitoringHomeFaq[] 
     },
     {
       question: "What does it cost?",
-      answer: `Free to start, no credit card. Every site gets basic monitoring for free. Full monitoring is ${priceLabel}. Growth includes ${CARE_SITES_INCLUDED.growth} site and Scale includes ${CARE_SITES_INCLUDED.scale}.`,
+      answer: `Free to start, no credit card. Unchanged pages and human reviews use 0 credits. Starter includes ${AI_CREDITS_INCLUDED.starter} free AI page credits, Growth includes ${AI_CREDITS_INCLUDED.growth} credits/month, and Scale includes ${AI_CREDITS_INCLUDED.scale} credits/month, with extra pages scanned at ${priceLabel}.`,
     },
   ];
 }

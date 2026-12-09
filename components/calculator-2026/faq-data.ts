@@ -4,6 +4,7 @@
 
 import type { FaqItem } from "@/components/home-2026/faq-data";
 import {
+  AI_CREDITS_INCLUDED,
   SITE_AGENTS_CAPABILITIES_SENTENCE,
   SITE_AGENTS_PRICE_LABEL,
   SITE_AGENTS_PRICE_USD,
@@ -28,7 +29,7 @@ export const CALCULATOR_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What does Superflow cost against the recovered billings?",
     answer:
-      `Per-seat plans start free, and guests are free on every plan. Basic monitoring and version history are free on every site, and full monitoring and version history is ${SITE_AGENTS_PRICE_LABEL}, covering ${SITE_AGENTS_CAPABILITIES_SENTENCE}. Full monitoring on ten client sites costs at most $${SITE_AGENTS_PRICE_USD * 10} a month while the calculator shows five or six figures recovered per year.`,
+      `Per-seat plans start free, and guests and unchanged pages are free on every plan. AI page credits are ${SITE_AGENTS_PRICE_LABEL} (1 credit = 1 page), with ${AI_CREDITS_INCLUDED.starter} free on Starter, ${AI_CREDITS_INCLUDED.growth}/month on Growth, and ${AI_CREDITS_INCLUDED.scale}/month on Scale, covering ${SITE_AGENTS_CAPABILITIES_SENTENCE}. Scanning 500 changed pages costs $${Math.round(SITE_AGENTS_PRICE_USD * 500)} a month while the calculator shows five or six figures recovered per year.`,
   },
   {
     question: "Does my whole team need paid seats?",

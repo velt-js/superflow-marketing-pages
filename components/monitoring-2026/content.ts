@@ -4,13 +4,14 @@
 
 import { AGENTS, FIRST_SCAN_AGENTS } from "@/components/home-new-2026/content";
 import {
-  CARE_SITES_INCLUDED,
+  AI_CREDITS_INCLUDED,
   SITE_AGENTS_NAME,
+  SITE_AGENTS_PRICE_LABEL,
 } from "@/components/pricing-2026/site-agents-data";
 
 export const MONITORING_PATH = "/monitoring";
 
-export const PAGE_TITLE = "Always-on website monitoring";
+export const PAGE_TITLE = "Always-on site monitoring";
 export const PAGE_DESCRIPTION =
   "Turn monitoring on for a client site, pick the agents, and set a schedule. Superflow checks the site, tracks the score, and sends your client the report.";
 
@@ -97,10 +98,10 @@ export const REPORT_POINTS: readonly string[] = [
   "Your logo and your client's name",
 ];
 
-// The price card quotes /pricing: full monitoring is the paid per-site
-// upgrade, and every site gets the basic tier for free.
+// The price card quotes /pricing: AI page credits pay per page scanned,
+// while unchanged pages and human reviews are free.
 export const PRICE_HEADING = SITE_AGENTS_NAME;
-export const PRICE_SUB = `Basic monitoring and version history are free on every site. Growth includes ${CARE_SITES_INCLUDED.growth} site with full monitoring and Scale includes ${CARE_SITES_INCLUDED.scale}.`;
+export const PRICE_SUB = `Unchanged pages and human reviews are free. Growth includes ${AI_CREDITS_INCLUDED.growth} credits/month, Scale includes ${AI_CREDITS_INCLUDED.scale} credits/month, and extra pages scanned are ${SITE_AGENTS_PRICE_LABEL}.`;
 
 export type MonitoringFaq = { question: string; answer: string };
 
@@ -130,7 +131,7 @@ export function buildMonitoringFaq(priceLabel: string): MonitoringFaq[] {
     },
     {
       question: "What does it cost?",
-      answer: `Basic monitoring and version history are free on every site. Full monitoring is ${priceLabel}. Growth includes ${CARE_SITES_INCLUDED.growth} site and Scale includes ${CARE_SITES_INCLUDED.scale}. Seats are priced per plan on the pricing page.`,
+      answer: `Unchanged pages and human reviews use 0 credits. Starter includes ${AI_CREDITS_INCLUDED.starter} free AI page credits, Growth includes ${AI_CREDITS_INCLUDED.growth} credits/month, and Scale includes ${AI_CREDITS_INCLUDED.scale} credits/month. Extra pages scanned are ${priceLabel}. Seats are priced per plan on the pricing page.`,
     },
   ];
 }

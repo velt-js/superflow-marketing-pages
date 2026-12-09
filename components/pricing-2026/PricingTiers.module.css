@@ -1,356 +1,447 @@
-/* Pricing tiers — 2026 light restyle. Card idiom mirrors
-   components/feature-2026/RelatedCapabilities.module.css: #fbfbfd cards,
-   #ececf1 hairline, 20px radius, accent hover; a single #433df3 accent
-   replaces the old per-tier rainbow colors. */
+/* Zen pricing hero and four seat tier cards using Superflow v2 light-canvas
+   tokens (#ffffff bg, #f5f5f7 surface, #1d1d1f ink, #525258 secondary,
+   #0859d4 blue accent, #0a6640 green checks, #e4e4e8 hairline borders). */
 
 .section {
-    --pt-serif: var(--font-adamina), Georgia, serif;
-    --pt-display: var(--font-urbanist), system-ui, sans-serif;
-    --pt-body: var(--font-poppins), system-ui, sans-serif;
-    --pt-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
-    --pt-ink: #16171a;
-    --pt-muted: #6b7079;
-    --pt-accent: #433df3;
-    --pt-check: #17b26a;
+  --pt-bg: #ffffff;
+  --pt-surface: #f5f5f7;
+  --pt-ink: #1d1d1f;
+  --pt-secondary: #525258;
+  --pt-meta: #5c5c62;
+  --pt-body: #3a3a40;
+  --pt-blue: #0859d4;
+  --pt-blue-hover: #0648ad;
+  --pt-green: #0a6640;
+  --pt-green-soft: #eaf8f1;
+  --pt-line: #e4e4e8;
+  --pt-line-soft: #ececf0;
+  --pt-line-enterprise: #e2e2e8;
+  --pt-line-strong: #cfcfd6;
+  --pt-font-hero: var(--v2-font-hero, "DM Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --pt-font-sans: var(--v2-font-sans, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 8px 24px 72px;
-    background: #ffffff;
+  position: relative;
+  width: 100%;
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-sans);
 }
 
 .section *,
 .section *::before,
 .section *::after {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
-.inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    gap: 32px;
+/* --- Hero band ----------------------------------------------------------- */
+
+.heroBand {
+  position: relative;
+  overflow: hidden;
+  background: var(--pt-bg);
 }
 
-/* --- Billing toggle ------------------------------------------------------ */
+.dotGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(29, 29, 31, 0.14) 1px, transparent 1px);
+  background-size: 30px 30px;
+  background-position: 15px 15px;
+}
+
+.dotFade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.72) 72%,
+    #ffffff 100%
+  );
+}
+
+.heroInner {
+  position: relative;
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 88px 16px 36px;
+  text-align: center;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--pt-font-hero);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--pt-ink);
+}
+
+.heroSubtitle {
+  margin: 14px auto 0;
+  max-width: 560px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.625;
+  color: var(--pt-secondary);
+}
+
+.toggleWrap {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
 
 .toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid #ececf1;
-    border-radius: 999px;
-    background: #fbfbfd;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-line);
 }
 
 .toggleOption {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    font-family: var(--pt-display);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.2px;
-    line-height: 1.2;
-    color: var(--pt-muted);
-    cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  font-family: var(--pt-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--pt-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
-.toggleActive {
-    background: var(--pt-ink);
-    color: #ffffff;
-}
-
-.toggleHint {
-    font-size: 12px;
-    font-weight: 600;
-    color: #8ee6bd;
-}
-
-.toggleOption:not(.toggleActive) .toggleHint {
-    color: var(--pt-check);
+.toggleOption:hover {
+  color: var(--pt-ink);
 }
 
 .toggleOption:focus-visible {
-    outline: 2px solid var(--pt-accent);
-    outline-offset: 2px;
+  outline: 2px solid var(--pt-blue);
+  outline-offset: 2px;
 }
 
-/* --- Card grid ----------------------------------------------------------- */
+.toggleActive {
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(18, 18, 22, 0.08);
+}
+
+.toggleBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--pt-green-soft);
+  color: var(--pt-green);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* --- Tier cards grid ----------------------------------------------------- */
+
+.tiersWrap {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
 
 .grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .item {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.badge {
-    align-self: center;
-    padding: 6px 14px;
-    margin-bottom: 10px;
-    border-radius: 999px;
-    background: var(--pt-accent);
-    color: #ffffff;
-    font-family: var(--pt-display);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1px;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.badgeSpacer {
-    height: 38px;
-    flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .card {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 26px;
-    padding: 28px;
-    border: 1px solid #ececf1;
-    border-radius: 20px;
-    background: #fbfbfd;
-    transition:
-        border-color 160ms ease,
-        box-shadow 160ms ease,
-        transform 160ms ease,
-        background 160ms ease;
-}
-
-.card:hover {
-    border-color: rgba(67, 61, 243, 0.35);
-    background: #ffffff;
-    box-shadow: 0 14px 34px rgba(20, 20, 43, 0.08);
-    transform: translateY(-2px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--pt-bg);
+  border: 1px solid var(--pt-line);
 }
 
 .cardHighlighted {
-    border-color: rgba(67, 61, 243, 0.55);
-    background: #ffffff;
-    box-shadow: 0 18px 44px rgba(67, 61, 243, 0.12);
+  border: 2px solid var(--pt-blue);
+  box-shadow: 0 12px 32px rgba(8, 89, 212, 0.1);
 }
 
-.cardTop {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+.cardEnterprise {
+  background: var(--pt-surface);
+  border-color: var(--pt-line-enterprise);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
 }
 
 .tierName {
-    margin: 0;
-    font-family: var(--pt-display);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: var(--pt-ink);
+  margin: 0;
+  font-family: var(--pt-font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--pt-ink);
 }
 
-/* "Best for" line under the tier name (pricing v8). Fixed one-line height
-   so the prices and CTAs stay aligned across the four cards. */
-.bestFor {
-    margin: -10px 0 0;
-    min-height: 1.45em;
-    font-family: var(--pt-body);
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--pt-muted);
+.tierNameHighlighted {
+  color: var(--pt-blue);
 }
 
-/* --- Price --------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: var(--pt-blue);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
 
-.priceBlock {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+/* --- Fixed-height anti-CLS price slot ------------------------------------ */
+
+.priceSlot {
+  margin-top: 14px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .priceRow {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .price {
-    font-family: var(--pt-serif);
-    font-size: clamp(30px, 2.8vw, 40px);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.8px;
-    color: var(--pt-ink);
+  font-family: var(--pt-font-hero);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--pt-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .priceStrike {
-    font-family: var(--pt-display);
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--pt-muted);
-    text-decoration: line-through;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pt-meta);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 150ms ease;
 }
 
 .priceStrikeHidden {
-    visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .priceSuffix {
-    font-family: var(--pt-body);
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--pt-muted);
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--pt-meta);
+  white-space: nowrap;
 }
 
-.trialLabel {
-    font-family: var(--pt-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: var(--pt-muted);
-}
-
-/* --- CTA ------------------------------------------------------------------ */
+/* --- CTA buttons --------------------------------------------------------- */
 
 .cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 12px 18px;
-    border-radius: 999px;
-    font-family: var(--pt-display);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.1px;
-    line-height: 1.2;
-    text-decoration: none;
-    transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
-}
-
-.cta:hover {
-    transform: translateY(-1px);
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-family: var(--pt-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .cta:focus-visible {
-    outline: 2px solid var(--pt-accent);
-    outline-offset: 2px;
+  outline: 2px solid var(--pt-blue);
+  outline-offset: 2px;
+}
+
+.ctaStarter {
+  background: var(--pt-surface);
+  color: var(--pt-ink);
+  border: 1px solid #dedee4;
+}
+
+.ctaStarter:hover {
+  background: var(--pt-ink);
+  border-color: var(--pt-ink);
+  color: #ffffff;
+}
+
+.ctaDark {
+  background: var(--pt-ink);
+  color: #ffffff;
+  border: 1px solid var(--pt-ink);
+}
+
+.ctaDark:hover {
+  background: var(--pt-blue);
+  border-color: var(--pt-blue);
 }
 
 .ctaPrimary {
-    background: var(--pt-ink);
-    border: 1.5px solid var(--pt-ink);
-    color: #ffffff;
+  background: var(--pt-blue);
+  color: #ffffff;
+  border: 1px solid var(--pt-blue);
 }
 
 .ctaPrimary:hover {
-    background: #26272c;
+  background: var(--pt-blue-hover);
+  border-color: var(--pt-blue-hover);
 }
 
-.ctaSecondary {
-    background: #ffffff;
-    border: 1.5px solid #e2e2ea;
-    color: var(--pt-ink);
+.ctaEnterprise {
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  border: 1px solid var(--pt-line-strong);
 }
 
-.ctaSecondary:hover {
-    border-color: rgba(67, 61, 243, 0.45);
+.ctaEnterprise:hover {
+  background: var(--pt-ink);
+  border-color: var(--pt-ink);
+  color: #ffffff;
 }
 
-/* --- Bullets --------------------------------------------------------------- */
+/* --- Feature bullets ----------------------------------------------------- */
 
 .bullets {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--pt-line-soft);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.cardEnterprise .bullets {
+  border-top-color: var(--pt-line-enterprise);
 }
 
 .bullet {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-family: var(--pt-body);
-    font-size: 14px;
-    line-height: 1.45;
-    color: #3c3f45;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--pt-body);
+  font-variant-numeric: tabular-nums;
 }
 
 .bulletIcon {
-    flex: 0 0 auto;
-    width: 16px;
-    height: 16px;
-    margin-top: 2px;
-    color: var(--pt-check);
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  color: var(--pt-green);
+}
+
+.bulletIconHighlighted {
+  color: var(--pt-blue);
 }
 
 .bulletDivider {
-    margin-top: 2px;
-    font-family: var(--pt-body);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--pt-muted);
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--pt-secondary);
 }
 
-/* --- Responsive ------------------------------------------------------------ */
+/* --- Responsive breakpoints ---------------------------------------------- */
 
-@media (max-width: 1100px) {
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+@media (min-width: 640px) {
+  .heroInner {
+    padding: 96px 28px 36px;
+  }
 
-    .badgeSpacer {
-        height: 0;
-    }
+  .heroTitle {
+    font-size: 46px;
+    line-height: 1.06;
+  }
 
-    .badge {
-        margin-top: 6px;
-    }
+  .tiersWrap {
+    padding: 0 28px 48px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
-@media (max-width: 620px) {
-    .section {
-        padding: 8px 20px 56px;
-    }
+@media (min-width: 880px) {
+  .heroInner {
+    padding: 104px 28px 40px;
+  }
 
-    .grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
+  .heroTitle {
+    font-size: 52px;
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 1040px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .card,
-    .cta,
-    .toggleOption {
-        transition: none;
-    }
-
-    .card:hover,
-    .cta:hover {
-        transform: none;
-    }
+  .toggleOption,
+  .priceStrike,
+  .cta {
+    transition: none;
+  }
 }

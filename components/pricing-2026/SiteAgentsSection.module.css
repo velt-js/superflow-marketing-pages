@@ -1,201 +1,400 @@
-/* QA agents + always-on monitoring section — 2026 light idiom, matching
-   PricingTiers.module.css: #fbfbfd cards, #ececf1 hairline, 20px radius,
-   serif headings and the single #433df3 accent. */
+/* AI page credits bento card and interactive monthly cost estimator.
+   Uses Superflow v2 light-canvas visual tokens with 0px layout shift across
+   slider and Enterprise threshold transitions. */
 
 .section {
-    --sa-serif: var(--font-adamina), Georgia, serif;
-    --sa-display: var(--font-urbanist), system-ui, sans-serif;
-    --sa-body: var(--font-poppins), system-ui, sans-serif;
-    --sa-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
-    --sa-ink: #16171a;
-    --sa-muted: #6b7079;
-    --sa-accent: #433df3;
-    --sa-check: #17b26a;
+  --sa-bg: #ffffff;
+  --sa-surface: #f5f5f7;
+  --sa-ink: #1d1d1f;
+  --sa-secondary: #525258;
+  --sa-meta: #5c5c62;
+  --sa-blue: #0859d4;
+  --sa-blue-hover: #0648ad;
+  --sa-green: #0a6640;
+  --sa-line: #e4e4e8;
+  --sa-line-soft: #ececf0;
+  --sa-track: #dfe1e7;
+  --sa-font-hero: var(--v2-font-hero, "DM Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --sa-font-sans: var(--v2-font-sans, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --sa-font-mono: var(--v2-font-code, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
 
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 8px 24px 72px;
-    background: #ffffff;
+  width: 100%;
+  background: var(--sa-bg);
+  color: var(--sa-ink);
+  font-family: var(--sa-font-sans);
 }
 
 .section *,
 .section *::before,
 .section *::after {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 .inner {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    gap: 28px;
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
 }
 
-/* --- Intro ---------------------------------------------------------------- */
+.bento {
+  border-radius: 24px;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  padding: 20px;
+}
 
-.intro {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 780px;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+/* --- Left column --------------------------------------------------------- */
+
+.eyebrow {
+  font-family: var(--sa-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-blue);
+  font-variant-numeric: tabular-nums;
 }
 
 .heading {
-    margin: 0;
-    font-family: var(--sa-serif);
-    font-size: clamp(26px, 2.6vw, 36px);
-    font-weight: 400;
-    letter-spacing: -0.6px;
-    line-height: 1.15;
-    color: var(--sa-ink);
+  margin: 8px 0 0;
+  font-family: var(--sa-font-hero);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.lede {
-    margin: 0;
-    font-family: var(--sa-body);
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--sa-muted);
+.copy {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.625;
+  color: var(--sa-secondary);
 }
 
-/* --- Card ----------------------------------------------------------------- */
+.bullets {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-/* Price on the left, the four capabilities in a 2x2 grid on the right. */
-.card {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+.bullet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sa-ink);
+}
+
+.bulletIconBlue {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--sa-blue);
+}
+
+.bulletIconGreen {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--sa-green);
+}
+
+/* --- Right column: calculator card --------------------------------------- */
+
+.calcCard {
+  border-radius: 16px;
+  background: var(--sa-bg);
+  border: 1px solid var(--sa-line);
+  padding: 20px;
+  box-shadow: 0 6px 24px rgba(18, 18, 22, 0.05);
+}
+
+.calcHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calcTitle {
+  margin: 0;
+  font-family: var(--sa-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sa-ink);
+  white-space: nowrap;
+}
+
+.planToggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  flex-shrink: 0;
+}
+
+.planBtn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--sa-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--sa-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.planBtn:hover {
+  color: var(--sa-ink);
+}
+
+.planBtn:focus-visible {
+  outline: 2px solid var(--sa-blue);
+  outline-offset: 2px;
+}
+
+.planBtnActive {
+  background: var(--sa-bg);
+  color: var(--sa-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(18, 18, 22, 0.08);
+}
+
+/* --- Sliders ------------------------------------------------------------- */
+
+.sliders {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sliderLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.sliderLabel {
+  font-weight: 500;
+  color: var(--sa-ink);
+}
+
+.sliderValue {
+  font-family: var(--sa-font-mono);
+  font-weight: 600;
+  color: var(--sa-blue);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sliderValueSeats {
+  min-width: 76px;
+}
+
+.sliderValuePages {
+  min-width: 104px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--sa-track);
+  outline: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sa-blue);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(8, 89, 212, 0.35), 0 0 0 1px rgba(8, 89, 212, 0.25);
+  transition: transform 120ms ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sa-blue);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(8, 89, 212, 0.35), 0 0 0 1px rgba(8, 89, 212, 0.25);
+}
+
+.slider:focus-visible {
+  box-shadow: 0 0 0 3px rgba(8, 89, 212, 0.28);
+}
+
+/* --- Summary row --------------------------------------------------------- */
+
+.summary {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sa-line-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.summaryLeft {
+  min-width: 0;
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.totalAmount {
+  font-family: var(--sa-font-hero);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalUnit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sa-meta);
+}
+
+.breakdown {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sa-secondary);
+  font-variant-numeric: tabular-nums;
+  min-height: 36px;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-family: var(--sa-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--sa-blue);
+  outline-offset: 2px;
+}
+
+.ctaPrimary {
+  background: var(--sa-blue);
+  color: #ffffff;
+}
+
+.ctaPrimary:hover {
+  background: var(--sa-blue-hover);
+}
+
+.ctaDark {
+  background: var(--sa-ink);
+  color: #ffffff;
+}
+
+.ctaDark:hover {
+  background: #323236;
+}
+
+/* --- Responsive breakpoints ---------------------------------------------- */
+
+@media (min-width: 640px) {
+  .inner {
+    padding: 0 28px 48px;
+  }
+
+  .bento {
+    padding: 28px;
+  }
+
+  .summary {
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .breakdown {
+    min-height: 20px;
+  }
+}
+
+@media (min-width: 880px) {
+  .bento {
+    padding: 26px 32px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 32px;
-    padding: 32px;
-    border: 1px solid rgba(67, 61, 243, 0.22);
-    border-radius: 20px;
-    background: rgba(67, 61, 243, 0.05);
+  }
+
+  .heading {
+    font-size: 28px;
+    line-height: 1.14;
+  }
 }
 
-.priceBlock {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+@media (prefers-reduced-motion: reduce) {
+  .planBtn,
+  .cta,
+  .slider::-webkit-slider-thumb {
+    transition: none;
+  }
 
-.cardTitle {
-    margin: 0;
-    font-family: var(--sa-display);
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: var(--sa-ink);
-}
-
-.price {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 0;
-    white-space: nowrap;
-}
-
-.amount {
-    font-family: var(--sa-serif);
-    font-size: 44px;
-    font-weight: 400;
-    letter-spacing: -0.6px;
-    color: var(--sa-ink);
-}
-
-.unit {
-    font-family: var(--sa-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--sa-accent);
-}
-
-/* --- Capabilities --------------------------------------------------------- */
-
-.capabilities {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.capability {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 18px;
-    border: 1px solid #ececf1;
-    border-radius: 14px;
-    background: #ffffff;
-}
-
-.capabilityLabel {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--sa-display);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.1px;
-    color: var(--sa-ink);
-}
-
-.capabilityText {
-    padding-left: 23px;
-    font-family: var(--sa-body);
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--sa-muted);
-}
-
-/* The free tier card: neutral, so the paid card keeps the accent. */
-.cardFree {
-    border-color: #ececf1;
-    background: #fbfbfd;
-}
-
-/* What a tier includes, in the column the capability grid used. Same type
-   as the section lede. */
-.cardDescription {
-    margin: 0;
-    font-family: var(--sa-body);
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--sa-muted);
-}
-
-.checkIcon {
-    flex: 0 0 auto;
-    width: 15px;
-    height: 15px;
-    color: var(--sa-check);
-}
-
-/* --- Responsive ----------------------------------------------------------- */
-
-@media (max-width: 900px) {
-    .card {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
-    }
-}
-
-@media (max-width: 620px) {
-    .section {
-        padding: 8px 20px 56px;
-    }
-
-    .card {
-        padding: 22px;
-    }
-
-    .capabilities {
-        grid-template-columns: minmax(0, 1fr);
-    }
+  .slider::-webkit-slider-thumb:hover {
+    transform: none;
+  }
 }

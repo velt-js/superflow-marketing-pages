@@ -1,31 +1,33 @@
 "use client";
 
-// Pricing tier cards — 2026 light restyle of components/pricing/PricingTiers.
-// Same data (components/pricing/pricing-data.ts) and billing state
-// (components/pricing/BillingContext.tsx); the presentation moves to the
-// 2026 card idiom: #fbfbfd cards, hairline #ececf1 border, 20px radius,
-// accent hover, single #433df3 accent instead of per-tier rainbow colors.
+// Zen /pricing hero and four seat tier cards.
+// Reads tier data from components/pricing/pricing-data.ts and shared billing
+// cadence from components/pricing/BillingContext.tsx so the cards, calculator,
+// comparison table, JSON-LD, and /pricing.md stay in sync.
 
+import type { KeyboardEvent } from "react";
 import Link from "next/link";
 import { toInternalHref } from "@/lib/links";
 import { TIERS, type Tier, type TierBullet } from "@/components/pricing/pricing-data";
 import { useBilling, type BillingPeriod } from "@/components/pricing/BillingContext";
 import styles from "./PricingTiers.module.css";
 
-/** Copy for the annual toggle's savings hint. */
+const HERO_TITLE = "Simple pricing.";
+const HERO_SUBTITLE = "Pay per team seat. Pay only for pages you scan.";
 const ANNUAL_HINT = "2 months free";
 
-/**
- * Tabler "check" bullet glyph, stroked in the section's green accent.
- */
-function PricingTiersCheckIcon() {
+function CheckIcon({ highlighted }: { highlighted: boolean }) {
   return (
     <svg
-      className={styles.bulletIcon}
+      className={
+        highlighted
+          ? `${styles.bulletIcon} ${styles.bulletIconHighlighted}`
+          : styles.bulletIcon
+      }
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.4}
+      strokeWidth={2.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -35,20 +37,20 @@ function PricingTiersCheckIcon() {
   );
 }
 
-/**
- * One feature bullet inside a tier card. Divider bullets ("Everything in X,
- * plus") render as a muted lead-in line without a check.
- *
- * @param props.bullet - The bullet copy and divider flag.
- */
-function PricingTiersBullet({ bullet }: { bullet: TierBullet }) {
+function PricingTiersBullet({
+  bullet,
+  highlighted,
+}: {
+  bullet: TierBullet;
+  highlighted: boolean;
+}) {
   try {
     if (bullet?.divider) {
       return <li className={styles.bulletDivider}>{bullet.text}</li>;
     }
     return (
       <li className={styles.bullet}>
-        <PricingTiersCheckIcon />
+        <CheckIcon highlighted={highlighted} />
         <span>{bullet?.text}</span>
       </li>
     );
@@ -57,14 +59,6 @@ function PricingTiersBullet({ bullet }: { bullet: TierBullet }) {
   }
 }
 
-/**
- * The tier card's price block: custom tiers show the label + "Custom",
- * paid tiers show the active-period price with an optional struck-through
- * monthly equivalent when annual billing is selected.
- *
- * @param props.tier - The tier whose price is rendered.
- * @param props.billing - The active billing period.
- */
 function PricingTiersPrice({
   tier,
   billing,
@@ -74,11 +68,16 @@ function PricingTiersPrice({
 }) {
   try {
     if (tier?.customPrice) {
+      const displayLabel =
+        tier.monthlyPrice && tier.monthlyPrice !== "Contact us"
+          ? tier.monthlyPrice
+          : "Custom";
       return (
-        <div className={styles.priceBlock}>
-          <span className={styles.price}>{tier.monthlyPrice}</span>
-          {/* Empty line, so the CTA lines up with the other cards. */}
-          <span className={styles.priceSuffix} aria-hidden="true">&nbsp;</span>
+        <div className={styles.priceSlot}>
+          <span className={styles.priceRow}>
+            <span className={styles.price}>{displayLabel}</span>
+          </span>
+          <span className={styles.priceSuffix}>annual contract</span>
         </div>
       );
     }
@@ -86,19 +85,17 @@ function PricingTiersPrice({
     const isAnnual = billing === "annual";
     const price = isAnnual ? tier.annualPrice : tier.monthlyPrice;
     const showStrike = isAnnual && Boolean(tier.annualStrikePrice);
-    // A free plan has no seat price or billing period: "$0 forever".
-    const suffix = tier.monthlyPrice === "0"
-      ? "forever"
-      : isAnnual
-        ? "per seat / month, billed yearly"
-        : "per seat / month, billed monthly";
+    const suffix =
+      tier.monthlyPrice === "0"
+        ? "forever"
+        : isAnnual
+          ? "/seat/mo, billed yearly"
+          : "/seat/mo, billed monthly";
 
     return (
-      <div className={styles.priceBlock}>
+      <div className={styles.priceSlot}>
         <span className={styles.priceRow}>
           <span className={styles.price}>${price}</span>
-          {/* Rendered whenever the tier has a strike price and only hidden on
-              monthly, so the toggle never changes the row's height. */}
           {tier.annualStrikePrice ? (
             <span
               className={
@@ -120,13 +117,13 @@ function PricingTiersPrice({
   }
 }
 
-/**
- * A single pricing tier card in the 2026 idiom. The highlighted tier
- * (Scale) gets an accent border, a soft shadow and its badge pill.
- *
- * @param props.tier - The tier to render.
- * @param props.billing - The active billing period.
- */
+function resolveCtaClass(tier: Tier): string {
+  if (tier.highlighted) return `${styles.cta} ${styles.ctaPrimary}`;
+  if (tier.customPrice) return `${styles.cta} ${styles.ctaEnterprise}`;
+  if (tier.monthlyPrice === "0") return `${styles.cta} ${styles.ctaStarter}`;
+  return `${styles.cta} ${styles.ctaDark}`;
+}
+
 function PricingTiersCard({
   tier,
   billing,
@@ -134,55 +131,68 @@ function PricingTiersCard({
   tier: Tier;
   billing: BillingPeriod;
 }) {
-  const highlighted = Boolean(tier?.highlighted);
-  const external = tier?.cta?.href?.startsWith("http");
-  const cardClassName = highlighted
-    ? `${styles.card} ${styles.cardHighlighted}`
-    : styles.card;
-  const ctaClassName = highlighted
-    ? `${styles.cta} ${styles.ctaPrimary}`
-    : `${styles.cta} ${styles.ctaSecondary}`;
+  try {
+    const highlighted = Boolean(tier?.highlighted);
+    const isEnterprise = Boolean(tier?.customPrice);
+    const href = toInternalHref(tier?.cta?.href) ?? "#";
+    const external = /^https?:\/\//i.test(href);
+    const ctaClassName = resolveCtaClass(tier);
+    const cardClassName = highlighted
+      ? `${styles.card} ${styles.cardHighlighted}`
+      : isEnterprise
+        ? `${styles.card} ${styles.cardEnterprise}`
+        : styles.card;
 
-  return (
-    <li className={styles.item}>
-      {tier?.badge ? (
-        <span className={styles.badge}>{tier.badge}</span>
-      ) : (
-        <span className={styles.badgeSpacer} aria-hidden="true" />
-      )}
-      <article className={cardClassName}>
-        <div className={styles.cardTop}>
-          <h2 className={styles.tierName}>{tier?.name}</h2>
-          {tier?.bestFor ? <p className={styles.bestFor}>{tier.bestFor}</p> : null}
+    return (
+      <li className={styles.item}>
+        <article className={cardClassName}>
+          <div className={styles.cardHeader}>
+            <h2
+              className={
+                highlighted
+                  ? `${styles.tierName} ${styles.tierNameHighlighted}`
+                  : styles.tierName
+              }
+            >
+              {tier?.name}
+            </h2>
+            {tier?.badge ? <span className={styles.badge}>{tier.badge}</span> : null}
+          </div>
+
           <PricingTiersPrice tier={tier} billing={billing} />
-          {tier?.trialLabel ? (
-            <span className={styles.trialLabel}>{tier.trialLabel}</span>
-          ) : null}
-          <Link
-            href={toInternalHref(tier?.cta?.href) ?? "#"}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noopener" : undefined}
-            className={ctaClassName}
-          >
-            {tier?.cta?.label}
-          </Link>
-        </div>
-        <ul className={styles.bullets}>
-          {(tier?.bullets ?? []).map((bullet) => (
-            <PricingTiersBullet key={bullet.text} bullet={bullet} />
-          ))}
-        </ul>
-      </article>
-    </li>
-  );
+
+          {external ? (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={ctaClassName}
+            >
+              {tier?.cta?.label}
+            </a>
+          ) : (
+            <Link href={href} className={ctaClassName}>
+              {tier?.cta?.label}
+            </Link>
+          )}
+
+          <ul className={styles.bullets}>
+            {(tier?.bullets ?? []).map((bullet) => (
+              <PricingTiersBullet
+                key={bullet.text}
+                bullet={bullet}
+                highlighted={highlighted}
+              />
+            ))}
+          </ul>
+        </article>
+      </li>
+    );
+  } catch {
+    return null;
+  }
 }
 
-/**
- * Monthly ↔ Annually segmented toggle driving the shared billing context.
- *
- * @param props.value - The active billing period.
- * @param props.onChange - Called with the newly selected period.
- */
 function PricingTiersToggle({
   value,
   onChange,
@@ -191,13 +201,30 @@ function PricingTiersToggle({
   onChange: (next: BillingPeriod) => void;
 }) {
   const isAnnual = value === "annual";
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      onChange(isAnnual ? "monthly" : "annual");
+    }
+  }
+
   return (
-    <div className={styles.toggle} role="radiogroup" aria-label="Billing period">
+    <div
+      className={styles.toggle}
+      role="radiogroup"
+      aria-label="Billing period"
+      onKeyDown={handleKeyDown}
+    >
       <button
         type="button"
         role="radio"
         aria-checked={!isAnnual}
-        className={!isAnnual ? `${styles.toggleOption} ${styles.toggleActive}` : styles.toggleOption}
+        className={
+          !isAnnual
+            ? `${styles.toggleOption} ${styles.toggleActive}`
+            : styles.toggleOption
+        }
         onClick={() => onChange("monthly")}
       >
         Monthly
@@ -206,35 +233,44 @@ function PricingTiersToggle({
         type="button"
         role="radio"
         aria-checked={isAnnual}
-        className={isAnnual ? `${styles.toggleOption} ${styles.toggleActive}` : styles.toggleOption}
+        className={
+          isAnnual
+            ? `${styles.toggleOption} ${styles.toggleActive}`
+            : styles.toggleOption
+        }
         onClick={() => onChange("annual")}
       >
-        Annually
-        <span className={styles.toggleHint}>{ANNUAL_HINT}</span>
+        <span>Annually</span>
+        <span className={styles.toggleBadge}>{ANNUAL_HINT}</span>
       </button>
     </div>
   );
 }
 
 /**
- * 2026 pricing tiers section — billing toggle above the four tier cards.
- * Must render inside a `BillingProvider` (shared with the comparison table
- * so both stay in sync).
+ * Zen pricing hero + four seat tier cards. Must render inside BillingProvider
+ * so the billing toggle stays synchronized with the calculator and comparison table.
  */
 export default function PricingTiers() {
-  // Hooks run BEFORE the try, not inside it. A throw between two hook calls
-  // would leave React having recorded fewer hooks than the previous render,
-  // and the catch returning null hides that until the next render crashes
-  // with "rendered fewer hooks than expected". The try still guards the JSX,
-  // which is what it was there for.
   const { billing, setBilling } = useBilling();
 
   try {
     return (
       <section className={styles.section} data-section="pricing-tiers">
-        <div className={styles.inner}>
-          <PricingTiersToggle value={billing} onChange={setBilling} />
-          <ul className={styles.grid}>
+        <div className={styles.heroBand}>
+          <div className={styles.dotGrid} aria-hidden="true" />
+          <div className={styles.dotFade} aria-hidden="true" />
+          <div className={styles.heroInner}>
+            <h1 className={styles.heroTitle}>{HERO_TITLE}</h1>
+            <p className={styles.heroSubtitle}>{HERO_SUBTITLE}</p>
+            <div className={styles.toggleWrap}>
+              <PricingTiersToggle value={billing} onChange={setBilling} />
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.tiersWrap}>
+          <ul className={styles.grid} aria-label="Pricing plans">
             {TIERS.map((tier) => (
               <PricingTiersCard key={tier.id} tier={tier} billing={billing} />
             ))}
