@@ -661,7 +661,7 @@
   .diffSnapBtn,
   .diffModeBtn,
   .diffHandle,
-  .diffPresetBtn {
+  .diffNoteTab {
     transition: none;
   }
 }
@@ -685,7 +685,7 @@
 .diffFrame {
   box-sizing: border-box;
   min-width: 0;
-  padding: 26px 28px 28px;
+  padding: 28px;
   border: 0;
   border-top: 1px solid rgba(18, 18, 19, 0.05);
   border-radius: 0;
@@ -699,60 +699,34 @@
   transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-.diffGrid {
+/* One app window: versions | view | details */
+.diffCols {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
+  grid-template-columns: 216px minmax(0, 1fr) 272px;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(18, 18, 19, 0.08);
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: var(--v2-chip-shadow);
 }
 
-/* Left column: snapshot timeline + fixed-height diagnosis boxes */
-.diffLeft {
-  grid-column: span 5;
+/* Left pane: versions, newest first */
+.diffVersions {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 2px;
   min-width: 0;
+  padding: 12px 8px;
+  border-right: 1px solid rgba(18, 18, 19, 0.06);
 }
 
-.diffLeftHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 24px;
-  min-width: 0;
-}
-
-.diffLeftTitle {
-  color: #1d1d1f;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.diffPathPill {
-  overflow: hidden;
-  padding: 3px 10px;
-  border: 1px solid rgba(18, 18, 19, 0.1);
-  border-radius: var(--v2-r-pill);
-  background-color: #ffffff;
+.diffPaneLabel {
+  padding: 4px 10px 8px;
   color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.diffList {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 }
 
 .diffSnapBtn {
@@ -761,58 +735,31 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 54px;
-  padding: 9px 12px;
-  border: 1.5px solid rgba(18, 18, 19, 0.09);
-  border-radius: 11px;
-  background-color: rgba(255, 255, 255, 0.78);
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
   color: #1d1d1f;
   font-family: inherit;
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.diffSnapBtn::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
-
-.diffSnapBtn[data-status="broken"]::before {
-  background-color: #dc2626;
-}
-
-.diffSnapBtn[data-status="clean"]::before {
-  background-color: #046c4e;
+  transition: background-color 150ms ease;
 }
 
 .diffSnapBtn:hover {
-  border-color: rgba(18, 18, 19, 0.22);
-  background-color: #ffffff;
+  background-color: #f5f5f7;
 }
 
 .diffSnapBtn:focus-visible,
 .diffModeBtn:focus-visible,
-.diffPresetBtn:focus-visible {
+.diffNoteTab:focus-visible {
   outline: 2px solid #0859d4;
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.diffSnapActive {
-  border-color: #0859d4;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(8, 89, 212, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
+.diffSnapActive,
 .diffSnapActive:hover {
-  border-color: #0859d4;
+  background-color: #eef3fc;
 }
 
 .diffSnapMain {
@@ -823,28 +770,22 @@
   min-width: 0;
 }
 
-.diffSnapTop {
-  overflow: hidden;
-  color: #1d1d1f;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .diffSnapVer {
   color: #1d1d1f;
   font-family: var(--v2-font-code);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.diffSnapActive .diffSnapVer {
+  color: #0859d4;
 }
 
 .diffSnapSource {
   overflow: hidden;
   color: #525258;
   font-size: 12px;
-  font-weight: 400;
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -852,161 +793,48 @@
 
 .diffStatusBadge {
   flex: 0 0 auto;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: var(--v2-r-pill);
   font-size: 11px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
 .diffBadgeBroken {
-  border: 1px solid #fecaca;
   background-color: #fef2f2;
   color: #b91c1c;
 }
 
 .diffBadgeClean {
-  border: 1px solid #a7f3d0;
   background-color: #ecfdf5;
   color: #046c4e;
 }
 
-/* Diagnosis boxes: strictly locked min-heights prevent any vertical shift */
-.diffDiag {
-  display: grid;
-  gap: 8px;
-  padding-top: 14px;
-  background-image: repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 5px);
-  background-position: left top;
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-}
-
-.diagBox {
-  box-sizing: border-box;
+/* Middle pane: the view */
+.diffViewer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background-color: #ffffff;
-}
-
-.diagChanged {
-  min-height: 78px;
-  border: 1px solid #bfdbfe;
-}
-
-.diagBroken {
-  min-height: 98px;
-  border: 1px solid #fecaca;
-}
-
-.diagClean {
-  min-height: 98px;
-  border: 1px solid #a7f3d0;
-}
-
-.diagHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.diagLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.diagLabel::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
-
-.diagLabelBlue {
-  color: #0859d4;
-}
-
-.diagLabelBlue::before {
-  background-color: #0859d4;
-}
-
-.diagLabelRed {
-  color: #b91c1c;
-}
-
-.diagLabelRed::before {
-  background-color: #dc2626;
-}
-
-.diagLabelGreen {
-  color: #046c4e;
-}
-
-.diagLabelGreen::before {
-  background-color: #046c4e;
-}
-
-.diagRange {
-  color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-.diagText {
-  margin: 0;
-  color: #1d1d1f;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-}
-
-/* Right column: visual diff viewer with locked heights in both modes */
-.diffRight {
-  grid-column: span 7;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: 18px 20px;
-  border: 1px solid rgba(18, 18, 19, 0.08);
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--v2-chip-shadow);
+  padding: 16px;
 }
 
 .diffViewerHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 32px;
+  gap: 12px;
+  min-height: 30px;
   min-width: 0;
 }
 
-.diffCompareTitle {
+.diffPath {
   overflow: hidden;
-  color: #1d1d1f;
+  color: #525258;
   font-family: var(--v2-font-code);
   font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1017,16 +845,15 @@
   gap: 2px;
   flex: 0 0 auto;
   padding: 2px;
-  border: 1px solid rgba(18, 18, 19, 0.1);
-  border-radius: 9px;
-  background-color: #f5f5f7;
+  border-radius: 8px;
+  background-color: #f2f2f5;
 }
 
 .diffModeBtn {
   box-sizing: border-box;
   padding: 4px 10px;
-  border: 1px solid transparent;
-  border-radius: 7px;
+  border: 0;
+  border-radius: 6px;
   background-color: transparent;
   color: #525258;
   font-family: inherit;
@@ -1037,8 +864,7 @@
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+    color 150ms ease;
 }
 
 .diffModeBtn:hover {
@@ -1046,136 +872,19 @@
 }
 
 .diffModeActive {
-  border-color: rgba(18, 18, 19, 0.08);
   background-color: #ffffff;
   color: #1d1d1f;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* Orientation / legend strip: exact 24px height in BOTH modes */
-.diffStrip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 24px;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 24px;
-}
-
-.diffStripBefore,
-.diffStripAfter,
-.diffStripOverlay {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.diffStripBefore,
-.diffStripOverlay {
-  color: #1d1d1f;
-}
-
-.diffStripBefore::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #1d1d1f;
-  flex: 0 0 auto;
-}
-
-.diffStripAfter {
-  color: #0859d4;
-}
-
-.diffStripAfter[data-status="clean"] {
-  color: #046c4e;
-}
-
-.diffStripAfter::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #dc2626;
-  flex: 0 0 auto;
-}
-
-.diffStripAfter[data-status="clean"]::after {
-  background-color: #046c4e;
-}
-
-.diffLegend {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex: 0 0 auto;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.diffLegendChanged,
-.diffLegendBroken,
-.diffLegendClean {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.diffLegendChanged {
-  color: #0859d4;
-}
-
-.diffLegendBroken {
-  color: #b91c1c;
-}
-
-.diffLegendClean {
-  color: #046c4e;
-}
-
-.diffLegendChanged::before,
-.diffLegendBroken::before,
-.diffLegendClean::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  flex: 0 0 auto;
-}
-
-.diffLegendChanged::before {
-  border: 1.5px dashed #0859d4;
-  background-color: rgba(8, 89, 212, 0.14);
-}
-
-.diffLegendBroken::before {
-  border: 1.5px dashed #dc2626;
-  background-color: rgba(220, 38, 38, 0.14);
-}
-
-.diffLegendClean::before {
-  border: 1.5px solid #046c4e;
-  background-color: rgba(4, 108, 78, 0.14);
-}
-
-/* Fixed-height visual stage (312px desktop, 300px mobile) */
 .diffStage {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  height: 312px;
+  height: 316px;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(18, 18, 19, 0.11);
+  border: 1px solid rgba(18, 18, 19, 0.08);
   border-radius: 10px;
   background-color: #fafafc;
 }
@@ -1192,6 +901,29 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Before / After tags on each half of the split */
+.diffSideTag {
+  position: absolute;
+  bottom: 10px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: var(--v2-r-pill);
+  background-color: rgba(29, 29, 31, 0.78);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.diffSideTagBefore {
+  left: 10px;
+}
+
+.diffSideTagAfter {
+  right: 10px;
 }
 
 .diffDivider {
@@ -1212,90 +944,130 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: 2px solid #ffffff;
+  border: 1px solid rgba(18, 18, 19, 0.12);
   border-radius: 50%;
-  background-color: #0859d4;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(8, 89, 212, 0.32), 0 1px 3px rgba(0, 0, 0, 0.18);
+  background-color: #ffffff;
+  color: #0859d4;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   transform: translate(-50%, -50%);
   cursor: ew-resize;
-  transition: transform 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.diffHandle:hover,
+.diffHandle:hover {
+  border-color: #0859d4;
+}
+
 .diffHandle:focus-visible {
-  background-color: #0649b0;
-  transform: translate(-50%, -50%) scale(1.06);
+  border-color: #0859d4;
   outline: 2px solid #0859d4;
   outline-offset: 2px;
 }
 
-/* Bottom quick-jump / status bar: exact 34px height in BOTH modes */
-.diffFooter {
+/* Right pane: What's changed / What's broken tabs */
+.diffSide {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  height: 34px;
-  overflow: hidden;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid rgba(18, 18, 19, 0.06);
 }
 
-.diffPresets {
+.diffNoteTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.diffNoteTab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-}
-
-.diffPresetBtn {
-  box-sizing: border-box;
-  padding: 5px 10px;
-  border: 1px solid rgba(18, 18, 19, 0.08);
-  border-radius: 7px;
-  background-color: #f5f5f7;
-  color: #1d1d1f;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 0;
+  background-color: transparent;
+  color: #525258;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.diffPresetBtn:hover {
-  background-color: #e8e8ed;
+.diffNoteTab:hover {
+  color: #1d1d1f;
 }
 
-.diffPresetActive {
-  border-color: #0859d4;
-  background-color: #eef4ff;
-  color: #0859d4;
+.diffNoteTabActive {
+  color: #1d1d1f;
+  box-shadow: inset 0 -2px 0 #0859d4;
 }
 
-.diffFootNote {
-  overflow: hidden;
-  color: #525258;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.diffNotePanel {
+  padding: 16px;
 }
 
-.diffReadout {
+.diffNotePanel[hidden] {
+  display: none;
+}
+
+.diffNoteList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diffNoteItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #1d1d1f;
+  font-size: 13px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+
+.diffNoteItem .diffSwatch {
+  margin-top: 5px;
+}
+
+/* Swatches match the highlight rings in the view */
+.diffSwatch {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
   flex: 0 0 auto;
-  color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
+  border-radius: 2px;
+}
+
+.diffSwatchChanged {
+  border: 1.5px dashed #0859d4;
+  background-color: rgba(8, 89, 212, 0.1);
+}
+
+.diffSwatchBroken {
+  border: 1.5px dashed #dc2626;
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+.diffSwatchClean {
+  border: 1.5px solid #046c4e;
+  border-radius: 50%;
+  background-color: rgba(4, 108, 78, 0.1);
 }
 
 /* ----------------------------------------------------- miniature scenes */
@@ -1304,8 +1076,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 14px;
   width: 100%;
   height: 100%;
   padding: 12px 14px;
@@ -1410,13 +1182,12 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 12px;
   width: 100%;
   max-width: 344px;
   margin: 0 auto;
-  padding: 10px 12px;
-  flex: 1 1 auto;
+  padding: 12px 14px 14px;
   border: 1px solid #e5e5ea;
   border-radius: 10px;
   background-color: #ffffff;
@@ -1478,13 +1249,16 @@
 }
 
 .sceneCtaZone {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 5px;
   border: 1.5px solid transparent;
   border-radius: 9px;
+}
+
+.sceneBtnRow {
+  position: relative;
 }
 
 .scenePrimaryBtn {
@@ -1500,39 +1274,44 @@
 
 .sceneChatOverlap {
   position: absolute;
-  right: 5px;
-  top: 2px;
-  bottom: 2px;
+  top: -3px;
+  right: 0;
+  bottom: -3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 58%;
-  padding: 0 8px;
-  border: 2px solid #dc2626;
+  width: 52%;
   border-radius: 9px;
   background-color: #1d1d1f;
   color: #ffffff;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-.sceneClearNote {
-  color: #046c4e;
+.sceneNoteGood,
+.sceneNoteBad {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.sceneNoteGood {
+  color: #046c4e;
+}
+
+.sceneNoteBad {
+  color: #b91c1c;
 }
 
 .sceneCard {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  flex: 1 1 auto;
-  padding: 12px 14px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px;
   border: 1px solid #e5e5ea;
   border-radius: 10px;
   background-color: #ffffff;
@@ -1553,11 +1332,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-
-.sceneGridCenter {
-  flex: 1 1 auto;
-  align-content: center;
 }
 
 .sceneTile {
@@ -1623,6 +1397,7 @@
 }
 
 .sceneLinkOk {
+  border: 1px solid transparent;
   background-color: #f5f5f7;
   color: #0859d4;
 }
@@ -1647,6 +1422,7 @@
 
 .sceneToggleOk {
   padding: 3px 9px;
+  border: 1px solid #1d1d1f;
   border-radius: 6px;
   background-color: #1d1d1f;
   color: #ffffff;
@@ -1699,6 +1475,7 @@
 
 .sceneFormBtnOk {
   padding: 4px 9px;
+  border: 1px solid #0859d4;
   border-radius: 5px;
   background-color: #0859d4;
   color: #ffffff;
@@ -1765,16 +1542,10 @@
   background-color: #fef2f2;
 }
 
-.sceneFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  line-height: 1.2;
-  white-space: nowrap;
+/* Center the scene body under its header row */
+.scene > :last-child {
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 .sceneToneBlue {
@@ -1854,35 +1625,73 @@
     padding: 16px;
   }
 
-  .diffGrid {
+  /* Stack the panes: versions as a row of tabs, then the view, then details */
+  .diffCols {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
   }
 
-  .diffLeft,
-  .diffRight {
-    grid-column: span 1;
+  .diffVersions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(18, 18, 19, 0.06);
   }
 
-  .diffRight {
+  .diffPaneLabel {
+    display: none;
+  }
+
+  .diffViewer {
     padding: 14px;
   }
 
   .diffStage {
-    height: 300px;
+    height: 292px;
+  }
+
+  .diffSide {
+    border-top: 1px solid rgba(18, 18, 19, 0.06);
+    border-left: 0;
+  }
+
+  /* Room for the longest list, so switching never moves the page */
+  .diffNoteList {
+    min-height: 52px;
   }
 }
 
 @media (max-width: 639px) {
-  .diffViewerHead {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    min-height: 58px;
+  .diffFrame {
+    padding: 12px;
   }
 
-  .diagText {
-    font-size: 12.5px;
+  .diffSnapBtn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .diffSnapSource {
+    display: none;
+  }
+
+  .diffNoteList {
+    min-height: 90px;
+  }
+
+  .sceneTop {
+    gap: 6px;
+  }
+
+  .sceneBrand {
+    font-size: 11px;
+  }
+
+  .scenePill {
+    padding: 2px 6px;
+    font-size: 10px;
   }
 
   .scene {
@@ -1908,4 +1717,3 @@
     font-size: 10px;
   }
 }
-
