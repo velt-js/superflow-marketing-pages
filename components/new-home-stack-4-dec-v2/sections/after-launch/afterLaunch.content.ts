@@ -73,8 +73,10 @@ export type VisualDiffSnapshot = {
   source: string;
   status: "broken" | "clean";
   statusBadge: string;
-  changed: string;
-  broke: string;
+  /** What changed since the previous snapshot, one item per change. */
+  changed: readonly string[];
+  /** What broke, one item per regression; for a clean snapshot, a single all-clear line. */
+  broke: readonly string[];
   scene: VisualDiffSceneId;
 };
 
@@ -101,8 +103,8 @@ const AGENCIES_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Webflow publish",
       status: "broken",
       statusBadge: "2 issues",
-      changed: "A new promo banner pushes the hero down 84px, and the chat script changed.",
-      broke: "The chat widget covers Book a visit at 390px, and Meta Pixel fires before cookie consent.",
+      changed: ["A promo banner pushes the hero down 84px.", "The chat script changed."],
+      broke: ["The chat widget covers Book a visit at 390px.", "Meta Pixel fires before cookie consent."],
       scene: "agencies-v14",
     },
     {
@@ -114,8 +116,8 @@ const AGENCIES_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Scheduled snapshot",
       status: "clean",
       statusBadge: "Clean",
-      changed: "Your team restored the Austin Clinic link and fixed card spacing.",
-      broke: "0 regressions in mobile layout, links, or cookie consent.",
+      changed: ["Your team restored the Austin Clinic link.", "Your team fixed treatment card spacing."],
+      broke: ["0 regressions in mobile layout, links, or cookie consent."],
       scene: "agencies-v13",
     },
     {
@@ -127,8 +129,8 @@ const AGENCIES_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Client CMS edit",
       status: "broken",
       statusBadge: "1 issue",
-      changed: "The client edited the pricing table in the CMS.",
-      broke: "The Austin Clinic link returns HTTP 404.",
+      changed: ["The client edited the pricing table in the CMS."],
+      broke: ["The Austin Clinic link returns HTTP 404."],
       scene: "agencies-v12",
     },
   ],
@@ -149,8 +151,8 @@ const WEB_TEAMS_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Marketing CMS deploy",
       status: "broken",
       statusBadge: "2 issues",
-      changed: "Marketing changed the tier toggle script in the CMS.",
-      broke: "Request SSO Demo throws a TypeError and won't submit, and toggle contrast fell to 3.1:1.",
+      changed: ["Marketing changed the tier toggle script in the CMS."],
+      broke: ["Request SSO Demo throws a TypeError and won't submit.", "Toggle contrast fell to 3.1:1, below AA."],
       scene: "webteams-v14",
     },
     {
@@ -162,8 +164,8 @@ const WEB_TEAMS_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Scheduled snapshot",
       status: "clean",
       statusBadge: "Clean",
-      changed: "Your team fixed the privacy opt-out link on every EU locale.",
-      broke: "0 regressions in forms, contrast, or EU privacy links.",
+      changed: ["Your team fixed the privacy opt-out link on every EU locale."],
+      broke: ["0 regressions in forms, contrast, or EU privacy links."],
       scene: "webteams-v13",
     },
     {
@@ -175,8 +177,8 @@ const WEB_TEAMS_VISUAL_DIFF: VisualDiffAudienceData = {
       source: "Legal template deploy",
       status: "broken",
       statusBadge: "1 issue",
-      changed: "Legal shipped a new footer template.",
-      broke: "The privacy opt-out link returns HTTP 404 on EU locales.",
+      changed: ["Legal shipped a new footer template."],
+      broke: ["The privacy opt-out link returns HTTP 404 on EU locales."],
       scene: "webteams-v12",
     },
   ],

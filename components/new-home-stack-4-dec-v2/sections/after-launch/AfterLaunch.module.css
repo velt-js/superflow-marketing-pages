@@ -660,7 +660,8 @@
   .picture [data-seq] *,
   .diffSnapBtn,
   .diffModeBtn,
-  .diffHandle {
+  .diffHandle,
+  .diffNoteTab {
     transition: none;
   }
 }
@@ -698,66 +699,45 @@
   transition: background-color var(--v2-d-theme) var(--v2-ease-theme);
 }
 
-/* Snapshot tabs, then the viewer, then the notes */
-.diffStack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.diffLeftHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 30px;
+/* One app window: versions | view | details */
+.diffCols {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr) 272px;
   min-width: 0;
-}
-
-.diffLeftTitle {
-  color: #1d1d1f;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.diffPath {
   overflow: hidden;
-  color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.diffList,
-.diffDiag,
-.diffViewer {
-  box-sizing: border-box;
-  min-width: 0;
   border: 1px solid rgba(18, 18, 19, 0.08);
   border-radius: 12px;
   background-color: #ffffff;
   box-shadow: var(--v2-chip-shadow);
 }
 
-.diffList {
+/* Left pane: versions, newest first */
+.diffVersions {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 8px;
+  border-right: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.diffPaneLabel {
+  padding: 4px 10px 8px;
+  color: #525258;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 }
 
 .diffSnapBtn {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 58px;
-  padding: 10px 16px;
+  padding: 10px;
   border: 0;
+  border-radius: 8px;
   background-color: transparent;
   color: #1d1d1f;
   font-family: inherit;
@@ -766,61 +746,40 @@
   transition: background-color 150ms ease;
 }
 
-.diffSnapBtn + .diffSnapBtn {
-  border-top: 1px solid rgba(18, 18, 19, 0.06);
-}
-
 .diffSnapBtn:hover {
-  background-color: #fafafc;
+  background-color: #f5f5f7;
 }
 
 .diffSnapBtn:focus-visible,
-.diffModeBtn:focus-visible {
+.diffModeBtn:focus-visible,
+.diffNoteTab:focus-visible {
   outline: 2px solid #0859d4;
   outline-offset: -2px;
 }
 
 .diffSnapActive,
 .diffSnapActive:hover {
-  background-color: #f4f7fd;
-  box-shadow: inset 2px 0 0 #0859d4;
+  background-color: #eef3fc;
 }
 
 .diffSnapMain {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.diffSnapTop {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-  color: #1d1d1f;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
 }
 
 .diffSnapVer {
   color: #1d1d1f;
   font-family: var(--v2-font-code);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .diffSnapActive .diffSnapVer {
   color: #0859d4;
-}
-
-.diffSnapTime {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .diffSnapSource {
@@ -852,84 +811,12 @@
   color: #046c4e;
 }
 
-/* Snapshots as tabs across the top */
-.diffTabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.diffTabs .diffSnapBtn + .diffSnapBtn {
-  border-top: 0;
-  border-left: 1px solid rgba(18, 18, 19, 0.06);
-}
-
-.diffTabs .diffSnapActive,
-.diffTabs .diffSnapActive:hover {
-  box-shadow: inset 0 -2px 0 #0859d4;
-}
-
-/* What changed and what broke, side by side under the viewer */
-.diffNotes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.diffNotes .diagSection + .diagSection {
-  border-left: 1px solid rgba(18, 18, 19, 0.06);
-}
-
-.diagSection {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-}
-
-.diagHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.diagLabel {
-  color: #525258;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-
-.diagLabelRed {
-  color: #b91c1c;
-}
-
-.diagLabelGreen {
-  color: #046c4e;
-}
-
-.diagRange {
-  color: #525258;
-  font-family: var(--v2-font-code);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-/* Reserves two lines so switching snapshots never moves the layout */
-.diagText {
-  min-height: 38px;
-  margin: 0;
-  color: #1d1d1f;
-  font-size: 13px;
-  line-height: 19px;
-}
-
-/* Before/after viewer, fixed height in both modes */
+/* Middle pane: the view */
 .diffViewer {
-  margin-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   padding: 16px;
 }
 
@@ -942,11 +829,11 @@
   min-width: 0;
 }
 
-.diffCompareTitle {
+.diffPath {
   overflow: hidden;
-  color: #1d1d1f;
-  font-size: 14px;
-  font-weight: 600;
+  color: #525258;
+  font-family: var(--v2-font-code);
+  font-size: 12px;
   line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -990,88 +877,11 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* Labels for each half of the stage: same height in both modes */
-.diffStrip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 18px;
-  overflow: hidden;
-  color: #525258;
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.diffStripSide {
-  overflow: hidden;
-  min-width: 0;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.diffStripSide strong {
-  margin-right: 2px;
-  color: #1d1d1f;
-  font-weight: 600;
-}
-
-.diffLegend {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  flex: 0 0 auto;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.diffLegendChanged,
-.diffLegendBroken,
-.diffLegendClean {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.diffLegendChanged {
-  color: #0859d4;
-}
-
-.diffLegendBroken {
-  color: #b91c1c;
-}
-
-.diffLegendClean {
-  color: #046c4e;
-}
-
-.diffLegendChanged::before,
-.diffLegendBroken::before,
-.diffLegendClean::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex: 0 0 auto;
-}
-
-.diffLegendChanged::before {
-  border: 1.5px dashed #0859d4;
-}
-
-.diffLegendBroken::before {
-  border: 1.5px dashed #dc2626;
-}
-
-.diffLegendClean::before {
-  border: 1.5px solid #046c4e;
-}
-
 .diffStage {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  height: 300px;
+  height: 316px;
   min-width: 0;
   overflow: hidden;
   border: 1px solid rgba(18, 18, 19, 0.08);
@@ -1091,6 +901,29 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Before / After tags on each half of the split */
+.diffSideTag {
+  position: absolute;
+  bottom: 10px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: var(--v2-r-pill);
+  background-color: rgba(29, 29, 31, 0.78);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.diffSideTagBefore {
+  left: 10px;
+}
+
+.diffSideTagAfter {
+  right: 10px;
 }
 
 .diffDivider {
@@ -1134,6 +967,107 @@
   border-color: #0859d4;
   outline: 2px solid #0859d4;
   outline-offset: 2px;
+}
+
+/* Right pane: What's changed / What's broken tabs */
+.diffSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.diffNoteTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(18, 18, 19, 0.06);
+}
+
+.diffNoteTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 0;
+  background-color: transparent;
+  color: #525258;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.diffNoteTab:hover {
+  color: #1d1d1f;
+}
+
+.diffNoteTabActive {
+  color: #1d1d1f;
+  box-shadow: inset 0 -2px 0 #0859d4;
+}
+
+.diffNotePanel {
+  padding: 16px;
+}
+
+.diffNotePanel[hidden] {
+  display: none;
+}
+
+.diffNoteList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diffNoteItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #1d1d1f;
+  font-size: 13px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+
+.diffNoteItem .diffSwatch {
+  margin-top: 5px;
+}
+
+/* Swatches match the highlight rings in the view */
+.diffSwatch {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+
+.diffSwatchChanged {
+  border: 1.5px dashed #0859d4;
+  background-color: rgba(8, 89, 212, 0.1);
+}
+
+.diffSwatchBroken {
+  border: 1.5px dashed #dc2626;
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+.diffSwatchClean {
+  border: 1.5px solid #046c4e;
+  border-radius: 50%;
+  background-color: rgba(4, 108, 78, 0.1);
 }
 
 /* ----------------------------------------------------- miniature scenes */
@@ -1614,10 +1548,6 @@
   margin-bottom: auto;
 }
 
-.diagText {
-  text-wrap: pretty;
-}
-
 .sceneToneBlue {
   color: #0859d4;
 }
@@ -1695,12 +1625,40 @@
     padding: 16px;
   }
 
+  /* Stack the panes: versions as a row of tabs, then the view, then details */
+  .diffCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diffVersions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(18, 18, 19, 0.06);
+  }
+
+  .diffPaneLabel {
+    display: none;
+  }
+
   .diffViewer {
     padding: 14px;
   }
 
   .diffStage {
     height: 292px;
+  }
+
+  .diffSide {
+    border-top: 1px solid rgba(18, 18, 19, 0.06);
+    border-left: 0;
+  }
+
+  /* Room for the longest list, so switching never moves the page */
+  .diffNoteList {
+    min-height: 52px;
   }
 }
 
@@ -1709,29 +1667,18 @@
     padding: 12px;
   }
 
-  .diffStripTime {
-    display: none;
-  }
-
-  .diffTabs .diffSnapBtn {
+  .diffSnapBtn {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    padding: 10px 12px;
   }
 
-  .diffTabs .diffSnapTime,
-  .diffTabs .diffSnapSource {
+  .diffSnapSource {
     display: none;
   }
 
-  .diffNotes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .diffNotes .diagSection + .diagSection {
-    border-top: 1px solid rgba(18, 18, 19, 0.06);
-    border-left: 0;
+  .diffNoteList {
+    min-height: 90px;
   }
 
   .sceneTop {
@@ -1745,10 +1692,6 @@
   .scenePill {
     padding: 2px 6px;
     font-size: 10px;
-  }
-
-  .diagText {
-    min-height: 57px;
   }
 
   .scene {
