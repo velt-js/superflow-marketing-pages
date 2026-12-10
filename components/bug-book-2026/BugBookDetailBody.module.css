@@ -83,8 +83,8 @@
 
 .headline {
     margin: 0;
-    font-family: var(--font-adamina), Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.18;
     letter-spacing: -0.8px;
@@ -109,7 +109,7 @@
     padding: 26px 30px 26px 62px;
     border-radius: 18px;
     background: #16171a;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     font-size: clamp(21px, 2.6vw, 28px);
     line-height: 1.35;
     letter-spacing: -0.4px;
@@ -122,7 +122,7 @@
     position: absolute;
     top: 10px;
     left: 20px;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     font-size: 54px;
     line-height: 1;
     color: rgba(252, 108, 186, 0.5);
@@ -236,7 +236,7 @@
     margin: 0;
     border-left: 3px solid #433df3;
     padding: 6px 0 6px 22px;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     font-size: 20px;
     line-height: 1.55;
     letter-spacing: -0.2px;
@@ -284,8 +284,8 @@
 
 .relatedHeading {
     margin: 0 0 28px;
-    font-family: var(--font-adamina), Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(26px, 3vw, 34px);
     line-height: 1.15;
     letter-spacing: -0.4px;

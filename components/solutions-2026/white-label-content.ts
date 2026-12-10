@@ -129,4 +129,4 @@ export const FAQ: readonly SolutionFaqEntry[] = [
   },
 ];
 
-export const RELATED_SLUGS: readonly string[] = ["site-care", "web-design-studios"];
+export const RELATED_SLUGS: readonly string[] = ["pre-launch-qa", "web-design-studios"];

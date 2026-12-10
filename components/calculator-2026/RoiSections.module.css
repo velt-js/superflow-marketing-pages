@@ -3,7 +3,7 @@
    serif headings, single #433df3 accent. */
 
 .section {
-    --roi-serif: var(--font-adamina), Georgia, serif;
+    --roi-serif: var(--font-display);
     --roi-display: var(--font-urbanist), system-ui, sans-serif;
     --roi-body: var(--font-poppins), system-ui, sans-serif;
     --roi-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
@@ -40,7 +40,7 @@
 .heading {
     margin: 0;
     font-family: var(--roi-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.08;
     letter-spacing: -0.5px;
@@ -172,7 +172,7 @@
 .costHeading {
     margin: 0;
     font-family: var(--roi-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(26px, 2.6vw, 36px);
     line-height: 1.12;
     letter-spacing: -0.5px;

@@ -312,11 +312,22 @@
 }
 
 .mega3 {
-  width: 680px;
+  width: 720px;
 }
 
 .mega2 {
   width: 640px;
+}
+
+.productMega {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.productRowBottom {
+  padding-top: 8px;
+  border-top: 1px solid var(--v2-line);
 }
 
 .grid2,
@@ -337,6 +348,24 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+}
+
+.columnSpan2 {
+  grid-column: span 2;
+}
+
+.subList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.subGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--v2-sp-15);
   min-width: 0;
 }
 
@@ -410,11 +439,11 @@
   line-height: 1;
 }
 
-/* "All solutions" / "All Integrations": a full-width row under a dotted rule. */
+/* "All solutions" / "All Integrations": a full-width row under a hairline rule. */
 .allRow {
   margin-top: var(--v2-sp-10);
   padding-top: 12px;
-  border-top: 1px dotted var(--v2-line-strong);
+  border-top: 1px solid var(--v2-line);
   border-radius: 0;
 }
 

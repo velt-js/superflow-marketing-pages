@@ -20,8 +20,8 @@
 
 .heading {
     margin: 0;
-    font-family: var(--font-adamina), Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(24px, 2.8vw, 32px);
     line-height: 1.15;
     letter-spacing: -0.4px;
@@ -92,7 +92,7 @@
 
 .quote {
     margin: 0;
-    font-family: var(--font-adamina), Georgia, serif;
+    font-family: var(--font-display);
     font-size: 18px;
     line-height: 1.35;
     letter-spacing: -0.3px;

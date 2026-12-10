@@ -9,7 +9,6 @@ import {
   useState,
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -33,7 +32,6 @@ import {
   SOLUTIONS_LABEL,
   buildSolutionGroups,
   externalLinkProps,
-  solutionIcon,
   type NavMenuGroup,
   type NavMenuLink,
   type SolutionGroup,
@@ -42,10 +40,9 @@ import { ChevronDownIcon } from "@/components/home-2026/HeroIcons";
 import { useSolutionSummaries } from "@/components/solutions-2026/SolutionsChrome";
 import { analytics } from "@/lib/analytics/analytics-service";
 import { AnalyticsEvents, AnalyticsSource } from "@/lib/analytics/events";
-import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
+import { SOLUTIONS_BASE_PATH } from "@/lib/solutions/seed";
 import { useAudience } from "../AudienceContext";
-import { HERO_AUDIENCES } from "../content";
-import { prefersReducedMotion } from "../primitives";
+import { APP_URL, HERO_AUDIENCES } from "../content";
 import s from "./V2Nav.module.css";
 
 /* Every item, label, link and dropdown row comes from SiteNav's exported data,
@@ -93,15 +90,16 @@ function cx(...names: Array<string | false | null | undefined>): string {
 }
 
 /** The leading visual of a row: brand logo, else stroke icon, else nothing. */
-function RowVisual({ link }: { link: NavMenuLink }) {
+function RowVisual({ link, showIcon = true }: { link: NavMenuLink; showIcon?: boolean }) {
   try {
     if (link?.logo) {
       return <Image className={s.logo} src={link.logo} alt="" width={18} height={18} />;
     }
     if (link?.Icon) {
+      const Icon = link.Icon;
       return (
         <span className={s.icon} aria-hidden="true">
-          <link.Icon size={16} />
+          {showIcon ? <Icon size={16} /> : null}
         </span>
       );
     }
@@ -112,11 +110,21 @@ function RowVisual({ link }: { link: NavMenuLink }) {
 }
 
 /** A dropdown or panel row for a SiteNav menu link, with its "$" cue. */
-function MenuRow({ link, className, onNavigate }: { link: NavMenuLink; className: string; onNavigate: () => void }) {
+function MenuRow({
+  link,
+  className,
+  onNavigate,
+  showIcon = true,
+}: {
+  link: NavMenuLink;
+  className: string;
+  onNavigate: () => void;
+  showIcon?: boolean;
+}) {
   try {
     return (
       <a className={className} href={link.href} onClick={onNavigate} {...externalLinkProps(link.href)}>
-        <RowVisual link={link} />
+        <RowVisual link={link} showIcon={showIcon} />
         <span className={s.rowLabel}>{link.label}</span>
         {link.badge ? (
           <span className={s.badge} aria-hidden="true">
@@ -136,11 +144,13 @@ function LinkGroups({
   gridClass,
   rowClass,
   onNavigate,
+  showIcons = true,
 }: {
   groups: readonly NavMenuGroup[];
   gridClass: string;
   rowClass: string;
   onNavigate: () => void;
+  showIcons?: boolean;
 }) {
   try {
     return (
@@ -149,7 +159,13 @@ function LinkGroups({
           <div key={group.heading} className={s.column}>
             <p className={s.groupHeading}>{group.heading}</p>
             {group.links.map((link) => (
-              <MenuRow key={`${group.heading}-${link.label}`} link={link} className={rowClass} onNavigate={onNavigate} />
+              <MenuRow
+                key={`${group.heading}-${link.label}`}
+                link={link}
+                className={rowClass}
+                onNavigate={onNavigate}
+                showIcon={showIcons}
+              />
             ))}
           </div>
         ))}
@@ -160,37 +176,51 @@ function LinkGroups({
   }
 }
 
-/** The Solutions columns (By agency / By job) from the resolved summaries. */
+/** The Solutions columns (By agency / In-house web teams / By industry / By job). */
 function SolutionColumns({
   groups,
   gridClass,
   rowClass,
   onNavigate,
+  twoRow = false,
+  showIcons = true,
 }: {
   groups: readonly SolutionGroup[];
   gridClass: string;
   rowClass: string;
   onNavigate: () => void;
+  twoRow?: boolean;
+  showIcons?: boolean;
 }) {
+  const renderGroup = (group: SolutionGroup) => (
+    <div key={group.id} className={s.column}>
+      <p className={s.groupHeading}>{group.heading}</p>
+      {group.links.map((solution) => {
+        const Icon = solution.Icon;
+        return (
+          <a key={solution.slug} className={rowClass} href={solution.href} onClick={onNavigate}>
+            <span className={s.icon} aria-hidden="true">
+              {showIcons ? <Icon size={16} /> : null}
+            </span>
+            <span className={s.rowLabel}>{solution.navLabel}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
+
   try {
+    if (!twoRow) {
+      return <div className={gridClass}>{groups.map(renderGroup)}</div>;
+    }
+    const topGroups = groups.filter((group) => group.row === 1);
+    const bottomGroups = groups.filter((group) => group.row === 2);
     return (
-      <div className={gridClass}>
-        {groups.map((group) => (
-          <div key={group.kind} className={s.column}>
-            <p className={s.groupHeading}>{group.heading}</p>
-            {group.links.map((solution) => {
-              const Icon = solutionIcon(solution.slug);
-              return (
-                <a key={solution.slug} className={rowClass} href={solutionPath(solution.slug)} onClick={onNavigate}>
-                  <span className={s.icon} aria-hidden="true">
-                    <Icon size={16} />
-                  </span>
-                  <span className={s.rowLabel}>{solution.navLabel}</span>
-                </a>
-              );
-            })}
-          </div>
-        ))}
+      <div className={s.productMega}>
+        {topGroups.length > 0 ? <div className={gridClass}>{topGroups.map(renderGroup)}</div> : null}
+        {bottomGroups.length > 0 ? (
+          <div className={cx(gridClass, s.productRowBottom)}>{bottomGroups.map(renderGroup)}</div>
+        ) : null}
       </div>
     );
   } catch {
@@ -217,9 +247,6 @@ function SolutionColumns({
  *
  * Render it first inside V2Root. The hero clears it with `--v2-nav-h`.
  */
-/** Minimum top clearance under the fixed navbar when scrolling to #hero-scan (px). */
-const HERO_SCROLL_CLEARANCE = 88;
-
 /** Top nav links, omitting the duplicate text Demo link now that Book demo is a primary navbar button. */
 const V2_NAV_ITEMS = NAV_ITEMS.filter((item) => item.label !== "Demo");
 
@@ -239,7 +266,6 @@ export default function V2Nav() {
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
-  const focusRafRef = useRef<number>(0);
   /* Set when the open dropdown was opened by hover, so a click on its trigger
      pins it open instead of closing it straight away. */
   const openedByHoverRef = useRef(false);
@@ -251,15 +277,6 @@ export default function V2Nav() {
   const triggerId = (label: string) => `${baseId}-trigger-${label.toLowerCase()}`;
   const cardId = (label: string) => `${baseId}-card-${label.toLowerCase()}`;
   const accordionId = (label: string) => `${baseId}-accordion-${label.toLowerCase()}`;
-
-  useEffect(() => {
-    return () => {
-      if (focusRafRef.current) {
-        window.cancelAnimationFrame(focusRafRef.current);
-        focusRafRef.current = 0;
-      }
-    };
-  }, []);
 
   function handleDemoClick(closeMenu = false) {
     if (closeMenu) closeMobileMenu();
@@ -273,7 +290,7 @@ export default function V2Nav() {
     }
   }
 
-  function handleScanClick(event: ReactMouseEvent<HTMLAnchorElement>, closeMenu = false) {
+  function handleScanClick(closeMenu = false) {
     if (closeMenu) closeMobileMenu();
     try {
       analytics.trackEvent(AnalyticsEvents.NAV_CTA_CLICKED, {
@@ -283,73 +300,6 @@ export default function V2Nav() {
     } catch {
       // Analytics errors must never block navigation.
     }
-
-    const target = document.getElementById("hero-scan");
-    if (!target) return;
-    event.preventDefault();
-
-    const reduced = prefersReducedMotion();
-    const rect = target.getBoundingClientRect();
-    const armedTrack = target.closest<HTMLElement>("[data-armed]");
-    const sticky = armedTrack?.firstElementChild as HTMLElement | null;
-
-    let top: number;
-    if (armedTrack && sticky) {
-      const trackTop = window.scrollY + armedTrack.getBoundingClientRect().top;
-      const offsetInSticky = rect.top - sticky.getBoundingClientRect().top;
-      const maxUnscannedScroll = trackTop + Math.max(0, sticky.offsetHeight - window.innerHeight);
-      const desiredTop = Math.max(
-        0,
-        trackTop + offsetInSticky - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
-      );
-      top = Math.min(desiredTop, maxUnscannedScroll);
-    } else {
-      top = Math.max(
-        0,
-        window.scrollY + rect.top - Math.max(HERO_SCROLL_CLEARANCE, (window.innerHeight - rect.height) / 2),
-      );
-    }
-
-    const targetTop = Math.round(top);
-    window.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
-
-    const input = target.querySelector<HTMLInputElement>("input");
-    if (!input) return;
-
-    const canFocusNow = () => {
-      const style = window.getComputedStyle(input);
-      return style.visibility !== "hidden" && style.display !== "none";
-    };
-
-    if (focusRafRef.current) {
-      window.cancelAnimationFrame(focusRafRef.current);
-      focusRafRef.current = 0;
-    }
-
-    if ((reduced || Math.abs(window.scrollY - targetTop) <= 8) && canFocusNow()) {
-      input.focus({ preventScroll: true });
-      return;
-    }
-
-    let started: number | null = null;
-    const pollFocus = (now: number) => {
-      if (started === null) started = now;
-      const arrived = Math.abs(window.scrollY - targetTop) <= 8;
-      if (arrived && canFocusNow()) {
-        input.focus({ preventScroll: true });
-        focusRafRef.current = 0;
-        return;
-      }
-      if (now - started > 1800) {
-        if (Math.abs(window.scrollY - targetTop) <= 80 && canFocusNow()) {
-          input.focus({ preventScroll: true });
-        }
-        focusRafRef.current = 0;
-        return;
-      }
-      focusRafRef.current = window.requestAnimationFrame(pollFocus);
-    };
-    focusRafRef.current = window.requestAnimationFrame(pollFocus);
   }
 
   /* ------------------------------------------------------------- scrolled */
@@ -641,20 +591,44 @@ export default function V2Nav() {
       shape: "mega3",
       align: "start",
       desktop: (
-        <div className={s.grid3}>
-          {FEATURE_GROUPS.map((group) => (
-            <div key={group.heading} className={s.column}>
-              <p className={s.groupHeading}>{group.heading}</p>
-              {group.links.map((link) => (
-                <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
-                  <span className={s.icon} aria-hidden="true">
-                    <link.Icon size={16} />
-                  </span>
-                  <span className={s.rowLabel}>{link.label}</span>
-                </a>
-              ))}
-            </div>
-          ))}
+        <div className={s.productMega}>
+          <div className={s.grid3}>
+            {FEATURE_GROUPS.filter((group) => (group.row ?? 1) === 1).map((group) => (
+              <div
+                key={group.heading}
+                className={cx(s.column, group.columns === 2 && s.columnSpan2)}
+              >
+                <p className={s.groupHeading}>{group.heading}</p>
+                <div className={group.columns === 2 ? s.subGrid2 : s.subList}>
+                  {group.links.map((link) => (
+                    <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
+                      <span className={s.icon} aria-hidden="true">
+                        {openDropdown === PRODUCT_LABEL ? <link.Icon size={16} /> : null}
+                      </span>
+                      <span className={s.rowLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={cx(s.grid3, s.productRowBottom)}>
+            {FEATURE_GROUPS.filter((group) => group.row === 2).map((group) => (
+              <div key={group.heading} className={s.column}>
+                <p className={s.groupHeading}>{group.heading}</p>
+                <div className={s.subList}>
+                  {group.links.map((link) => (
+                    <a key={link.href} className={s.row} href={link.href} onClick={closeDropdown}>
+                      <span className={s.icon} aria-hidden="true">
+                        {openDropdown === PRODUCT_LABEL ? <link.Icon size={16} /> : null}
+                      </span>
+                      <span className={s.rowLabel}>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ),
       mobile: FEATURE_GROUPS.map((group) => (
@@ -681,7 +655,14 @@ export default function V2Nav() {
       align: "start",
       desktop: (
         <>
-          <SolutionColumns groups={solutionGroups} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />
+          <SolutionColumns
+            groups={solutionGroups}
+            gridClass={s.grid2}
+            rowClass={s.row}
+            onNavigate={closeDropdown}
+            twoRow
+            showIcons={openDropdown === SOLUTIONS_LABEL}
+          />
           <a className={cx(s.row, s.allRow)} href={SOLUTIONS_BASE_PATH} onClick={closeDropdown}>
             <span className={s.rowLabel}>{SOLUTIONS_ALL_LABEL}</span>
           </a>
@@ -702,7 +683,13 @@ export default function V2Nav() {
       shape: "list",
       align: "start",
       desktop: ASSET_LINKS.map((link) => (
-        <MenuRow key={link.href} link={link} className={s.row} onNavigate={closeDropdown} />
+        <MenuRow
+          key={link.href}
+          link={link}
+          className={s.row}
+          onNavigate={closeDropdown}
+          showIcon={openDropdown === ASSETS_LABEL}
+        />
       )),
       mobile: (
         <div className={s.column}>
@@ -719,7 +706,13 @@ export default function V2Nav() {
       align: "start",
       desktop: (
         <>
-          <LinkGroups groups={INTEGRATION_GROUPS} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />
+          <LinkGroups
+            groups={INTEGRATION_GROUPS}
+            gridClass={s.grid2}
+            rowClass={s.row}
+            onNavigate={closeDropdown}
+            showIcons={openDropdown === INTEGRATIONS_LABEL}
+          />
           <a className={cx(s.row, s.allRow)} href={INTEGRATIONS_INDEX_HREF} onClick={closeDropdown}>
             <span className={s.rowLabel}>{INTEGRATIONS_ALL_LABEL}</span>
           </a>
@@ -739,7 +732,15 @@ export default function V2Nav() {
       ariaLabel: `${RESOURCES_LABEL} links`,
       shape: "group",
       align: "end",
-      desktop: <LinkGroups groups={RESOURCE_GROUPS} gridClass={s.grid2} rowClass={s.row} onNavigate={closeDropdown} />,
+      desktop: (
+        <LinkGroups
+          groups={RESOURCE_GROUPS}
+          gridClass={s.grid2}
+          rowClass={s.row}
+          onNavigate={closeDropdown}
+          showIcons={openDropdown === RESOURCES_LABEL}
+        />
+      ),
       mobile: <LinkGroups groups={RESOURCE_GROUPS} gridClass={s.mStack} rowClass={s.mRow} onNavigate={closeMobileMenu} />,
     },
   ];
@@ -823,14 +824,14 @@ export default function V2Nav() {
               >
                 Book demo
               </Link>
-              <Link
-                href="/#hero-scan"
+              <a
+                href={APP_URL}
                 className={s.ctaScan}
-                onClick={(event) => handleScanClick(event, false)}
+                onClick={() => handleScanClick(false)}
                 tabIndex={isMenuOpen ? -1 : undefined}
               >
                 Scan free
-              </Link>
+              </a>
               <button
                 type="button"
                 ref={toggleRef}
@@ -887,9 +888,9 @@ export default function V2Nav() {
                   <Link href={activeAudience.demoHref} className={s.ctaDemo} onClick={() => handleDemoClick(true)}>
                     Book demo
                   </Link>
-                  <Link href="/#hero-scan" className={s.ctaScan} onClick={(event) => handleScanClick(event, true)}>
+                  <a href={APP_URL} className={s.ctaScan} onClick={() => handleScanClick(true)}>
                     Scan free
-                  </Link>
+                  </a>
                 </div>
               </>
             ) : null}

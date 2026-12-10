@@ -16,12 +16,17 @@
     --radius-pill: 9999px;
     --radius-card: 24px;
 
-    --font-poppins: "Poppins", system-ui, sans-serif;
-    --font-urbanist: "Urbanist", system-ui, sans-serif;
+    --font-display: var(--v2-font-dm), "DM Sans", system-ui, sans-serif;
+    --font-sans: var(--v2-font-inter), "Inter", system-ui, sans-serif;
+    --font-mono: var(--v2-font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --font-poppins: var(--v2-font-inter), "Inter", system-ui, sans-serif;
+    --font-urbanist: var(--v2-font-inter), "Inter", system-ui, sans-serif;
+    --font-adamina: var(--v2-font-dm), "DM Sans", system-ui, sans-serif;
 }
 
 html {
     scroll-behavior: smooth;
+    font-optical-sizing: auto;
 }
 
 @utility container-page {

@@ -156,7 +156,7 @@
 }
 
 .siteLogo {
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 16px;
 }
 
@@ -170,7 +170,7 @@
   position: absolute;
   left: 36px;
   top: 80px;
-  font-family: var(--font-adamina), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 36px;
   line-height: 1.15;
   letter-spacing: -0.8px;

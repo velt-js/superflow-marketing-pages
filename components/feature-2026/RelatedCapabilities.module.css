@@ -5,7 +5,7 @@
  */
 
 .section {
-    --rc-serif: var(--font-adamina), Georgia, serif;
+    --rc-serif: var(--font-display);
     --rc-display: var(--font-urbanist), system-ui, sans-serif;
     --rc-body: var(--font-poppins), system-ui, sans-serif;
     --rc-ink: #16171a;
@@ -38,7 +38,7 @@
 .heading {
     margin: 0 0 40px;
     font-family: var(--rc-serif);
-    font-weight: 400;
+    font-weight: 600;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.08;
     letter-spacing: -0.5px;

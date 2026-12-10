@@ -3,7 +3,7 @@
    #ececf1 hairline, 20px radius, serif headings, single #433df3 accent. */
 
 .section {
-    --md5-serif: var(--font-adamina), Georgia, serif;
+    --md5-serif: var(--font-display);
     --md5-display: var(--font-urbanist), system-ui, sans-serif;
     --md5-body: var(--font-poppins), system-ui, sans-serif;
     --md5-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;

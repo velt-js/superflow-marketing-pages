@@ -42,8 +42,8 @@
 .heading {
   margin: 0;
   max-width: 30rem;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
   line-height: 1.2;
   letter-spacing: -0.03em;

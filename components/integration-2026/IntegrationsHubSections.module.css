@@ -17,7 +17,7 @@
   --int-magenta: #e5389f;
   --int-amber: #fe8801;
 
-  --int-font-serif: var(--font-adamina), Georgia, serif;
+  --int-font-serif: var(--font-display);
   --int-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --int-font-body: Inter, var(--font-poppins), var(--font-urbanist), system-ui, sans-serif;
   --int-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -55,7 +55,7 @@
 .display {
   margin: 0;
   font-family: var(--int-font-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(32px, 4vw, 50px);
   line-height: 1.1;
   letter-spacing: -1.4px;
@@ -1121,7 +1121,7 @@
   margin: 0;
   max-width: 13ch;
   font-family: var(--int-font-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(30px, 3.4vw, 46px);
   line-height: 1.05;
   letter-spacing: -1.3px;

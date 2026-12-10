@@ -20,9 +20,9 @@
 
   /* Font stacks. Urbanist and Adamina are loaded by the app layout;
      Geist Mono (labels) is NOT loaded, so it falls back to system mono. */
-  --hero-font-display: var(--font-adamina), Georgia, serif;
+  --hero-font-display: var(--font-display);
   --hero-font-ui: var(--font-urbanist), system-ui, sans-serif;
-  --hero-font-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
+  --hero-font-mono: var(--font-mono);
 
   --hero-max-width: 1204px;
   --hero-gutter: 40px;
@@ -132,12 +132,12 @@
 .headline {
   margin: 0;
   font-family: var(--hero-font-display);
-  font-weight: 400;
+  font-weight: 700;
   /* Modest ~15% bump over the original clamp(40px, 4.4vw, 60px). All three
      stops scale together so the fluid mobile→desktop ramp stays balanced and
      the (now single, centered) headline never overflows small screens. */
   font-size: clamp(46px, 5vw, 70px);
-  line-height: 1.2;
+  line-height: 1.12;
   letter-spacing: -1.8px;
   color: #ffffff;
 }

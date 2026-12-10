@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import { JsonLd } from "@/app/_seo/JsonLd";
@@ -11,6 +10,7 @@ import {
   buildOrganizationSchema,
   buildWebSiteSchema,
 } from "@/app/_seo/schema";
+import { v2DmSans, v2Inter, v2Mono } from "@/components/new-home-stack-4-dec-v2/fonts";
 import { AmplitudePageView } from "@/components/scripts/AmplitudePageView";
 import { SolutionsChromeProvider } from "@/components/solutions-2026/SolutionsChrome";
 import { resolveSolutionSummaries } from "@/lib/solutions/resolve";
@@ -21,56 +21,10 @@ import {
 } from "@/components/scripts/ThirdPartyScripts";
 import { WebMcpProvider } from "@/components/webmcp/WebMcpProvider";
 
-// Fonts are self-hosted from app/fonts rather than fetched with
-// next/font/google.
-//
-// next/font/google downloads the woff2 files from fonts.gstatic.com during
-// the build, so every deploy depends on Google's CDN still serving the exact
-// file URLs Next resolved earlier. On 2026-08-12 that broke: Google converted
-// Urbanist to a variable font and deleted the eight static instances the
-// build cache still pointed at. Eight dead URLs became eight "Module not
-// found" errors and the build failed on a repo nobody had touched.
-//
-// Serving the files from the repo removes the build-time network dependency,
-// and removes the fonts.gstatic.com connection from the critical path at
-// runtime as well.
-//
-// To refresh: see app/fonts/README.md.
-
-const poppins = localFont({
-  src: [
-    { path: "./fonts/poppins-300.woff2", weight: "300", style: "normal" },
-    { path: "./fonts/poppins-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
-  ],
-  display: "swap",
-  preload: false,
-  variable: "--font-poppins",
-});
-
-// One file covers the whole weight range. Google serves the same variable
-// binary for every weight you ask for, so the previous four-weight request
-// downloaded one 27KB file four times over.
-const urbanist = localFont({
-  src: "./fonts/urbanist-variable.woff2",
-  weight: "100 900",
-  style: "normal",
-  display: "swap",
-  preload: false,
-  variable: "--font-urbanist",
-});
-
-// Serif display face for the 2026 homepage headings (single weight).
-const adamina = localFont({
-  src: "./fonts/adamina-400.woff2",
-  weight: "400",
-  style: "normal",
-  display: "swap",
-  preload: false,
-  variable: "--font-adamina",
-});
+// Site-wide typography runs on one self-hosted sans + mono family
+// (DM Sans display, Inter UI/body, JetBrains Mono labels) defined in
+// components/new-home-stack-4-dec-v2/fonts.ts so every route shares the same
+// prebuilt woff2 files with zero external Google Fonts CDN dependency.
 
 // Site-wide fallbacks, taken verbatim from the homepage positioning in
 // app/_seo/schema.ts. These apply to the homepage (which shares the root
@@ -153,9 +107,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${urbanist.variable} ${adamina.variable}`}
+      className={`${v2Inter.variable} ${v2DmSans.variable} ${v2Mono.variable}`}
     >
-      <body className={poppins.className} style={{ overflowX: "hidden" }}>
+      <body className={v2Inter.className} style={{ overflowX: "hidden" }}>
         <GtmNoScript />
         <JsonLd id="ld-organization" data={ORGANIZATION_SCHEMA} />
         <JsonLd id="ld-website" data={WEBSITE_SCHEMA} />

@@ -139,7 +139,13 @@ export const URL_EMPTY_MESSAGE = "Please enter your website URL.";
 export const URL_INVALID_MESSAGE = "That doesn't look like a valid URL. Try something like yourwebsite.com.";
 
 /**
- * Where the hero form sends the URL, and where the nav pill points. The same
- * address HeroUrlForm hands off to (components/home-2026/HeroUrlForm.tsx).
+ * Direct destination for standalone Scan free / Start free CTAs without an
+ * inline URL input box.
+ */
+export const APP_URL = "https://app.usesuperflow.com";
+
+/**
+ * Where the inline URL-entry forms (HeroForm / HeroUrlForm) send the submitted
+ * website URL query param.
  */
 export const START_APP_URL = "https://app.usesuperflow.com/start";

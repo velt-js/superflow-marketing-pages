@@ -8,7 +8,7 @@
 
 .hero {
   --uch-card: #feffff;
-  --uch-font-display: var(--font-adamina), Georgia, serif;
+  --uch-font-display: var(--font-display);
   --uch-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --uch-font-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
   /* Height of the fixed SiteNav overlay; reserved as top padding so hero
@@ -72,7 +72,7 @@
 .headline {
   margin: 0;
   font-family: var(--uch-font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(38px, 5vw, 58px);
   line-height: 1.16;
   letter-spacing: -1.4px;

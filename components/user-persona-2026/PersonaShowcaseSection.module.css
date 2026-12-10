@@ -3,7 +3,7 @@
    hairline border, tuned to a bigger radius for a full-width media block. */
 
 .section {
-  --ps-serif: var(--font-adamina), Georgia, serif;
+  --ps-serif: var(--font-display);
   --ps-ink: #16171a;
   --ps-accent: #433df3;
 
@@ -35,7 +35,7 @@
   max-width: 820px;
   text-align: center;
   font-family: var(--ps-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(28px, 3.6vw, 42px);
   line-height: 1.2;
   letter-spacing: -0.5px;

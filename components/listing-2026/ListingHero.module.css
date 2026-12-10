@@ -6,7 +6,7 @@
 .hero {
   --lh-ink: #1e1e1f;
   --lh-card: #feffff;
-  --lh-font-display: var(--font-adamina), Georgia, serif;
+  --lh-font-display: var(--font-display);
   --lh-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --lh-font-body: var(--font-poppins), system-ui, sans-serif;
   --lh-max-width: 720px;
@@ -84,7 +84,7 @@
 .headline {
   margin: 0;
   font-family: var(--lh-font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(34px, 4.6vw, 52px);
   line-height: 1.16;
   letter-spacing: -1.4px;

@@ -20,7 +20,7 @@
   --mon-magenta: #e5389f;
   --mon-red: #f62b54;
 
-  --mon-font-serif: var(--font-adamina), Georgia, serif;
+  --mon-font-serif: var(--font-display);
   --mon-font-ui: var(--font-urbanist), system-ui, sans-serif;
   --mon-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -59,7 +59,7 @@
 .display {
   margin: 0;
   font-family: var(--mon-font-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(32px, 4vw, 50px);
   line-height: 1.1;
   letter-spacing: -1.4px;
@@ -385,7 +385,7 @@
 .unlockTitle {
   margin: 0;
   font-family: var(--mon-font-serif);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 24px;
   line-height: 1.15;
   letter-spacing: -0.6px;

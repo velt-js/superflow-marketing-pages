@@ -141,9 +141,9 @@ const JOB_CARDS: SolutionCard[] = [
     ),
   },
   {
-    id: "site-care",
-    label: "Site care",
-    href: "/solutions/site-care",
+    id: "site-monitoring",
+    label: "Site monitoring",
+    href: "/monitoring",
     tint: "#f2fbf8",
     iconColor: "#1a9a7a",
     icon: (

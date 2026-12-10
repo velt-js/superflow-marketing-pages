@@ -16,7 +16,7 @@
     --dh-card: #feffff;
     --dh-ink: #16171a;
     --dh-muted: #6b7079;
-    --dh-serif: var(--font-adamina), Georgia, serif;
+    --dh-serif: var(--font-display);
     --dh-display: var(--font-urbanist), system-ui, sans-serif;
     --dh-body: var(--font-poppins), system-ui, sans-serif;
     --dh-mono: ui-monospace, "Geist Mono", "SFMono-Regular", Menlo, monospace;
@@ -232,7 +232,7 @@
     margin: 0;
     max-width: 900px;
     font-family: var(--dh-serif);
-    font-weight: 400;
+    font-weight: 700;
     font-size: clamp(36px, 4.8vw, 54px);
     line-height: 1.16;
     letter-spacing: -1.4px;

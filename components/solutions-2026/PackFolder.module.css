@@ -125,8 +125,8 @@
 
 .packName {
   margin: 0;
-  font-family: var(--font-adamina), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 30px;
   line-height: 1.2;
   letter-spacing: -0.6px;

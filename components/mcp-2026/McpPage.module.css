@@ -1,0 +1,1284 @@
+/* Superflow Product MCP feature page (/mcp).
+   Clean, scannable light-canvas layout matching Superflow v2 (#ffffff / #fafafa,
+   #09090b ink, #1760ff accent, #e4e4e8 hairlines, WCAG 2.1 AA contrast). */
+
+.page {
+  --mcp-bg: #ffffff;
+  --mcp-surface: #fafafa;
+  --mcp-surface-2: #f4f4f6;
+  --mcp-ink: #09090b;
+  --mcp-body: #3f3f46;
+  --mcp-secondary: #52525b;
+  --mcp-meta: #5c5c62;
+  --mcp-accent: #1760ff;
+  --mcp-accent-hover: #0d4fd6;
+  --mcp-accent-soft: #eff5ff;
+  --mcp-accent-ink: #0d4fd6;
+  --mcp-green-soft: #eaf8f1;
+  --mcp-green-ink: #0a6640;
+  --mcp-line: #e4e4e8;
+  --mcp-line-soft: #ececf0;
+  --mcp-line-strong: #d4d4dc;
+  --mcp-term-bg: #0b0d12;
+  --mcp-term-bar: #131620;
+  --mcp-term-border: #232838;
+  --mcp-term-ink: #f4f5f7;
+  --mcp-term-muted: #b4bac7;
+  --mcp-term-blue: #93c5fd;
+  --mcp-term-green: #6ee7b7;
+  --mcp-term-amber: #fde68a;
+  --mcp-font-hero: var(
+    --v2-font-hero,
+    "DM Sans",
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif
+  );
+  --mcp-font-sans: var(
+    --v2-font-sans,
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif
+  );
+  --mcp-font-code: var(
+    --v2-font-code,
+    "JetBrains Mono",
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace
+  );
+
+  width: 100%;
+  background: var(--mcp-bg);
+  color: var(--mcp-ink);
+  font-family: var(--mcp-font-sans);
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.band {
+  width: 100%;
+  padding: 48px 0;
+  background: var(--mcp-bg);
+  scroll-margin-top: 96px;
+}
+
+.bandAlt {
+  width: 100%;
+  padding: 48px 0;
+  background: var(--mcp-surface);
+  border-top: 1px solid var(--mcp-line);
+  border-bottom: 1px solid var(--mcp-line);
+  scroll-margin-top: 96px;
+}
+
+/* --- Hero band ----------------------------------------------------------- */
+
+.heroBand {
+  position: relative;
+  overflow: hidden;
+  background: var(--mcp-bg);
+  border-bottom: 1px solid var(--mcp-line);
+}
+
+.dotGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(9, 9, 11, 0.13) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 14px 14px;
+}
+
+.dotFade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.8) 68%,
+    #ffffff 100%
+  );
+}
+
+.heroInner {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 16px 40px;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.heroLeft {
+  min-width: 0;
+}
+
+.eyebrowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--mcp-accent-soft);
+  border: 1px solid #d5e4ff;
+  color: var(--mcp-accent-ink);
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mcp-accent);
+  flex-shrink: 0;
+}
+
+.heroTitle {
+  margin: 16px 0 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--mcp-ink);
+}
+
+.heroSubhead {
+  margin: 14px 0 0;
+  max-width: 500px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--mcp-secondary);
+}
+
+.heroActions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btnPrimary,
+.btnSecondary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 17px;
+  border-radius: 10px;
+  font-family: var(--mcp-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.btnPrimary {
+  background: var(--mcp-accent);
+  color: #ffffff;
+  border: 1px solid var(--mcp-accent);
+}
+
+.btnPrimary:hover {
+  background: var(--mcp-accent-hover);
+  border-color: var(--mcp-accent-hover);
+}
+
+.btnSecondary {
+  background: var(--mcp-bg);
+  color: var(--mcp-ink);
+  border: 1px solid var(--mcp-line-strong);
+}
+
+.btnSecondary:hover {
+  background: var(--mcp-surface-2);
+  border-color: #b4b4c0;
+}
+
+.btnGhost {
+  background: transparent;
+  color: var(--mcp-accent);
+  border: 1px solid transparent;
+  padding: 10px 8px;
+}
+
+.btnGhost:hover {
+  color: var(--mcp-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.btnPrimary:focus-visible,
+.btnSecondary:focus-visible,
+.btnGhost:focus-visible {
+  outline: 2px solid var(--mcp-accent);
+  outline-offset: 2px;
+}
+
+/* --- Hero Interactive Terminal Preview ----------------------------------- */
+
+.heroRight {
+  min-width: 0;
+}
+
+.terminalCard {
+  border-radius: 16px;
+  background: var(--mcp-term-bg);
+  border: 1px solid var(--mcp-term-border);
+  box-shadow: 0 20px 44px rgba(9, 9, 11, 0.14);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.terminalTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--mcp-term-bar);
+  border-bottom: 1px solid var(--mcp-term-border);
+}
+
+.terminalDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.termDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #33394a;
+}
+
+.terminalMeta {
+  margin-left: 6px;
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  color: var(--mcp-term-muted);
+}
+
+.terminalTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.terminalTab {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mcp-term-muted);
+  font-family: var(--mcp-font-code);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.terminalTab:hover {
+  color: var(--mcp-term-ink);
+}
+
+.terminalTabActive {
+  background: var(--mcp-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.terminalTab:focus-visible {
+  outline: 2px solid var(--mcp-term-blue);
+  outline-offset: 1px;
+}
+
+.terminalBody {
+  padding: 15px 16px;
+  font-family: var(--mcp-font-code);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mcp-term-ink);
+  min-height: 248px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.termPromptRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--mcp-term-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.termPromptCaret {
+  color: var(--mcp-term-blue);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.termLines {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.termLine {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.termLabel {
+  font-weight: 600;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.termLabelTool {
+  color: var(--mcp-term-blue);
+}
+
+.termLabelResult {
+  color: var(--mcp-term-ink);
+}
+
+.termLabelFinding {
+  color: var(--mcp-term-amber);
+}
+
+.termLabelOk {
+  color: var(--mcp-term-green);
+}
+
+.termDetail {
+  color: var(--mcp-term-muted);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.termFooter {
+  padding-top: 9px;
+  border-top: 1px solid var(--mcp-term-border);
+  font-family: var(--mcp-font-sans);
+  font-size: 12px;
+  color: var(--mcp-term-muted);
+}
+
+/* --- MCP Client Strip ---------------------------------------------------- */
+
+.clientStrip {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mcp-line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.clientStripLabel {
+  margin: 0;
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--mcp-meta);
+}
+
+.clientList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.clientChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mcp-ink);
+}
+
+/* --- Shared Section Headers ---------------------------------------------- */
+
+.sectionHeader {
+  max-width: 640px;
+}
+
+.sectionHeaderCenter {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sectionEyebrow {
+  margin: 0;
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mcp-accent);
+}
+
+.sectionHeading {
+  margin: 6px 0 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--mcp-ink);
+}
+
+.sectionSubhead {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--mcp-secondary);
+}
+
+/* --- Flagship 6 Use Cases (Compact 3x2 Grid) ----------------------------- */
+
+.useCaseGrid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.useCaseCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 14px;
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-line);
+  padding: 18px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.useCaseCard:hover {
+  border-color: var(--mcp-line-strong);
+  box-shadow: 0 8px 22px rgba(9, 9, 11, 0.05);
+}
+
+.useCaseTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.useCaseNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--mcp-accent-soft);
+  color: var(--mcp-accent-ink);
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.useCaseTag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--mcp-surface-2);
+  border: 1px solid var(--mcp-line);
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mcp-secondary);
+}
+
+.useCaseTitle {
+  margin: 12px 0 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--mcp-ink);
+}
+
+.useCaseDesc {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--mcp-secondary);
+}
+
+.promptBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+}
+
+.promptText {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--mcp-font-code);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--mcp-body);
+  overflow-wrap: anywhere;
+}
+
+.copyBtnLight {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--mcp-line-strong);
+  background: var(--mcp-bg);
+  color: var(--mcp-ink);
+  font-family: var(--mcp-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.copyBtnLight:hover {
+  background: var(--mcp-ink);
+  border-color: var(--mcp-ink);
+  color: #ffffff;
+}
+
+.copyBtnLightCopied {
+  background: var(--mcp-green-soft);
+  border-color: #9de2c2;
+  color: var(--mcp-green-ink);
+}
+
+.copyBtnLight:focus-visible {
+  outline: 2px solid var(--mcp-accent);
+  outline-offset: 2px;
+}
+
+/* --- Connect in 30 Seconds Switcher -------------------------------------- */
+
+.setupShell {
+  margin-top: 22px;
+}
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tabButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--mcp-line);
+  background: var(--mcp-bg);
+  color: var(--mcp-secondary);
+  font-family: var(--mcp-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.tabButton:hover {
+  color: var(--mcp-ink);
+  border-color: var(--mcp-line-strong);
+}
+
+.tabButtonActive {
+  background: var(--mcp-ink);
+  color: #ffffff;
+  border-color: var(--mcp-ink);
+  font-weight: 600;
+}
+
+.tabButtonActive:hover {
+  color: #ffffff;
+  border-color: var(--mcp-ink);
+}
+
+.tabButton:focus-visible {
+  outline: 2px solid var(--mcp-accent);
+  outline-offset: 2px;
+}
+
+.setupPanel {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-line);
+  padding: 16px 18px;
+}
+
+.setupPanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.setupContext {
+  font-family: var(--mcp-font-code);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mcp-secondary);
+  overflow-wrap: anywhere;
+}
+
+.badgeBlue,
+.badgeGreen,
+.badgeNeutral {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-family: var(--mcp-font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badgeBlue {
+  background: var(--mcp-accent-soft);
+  color: var(--mcp-accent-ink);
+}
+
+.badgeGreen {
+  background: var(--mcp-green-soft);
+  color: var(--mcp-green-ink);
+}
+
+.badgeNeutral {
+  background: var(--mcp-surface-2);
+  border: 1px solid var(--mcp-line);
+  color: var(--mcp-secondary);
+}
+
+.codeBox {
+  border-radius: 11px;
+  background: var(--mcp-term-bg);
+  border: 1px solid var(--mcp-term-border);
+  padding: 13px 15px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.codePre {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mcp-font-code);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mcp-term-ink);
+}
+
+.copyBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--mcp-term-ink);
+  font-family: var(--mcp-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.copyBtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.copyBtnCopied {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(110, 231, 183, 0.5);
+  color: var(--mcp-term-green);
+}
+
+.copyBtn:focus-visible {
+  outline: 2px solid var(--mcp-term-blue);
+  outline-offset: 2px;
+}
+
+.setupNote {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--mcp-secondary);
+}
+
+.endpointRow {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mcp-line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.endpointItem {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.endpointLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mcp-meta);
+}
+
+.endpointCode {
+  font-family: var(--mcp-font-code);
+  font-size: 12px;
+  color: var(--mcp-ink);
+  overflow-wrap: anywhere;
+}
+
+/* --- Playbooks Strip + 104 Tools Explorer -------------------------------- */
+
+.playbookStrip {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.playbookCard {
+  min-width: 0;
+  border-radius: 13px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+  padding: 14px 16px;
+}
+
+.playbookHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.playbookCmd {
+  font-family: var(--mcp-font-code);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mcp-accent);
+}
+
+.playbookDesc {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mcp-secondary);
+}
+
+.toolsShell {
+  margin-top: 24px;
+}
+
+.toolsPanel {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+  padding: 16px;
+}
+
+.toolsGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.toolCard {
+  min-width: 0;
+  border-radius: 10px;
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-line);
+  padding: 12px 14px;
+}
+
+.toolCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toolName {
+  font-family: var(--mcp-font-code);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mcp-ink);
+  overflow-wrap: anywhere;
+}
+
+.modeRead,
+.modeWrite {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-family: var(--mcp-font-code);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.modeRead {
+  background: var(--mcp-green-soft);
+  color: var(--mcp-green-ink);
+}
+
+.modeWrite {
+  background: var(--mcp-accent-soft);
+  color: var(--mcp-accent-ink);
+}
+
+.toolSummary {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mcp-secondary);
+}
+
+.toolsPanelFoot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mcp-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mcp-secondary);
+}
+
+.inlineLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mcp-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.inlineLink:hover {
+  color: var(--mcp-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --- Security Guardrails & Plan Strip ------------------------------------ */
+
+.guardrailGrid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.guardrailCard {
+  min-width: 0;
+  border-radius: 13px;
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-line);
+  padding: 16px;
+}
+
+.guardrailTitle {
+  margin: 10px 0 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--mcp-ink);
+}
+
+.guardrailDesc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mcp-secondary);
+}
+
+.planBanner {
+  margin-top: 16px;
+  border-radius: 14px;
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-line);
+  padding: 18px;
+}
+
+.planBannerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--mcp-line-soft);
+}
+
+.planBannerTitle {
+  margin: 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mcp-ink);
+}
+
+.planGrid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.planCol {
+  min-width: 0;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+}
+
+.planColPaid {
+  background: var(--mcp-accent-soft);
+  border-color: #d5e4ff;
+}
+
+.planColHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.planName {
+  font-family: var(--mcp-font-hero);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--mcp-ink);
+}
+
+.planPrice {
+  margin-top: 3px;
+  font-family: var(--mcp-font-code);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mcp-secondary);
+}
+
+.planDetail {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mcp-body);
+}
+
+/* --- FAQ Accordion & Free Tools Cross-link ------------------------------- */
+
+.faqWrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.faqList {
+  margin-top: 20px;
+  border-top: 1px solid var(--mcp-line);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--mcp-line);
+}
+
+.faqQuestionHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.faqTrigger {
+  width: 100%;
+  padding: 15px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: var(--mcp-font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--mcp-ink);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.faqTrigger:hover {
+  color: var(--mcp-accent);
+}
+
+.faqTrigger:focus-visible {
+  outline: 2px solid var(--mcp-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.faqChevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--mcp-meta);
+  transition: transform 180ms ease;
+}
+
+.faqChevronOpen {
+  transform: rotate(180deg);
+}
+
+.faqAnswer {
+  padding: 0 0 15px;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--mcp-secondary);
+}
+
+.faqAnswer[hidden] {
+  display: none;
+}
+
+.freeToolsCard {
+  margin-top: 24px;
+  border-radius: 13px;
+  background: var(--mcp-surface);
+  border: 1px solid var(--mcp-line);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.freeToolsTitle {
+  margin: 0;
+  font-family: var(--mcp-font-hero);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mcp-ink);
+}
+
+.freeToolsBody {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mcp-secondary);
+}
+
+/* --- Responsive Breakpoints ---------------------------------------------- */
+
+@media (min-width: 640px) {
+  .container {
+    padding: 0 28px;
+  }
+
+  .heroInner {
+    padding: 108px 28px 46px;
+  }
+
+  .heroTitle {
+    font-size: 42px;
+    line-height: 1.07;
+  }
+
+  .sectionHeading {
+    font-size: 30px;
+  }
+
+  .clientStrip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .useCaseGrid,
+  .playbookStrip,
+  .guardrailGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .freeToolsCard {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .band,
+  .bandAlt {
+    padding: 60px 0;
+  }
+
+  .toolsGrid,
+  .planGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroInner {
+    padding: 118px 28px 50px;
+  }
+
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .heroTitle {
+    font-size: 46px;
+    line-height: 1.05;
+  }
+
+  .useCaseGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .playbookStrip,
+  .guardrailGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnPrimary,
+  .btnSecondary,
+  .btnGhost,
+  .terminalTab,
+  .tabButton,
+  .copyBtn,
+  .copyBtnLight,
+  .useCaseCard,
+  .faqTrigger,
+  .faqChevron {
+    transition: none;
+  }
+}
