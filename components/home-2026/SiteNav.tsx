@@ -32,6 +32,7 @@ import {
   NewsIcon,
   BriefcaseIcon,
   ScaleIcon,
+  LegoIcon,
   ArrowsExchangeIcon,
   CalculatorIcon,
   ListCheckIcon,
@@ -568,6 +569,7 @@ export const RESOURCE_GROUPS: readonly NavMenuGroup[] = [
       { label: "Case Studies", href: "/case-study", Icon: BriefcaseIcon },
       { label: "Alternatives", href: "/alternative", Icon: ArrowsExchangeIcon },
       { label: "Comparisons", href: "/comparisons", Icon: ScaleIcon },
+      { label: "Build vs Buy", href: "/build-vs-buy", Icon: LegoIcon },
     ],
   },
   {

@@ -96,6 +96,7 @@ const STATIC_PATHS = [
   "/blog",
   "/book-demo",
   "/bug-book",
+  "/build-vs-buy",
   "/calculator",
   "/case-study",
   "/checklist",
