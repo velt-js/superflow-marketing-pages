@@ -12,11 +12,37 @@ const ROW_MS = 380;
 /** Spread of start times inside a row, so the row does not land as one block (ms). */
 const LANE_JITTER_MS = 22;
 
-const TILES = Array.from({ length: RUN_PAGES }, (_, index) => index);
+/**
+ * The pages this example run finds something on. Fixed, so the picture is the
+ * same on the server and in the browser, and spread so no row is all one kind.
+ */
+const ISSUE_PAGES: ReadonlySet<number> = new Set([4, 12, 17, 23, 31, 38, 46]);
+
+/** Three wireframes, so the grid reads as different pages and not one stamp. */
+const LAYOUTS = ["text", "hero", "columns"] as const;
+
+type Tile = { index: number; hasIssue: boolean; layout: (typeof LAYOUTS)[number] };
+
+const TILES: readonly Tile[] = Array.from({ length: RUN_PAGES }, (_, index) => ({
+  index,
+  hasIssue: ISSUE_PAGES.has(index),
+  // Stepping by 7 keeps the same layout from stacking in a column.
+  layout: LAYOUTS[(index * 7 + Math.floor(index / LANES)) % LAYOUTS.length],
+}));
+
+/** The check or cross a page gets once its checks have run. */
+function ResultMark({ hasIssue }: { hasIssue: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {hasIssue ? <path d="M3.5 3.5l5 5M8.5 3.5l-5 5" /> : <path d="M3 6.4l2.1 2.1L9 4" />}
+    </svg>
+  );
+}
 
 /**
- * A picture of one run: 50 pages as tiles, filling in ten at a time to show
- * pages being checked side by side, then a "Done" state.
+ * A picture of one run: 50 pages as small wireframes, checked ten at a time
+ * to show pages running side by side. Each page ends with a check (clean) or
+ * a cross (something found), then the card reads "Done".
  *
  * It plays once, when the card scrolls into view. The finished state is the
  * server HTML, so it reads correctly without JavaScript, with reduced motion,
@@ -68,6 +94,10 @@ export default function RunCard() {
 
   try {
     const finished = checked >= RUN_PAGES;
+    const issuesFound = TILES.filter((tile) => tile.hasIssue && tile.index < checked).length;
+    const cleanFound = checked - issuesFound;
+    const card = SPEED_SECTION.card;
+    const label = `${RUN_PAGES} pages checked side by side: ${RUN_PAGES - ISSUE_PAGES.size} ${card.cleanLabel}, ${ISSUE_PAGES.size} ${card.issuesLabel}. ${card.footer}.`;
     return (
       <div
         ref={ref}
@@ -75,7 +105,7 @@ export default function RunCard() {
         data-state={finished ? "done" : "running"}
         data-run-card=""
         role="img"
-        aria-label={`${RUN_PAGES} pages checked side by side. ${SPEED_SECTION.card.footer}.`}
+        aria-label={label}
       >
         <div className={s.runHead} aria-hidden="true">
           <span className={s.runTitle}>
@@ -86,14 +116,39 @@ export default function RunCard() {
         </div>
 
         <div className={s.runGrid} aria-hidden="true">
-          {TILES.map((index) => (
+          {TILES.map((tile) => (
             <span
-              key={index}
+              key={tile.index}
               className={s.runTile}
-              data-done={index < checked ? "true" : "false"}
-              style={{ "--bvb-delay": `${(index % LANES) * LANE_JITTER_MS}ms` } as CSSProperties}
-            />
+              data-done={tile.index < checked ? "true" : "false"}
+              data-result={tile.hasIssue ? "issue" : "clean"}
+              data-layout={tile.layout}
+              style={{ "--bvb-delay": `${(tile.index % LANES) * LANE_JITTER_MS}ms` } as CSSProperties}
+            >
+              <span className={s.runMark}>
+                <ResultMark hasIssue={tile.hasIssue} />
+              </span>
+            </span>
           ))}
+        </div>
+
+        <div className={s.runResults} aria-hidden="true">
+          <span className={s.runResult} data-result="clean">
+            <span className={s.runMark}>
+              <ResultMark hasIssue={false} />
+            </span>
+            <span>
+              <span data-run-clean="">{cleanFound}</span> {card.cleanLabel}
+            </span>
+          </span>
+          <span className={s.runResult} data-result="issue">
+            <span className={s.runMark}>
+              <ResultMark hasIssue />
+            </span>
+            <span>
+              <span data-run-issues="">{issuesFound}</span> {card.issuesLabel}
+            </span>
+          </span>
         </div>
 
         <div className={s.runFoot} aria-hidden="true">

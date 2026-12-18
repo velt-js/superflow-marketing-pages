@@ -321,6 +321,8 @@ export const SPEED_SECTION = {
     running: "Checking",
     done: "Done",
     pagesLabel: "pages checked",
+    cleanLabel: "clean",
+    issuesLabel: "with issues",
     footer: `${RUN_PAGES_LABEL}, ${RUN_TIME_LABEL}`,
   },
 } as const;

@@ -767,7 +767,7 @@
 .runGrid {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
+  gap: 10px 8px;
   padding: var(--v2-sp-20);
   background-image:
     repeating-linear-gradient(to right, var(--v2-line) 0 2px, transparent 2px 4px),
@@ -781,33 +781,150 @@
     bottom left;
 }
 
-/* A page. The blue layer sits on top of the wire tile and fades in, from 0.8
-   scale, never from nothing. */
+/* A page: a small wireframe drawn with gradients, in one of three layouts.
+   It waits dimmed, then takes its result: the outline turns green or red and
+   a check or cross lands in its corner, from 0.8 scale, never from nothing. */
 .runTile {
+  --bvb-wire: color-mix(in srgb, var(--v2-ink) 12%, var(--v2-bg));
+  --bvb-result: var(--v2-line-strong);
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--v2-frame);
   border-radius: 4px;
-  background-color: var(--v2-wire);
+  background-color: var(--v2-bg);
+  background-repeat: no-repeat;
+  opacity: 0.5;
 }
 
-.runTile::after {
-  content: "";
+.runTile[data-result="clean"] {
+  --bvb-result: color-mix(in srgb, var(--v2-c-green) 78%, var(--v2-ink));
+}
+
+.runTile[data-result="issue"] {
+  --bvb-result: var(--v2-error);
+}
+
+/* Header bar, then three lines of text. */
+.runTile[data-layout="text"] {
+  background-image:
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire)),
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire));
+  background-size:
+    100% 16%,
+    60% 7%,
+    72% 7%,
+    44% 7%;
+  background-position:
+    0 0,
+    35% 32%,
+    50% 47%,
+    25% 62%;
+}
+
+/* Header bar, a hero block, then two lines. */
+.runTile[data-layout="hero"] {
+  background-image:
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire)),
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire));
+  background-size:
+    100% 16%,
+    72% 30%,
+    72% 7%,
+    44% 7%;
+  background-position:
+    0 0,
+    50% 37%,
+    50% 71%,
+    25% 85%;
+}
+
+/* Header bar, two columns, then one line. */
+.runTile[data-layout="columns"] {
+  background-image:
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire)),
+    linear-gradient(var(--bvb-wire), var(--bvb-wire)), linear-gradient(var(--bvb-wire), var(--bvb-wire));
+  background-size:
+    100% 16%,
+    33% 34%,
+    33% 34%,
+    72% 7%;
+  background-position:
+    0 0,
+    21% 42%,
+    79% 42%,
+    50% 78%;
+}
+
+.runTile[data-done="true"] {
+  border-color: color-mix(in srgb, var(--bvb-result) 55%, var(--v2-bg));
+  opacity: 1;
+  transition:
+    opacity 240ms var(--v2-ease-press) var(--bvb-delay, 0ms),
+    border-color 240ms var(--v2-ease-press) var(--bvb-delay, 0ms);
+}
+
+/* The check or cross: a filled disc in the page's corner. */
+.runMark {
+  display: grid;
+  place-items: center;
+  width: 44%;
+  min-width: 12px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--bvb-result);
+  box-shadow: 0 0 0 1.5px var(--v2-bg);
+  color: var(--v2-on-blue);
+}
+
+.runMark svg {
+  width: 72%;
+  height: 72%;
+}
+
+.runTile .runMark {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-color: color-mix(in srgb, var(--v2-blue) 12%, var(--v2-bg));
-  background-image: radial-gradient(circle, var(--v2-blue) 0 22%, transparent 24%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-blue) 30%, transparent);
+  right: -3px;
+  bottom: -3px;
   opacity: 0;
   transform: scale(0.8);
 }
 
-.runTile[data-done="true"]::after {
+.runTile[data-done="true"] .runMark {
   opacity: 1;
   transform: scale(1);
   transition:
-    opacity 240ms var(--v2-ease-press) var(--bvb-delay, 0ms),
-    transform 300ms var(--v2-ease-press) var(--bvb-delay, 0ms);
+    opacity 200ms var(--v2-ease-press) var(--bvb-delay, 0ms),
+    transform 260ms var(--v2-ease-press) var(--bvb-delay, 0ms);
+}
+
+/* The tally under the grid: the same two marks, with their counts. */
+.runResults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--v2-sp-20);
+  padding: var(--v2-sp-15) var(--v2-sp-20) 0;
+  color: var(--v2-ink);
+  font-size: var(--v2-fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.runResult {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.runResult[data-result="clean"] {
+  --bvb-result: color-mix(in srgb, var(--v2-c-green) 78%, var(--v2-ink));
+}
+
+.runResult[data-result="issue"] {
+  --bvb-result: var(--v2-error);
+}
+
+.runResult .runMark {
+  width: 16px;
+  box-shadow: none;
 }
 
 .sum {
@@ -1333,8 +1450,12 @@
   }
 
   .runGrid {
-    gap: 4px;
+    gap: 6px 5px;
     padding: var(--v2-sp-15);
+  }
+
+  .runResults {
+    padding-inline: var(--v2-sp-15);
   }
 
   .runFoot {
@@ -1355,7 +1476,8 @@
   .chip[data-covered="true"] .chipMark,
   .chipMark svg,
   .chip[data-covered="true"] .chipMark svg,
-  .runTile[data-done="true"]::after,
+  .runTile[data-done="true"],
+  .runTile[data-done="true"] .runMark,
   .barFill {
     transition-duration: 0.01ms;
     transition-delay: 0ms;

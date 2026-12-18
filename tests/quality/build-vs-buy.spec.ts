@@ -193,6 +193,16 @@ test.describe("/build-vs-buy", () => {
     const run = page.locator("[data-run-card]");
     await expect(run).toHaveAttribute("data-state", "done");
     await expect(run.locator("[data-run-count]")).toHaveText(String(RUN_PAGES));
+
+    // Every page is a tile with a result, and the tally under the grid adds up.
+    const tiles = run.locator("[data-layout]");
+    await expect(tiles).toHaveCount(RUN_PAGES);
+    await expect(run.locator('[data-layout][data-done="true"]')).toHaveCount(RUN_PAGES);
+    const issues = await run.locator('[data-layout][data-result="issue"]').count();
+    expect(issues).toBeGreaterThan(0);
+    expect(issues).toBeLessThan(RUN_PAGES / 2);
+    await expect(run.locator("[data-run-issues]")).toHaveText(String(issues));
+    await expect(run.locator("[data-run-clean]")).toHaveText(String(RUN_PAGES - issues));
   });
 
   test("Resources in the nav and the footer link to the page, and it has a Markdown copy", async ({
