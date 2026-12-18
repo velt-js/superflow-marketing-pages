@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 
 /**
  * One line icon for each part of a production QA run, keyed by the part's id
- * in ./content.ts, plus the two marks a part card uses for its lines ("build"
- * and "covered"). 24px grid, 1.6px round strokes, drawn in the current color.
+ * in ./content.ts, plus the icons for the "when you should build it" cards
+ * and the two marks a part card uses for its lines ("build" and "covered").
+ * 24px grid, 1.6px round strokes, drawn in the current color.
  */
 const PATHS: Readonly<Record<string, ReactNode>> = {
   /* The checks */
@@ -112,13 +113,42 @@ const PATHS: Readonly<Record<string, ReactNode>> = {
     </>
   ),
 
+  /* The "when you should build it" cards, keyed by the case id with a "case-" prefix */
+  "case-product": (
+    <>
+      <path d="M4 9l1.5-5h13L20 9" />
+      <path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9" />
+      <path d="M5.5 12.5V20h13v-7.5M10 20v-4h4v4" />
+    </>
+  ),
+  "case-small": (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </>
+  ),
+  "case-private": (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+      <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
+    </>
+  ),
+  "case-both": (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.700l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.700l1-1" />
+    </>
+  ),
+
   /* Line marks */
   build: <path d="M15 4.5a4.5 4.5 0 0 0-5.3 5.9L4 16.1 7.9 20l5.7-5.7A4.5 4.5 0 0 0 19.5 9l-2.9 2.9-3.5-3.5L15 4.5z" />,
   covered: <path d="M5 12.5l4.5 4.5L19 7" />,
 };
 
 export type PartIconProps = {
-  /** A part id from ./content.ts, or "build" / "covered" for the line marks. */
+  /** A part id from ./content.ts, a "case-" id, or "build" / "covered" for the line marks. */
   name: string;
   /** Rendered width and height in px. */
   size?: number;

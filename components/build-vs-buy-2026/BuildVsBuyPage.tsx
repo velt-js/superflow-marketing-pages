@@ -10,6 +10,7 @@
 // HeroStack (the two views of the parts list), RunCard (the run picture) and
 // CostCalculator.
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   MonoLabel,
@@ -41,6 +42,7 @@ import {
 import CostCalculator from "./CostCalculator";
 import CtaLink from "./CtaLink";
 import HeroStack from "./HeroStack";
+import PartIcon from "./PartIcon";
 import PartsExplorer from "./PartsExplorer";
 import RunCard from "./RunCard";
 import s from "./BuildVsBuy.module.css";
@@ -55,6 +57,16 @@ const IDS = {
   faq: "bvb-faq-heading",
   ask: "bvb-ask-heading",
 } as const;
+
+/**
+ * A color for each "when you should build it" card, from the home page's
+ * cursor palette. The card that offers both keeps the brand blue.
+ */
+const CASE_HUE: Readonly<Record<string, string>> = {
+  product: "var(--v2-c-orange)",
+  small: "var(--v2-c-green)",
+  private: "var(--v2-c-violet)",
+};
 
 /** Eyebrow, heading and one line under it: the head of every section below the hero. */
 function SectionHead({
@@ -217,13 +229,19 @@ export default function BuildVsBuyPage() {
           />
           <RevealGroup as="ul" variant="rise" stagger={70} className={s.cases}>
             {BUILD_CASES.map((item) => (
-              <li key={item.id} className={s.case}>
+              <li key={item.id} className={s.case} style={{ "--bvb-hue": CASE_HUE[item.id] } as CSSProperties}>
+                <span className={s.caseIcon}>
+                  <PartIcon name={`case-${item.id}`} />
+                </span>
                 <h3 className={s.cardTitle}>{item.title}</h3>
                 <p className={s.cardBody}>{item.body}</p>
               </li>
             ))}
           </RevealGroup>
           <Reveal className={s.both}>
+            <span className={s.caseIcon}>
+              <PartIcon name="case-both" />
+            </span>
             <div className={s.bothCopy}>
               <h3 className={s.bothTitle}>{BOTH_CARD.title}</h3>
               <p className={s.bothBody}>{BOTH_CARD.body}</p>
