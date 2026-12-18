@@ -144,6 +144,30 @@ import {
   TOOL_CATEGORIES,
   TRY_MCP_URL,
 } from "@/components/mcp-2026/content";
+import {
+  BOTH_CARD,
+  BUILD_CASES,
+  BUILD_VS_BUY_DESCRIPTION,
+  BUILD_VS_BUY_FAQ,
+  BUILD_VS_BUY_PATH,
+  BUILD_VS_BUY_TITLE,
+  COST_FIELDS,
+  COST_INITIAL,
+  COST_SECTION,
+  DATA_POINTS,
+  DATA_SECTION,
+  LIVE_SITES_LABEL,
+  PARTS,
+  PARTS_SECTION,
+  PART_COUNT,
+  PART_GROUPS,
+  PROTOTYPE_PART_COUNT,
+  RUN_PAGES_LABEL,
+  RUN_TIME_LABEL,
+  SPEED_SECTION,
+  computeCost,
+  formatUsd,
+} from "@/components/build-vs-buy-2026/content";
 import { MCP_PATH, availableToolApis } from "@/lib/tools/api-catalog";
 import { clean } from "../text";
 
@@ -907,6 +931,84 @@ function mcpDoc(): AgentDoc {
   };
 }
 
+/** /build-vs-buy, read from components/build-vs-buy-2026/content.ts so HTML and /build-vs-buy.md never drift. */
+function buildVsBuyDoc(): AgentDoc {
+  const example = computeCost(COST_INITIAL);
+  return {
+    title: `Superflow ${BUILD_VS_BUY_TITLE}`,
+    summary: BUILD_VS_BUY_DESCRIPTION,
+    path: BUILD_VS_BUY_PATH,
+    kind: "Build vs buy guide",
+    facts: [
+      { label: "Run time", value: `${RUN_PAGES_LABEL} checked in ${RUN_TIME_LABEL}` },
+      { label: "Live on", value: `${LIVE_SITES_LABEL} websites` },
+      {
+        label: "Parts in a production QA run",
+        value: `${PART_COUNT}: ${PROTOTYPE_PART_COUNT} are the checks, the rest are infrastructure, upkeep and the product around them`,
+      },
+      { label: "Superflow price used in the cost sum", value: COST_SECTION.planNote },
+    ],
+    sections: [
+      {
+        heading: "The short answer",
+        body: [
+          `A prompt and a headless browser can check one page in an afternoon. A run a team relies on has ${PART_COUNT} parts, and ${PROTOTYPE_PART_COUNT} of them are the checks. Build when checking sites is your product, when you need one check on one site, or when a check needs data only you hold. Otherwise the time goes into the other parts.`,
+        ],
+      },
+      ...PART_GROUPS.map((group) => ({
+        heading: `${group.label}: build beside Superflow`,
+        body: [group.lead],
+        table: {
+          headers: [PARTS_SECTION.columns.part, PARTS_SECTION.columns.build, PARTS_SECTION.columns.superflow],
+          rows: PARTS.filter((part) => part.group === group.id).map((part) => [part.name, part.build, part.superflow]),
+        },
+      })),
+      {
+        heading: "Speed",
+        body: [SPEED_SECTION.heading, SPEED_SECTION.sum],
+        bullets: SPEED_SECTION.points.map((point) => `**${point.title}**: ${point.body}`),
+      },
+      {
+        heading: "Accuracy",
+        body: [DATA_SECTION.sub],
+        bullets: DATA_POINTS.map((point) => `**${point.title}**: ${point.body}`),
+      },
+      {
+        heading: "The cost sum",
+        body: [
+          "The page has a calculator. Its inputs and starting values are below; a reader can change each one.",
+          `With the starting values, a build costs ${formatUsd(example.buildYearOne)} in year one (${formatUsd(example.buildCost)} to build plus ${formatUsd(example.upkeepYearOne)} of upkeep) and ${formatUsd(example.buildLaterYears)} a year after that. Superflow costs ${formatUsd(example.buyYear)} a year (${formatUsd(example.seatsYear)} in seats plus ${formatUsd(example.pagesYear)} in scanned pages).`,
+          COST_SECTION.planNote,
+          COST_SECTION.leftOut,
+        ],
+        table: {
+          headers: ["Input", "Starting value", "Note"],
+          rows: COST_FIELDS.map((field) => [
+            field.label,
+            field.unit === "usd" ? formatUsd(field.initial) : field.unit === "percent" ? `${field.initial}%` : String(field.initial),
+            field.hint,
+          ]),
+        },
+      },
+      {
+        heading: "When to build it yourself",
+        bullets: [
+          ...BUILD_CASES.map((item) => `**${item.title}**: ${item.body}`),
+          `**${BOTH_CARD.title}**: ${BOTH_CARD.body}`,
+        ],
+      },
+    ],
+    faq: BUILD_VS_BUY_FAQ.map(({ question, answer }) => ({ question, answer })),
+    related: [
+      { title: "Pricing", path: "/pricing" },
+      { title: "MCP server", path: MCP_PAGE_PATH },
+      { title: "Site monitoring", path: MONITORING_PATH },
+      { title: "ROI calculator", path: "/calculator" },
+      { title: "Security and privacy", path: "/security" },
+    ],
+  };
+}
+
 /** Every non-CMS route, keyed by path. */
 export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [HOME_PATH]: () => stackHomeDoc("home"),
@@ -914,6 +1016,7 @@ export const STATIC_AGENT_DOCS: Record<string, () => AgentDoc> = {
   [NEW_HOME_PATH]: homeBackupDoc,
   [STACK_HOME_PATH]: () => stackHomeDoc("draft"),
   [MCP_PAGE_PATH]: mcpDoc,
+  [BUILD_VS_BUY_PATH]: buildVsBuyDoc,
   "/pricing": pricingDoc,
   [MONITORING_PATH]: monitoringDoc,
   "/security": securityDoc,
