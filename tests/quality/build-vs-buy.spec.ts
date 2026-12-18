@@ -195,10 +195,10 @@ test.describe("/build-vs-buy", () => {
     await expect(run.locator("[data-run-count]")).toHaveText(String(RUN_PAGES));
 
     // Every page is a tile with a result, and the tally under the grid adds up.
-    const tiles = run.locator("[data-layout]");
+    const tiles = run.locator("[data-run-tile]");
     await expect(tiles).toHaveCount(RUN_PAGES);
-    await expect(run.locator('[data-layout][data-done="true"]')).toHaveCount(RUN_PAGES);
-    const issues = await run.locator('[data-layout][data-result="issue"]').count();
+    await expect(run.locator('[data-run-tile][data-done="true"]')).toHaveCount(RUN_PAGES);
+    const issues = await run.locator('[data-run-tile][data-result="issue"]').count();
     expect(issues).toBeGreaterThan(0);
     expect(issues).toBeLessThan(RUN_PAGES / 2);
     await expect(run.locator("[data-run-issues]")).toHaveText(String(issues));

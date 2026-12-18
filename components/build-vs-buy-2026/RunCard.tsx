@@ -18,16 +18,11 @@ const LANE_JITTER_MS = 22;
  */
 const ISSUE_PAGES: ReadonlySet<number> = new Set([4, 12, 17, 23, 31, 38, 46]);
 
-/** Three wireframes, so the grid reads as different pages and not one stamp. */
-const LAYOUTS = ["text", "hero", "columns"] as const;
-
-type Tile = { index: number; hasIssue: boolean; layout: (typeof LAYOUTS)[number] };
+type Tile = { index: number; hasIssue: boolean };
 
 const TILES: readonly Tile[] = Array.from({ length: RUN_PAGES }, (_, index) => ({
   index,
   hasIssue: ISSUE_PAGES.has(index),
-  // Stepping by 7 keeps the same layout from stacking in a column.
-  layout: LAYOUTS[(index * 7 + Math.floor(index / LANES)) % LAYOUTS.length],
 }));
 
 /** The check or cross a page gets once its checks have run. */
@@ -40,7 +35,7 @@ function ResultMark({ hasIssue }: { hasIssue: boolean }) {
 }
 
 /**
- * A picture of one run: 50 pages as small wireframes, checked ten at a time
+ * A picture of one run: 50 pages as plain outlines, checked ten at a time
  * to show pages running side by side. Each page ends with a check (clean) or
  * a cross (something found), then the card reads "Done".
  *
@@ -122,7 +117,7 @@ export default function RunCard() {
               className={s.runTile}
               data-done={tile.index < checked ? "true" : "false"}
               data-result={tile.hasIssue ? "issue" : "clean"}
-              data-layout={tile.layout}
+              data-run-tile=""
               style={{ "--bvb-delay": `${(tile.index % LANES) * LANE_JITTER_MS}ms` } as CSSProperties}
             >
               <span className={s.runMark}>
