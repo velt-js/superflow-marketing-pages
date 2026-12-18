@@ -27,12 +27,33 @@ const PARTS_BY_GROUP: Readonly<Record<PartGroupId, readonly Part[]>> = {
 };
 
 /**
+ * The cursor palette from the home page, in the order the parts take it. Each
+ * part keeps one color in both places it shows: its cell in the map and its
+ * icon on its card.
+ */
+const HUES = [
+  "var(--v2-c-violet)",
+  "var(--v2-c-teal)",
+  "var(--v2-c-orange)",
+  "var(--v2-c-green)",
+  "var(--v2-c-pink)",
+  "var(--v2-c-sky)",
+  "var(--v2-c-yellow)",
+] as const;
+
+/** Each part's color, by its place in the full list, so neighbors never match. */
+const PART_HUE: Readonly<Record<string, string>> = Object.fromEntries(
+  PARTS.map((part, index) => [part.id, HUES[index % HUES.length]]),
+);
+
+/**
  * The 17 parts as a map and a set of cards.
  *
  * The map is one strip of 17 cells cut into the four groups, each group as
  * wide as its share of the parts, so the checks read as a small slice of the
  * whole before any text is read. Each group is a tab; its parts show below as
- * cards with an icon and one line for each side.
+ * cards with an icon and one line for each side. A part's cell and its icon
+ * share a color; the selected group's cells show at full strength.
  *
  * Every panel is in the HTML and the unselected ones are `hidden`, so the
  * page reads the same without JavaScript and to a crawler. Motion: a newly
@@ -114,7 +135,11 @@ export default function PartsExplorer() {
               >
                 <span className={s.mapCells} aria-hidden="true">
                   {parts.map((part) => (
-                    <span key={part.id} className={s.mapCell} />
+                    <span
+                      key={part.id}
+                      className={s.mapCell}
+                      style={{ "--bvb-hue": PART_HUE[part.id] } as CSSProperties}
+                    />
                   ))}
                 </span>
                 <span className={s.mapLabel}>{group.label}</span>
@@ -153,7 +178,7 @@ export default function PartsExplorer() {
                 <li
                   key={part.id}
                   className={s.partCard}
-                  style={{ "--bvb-i": index } as CSSProperties}
+                  style={{ "--bvb-i": index, "--bvb-hue": PART_HUE[part.id] } as CSSProperties}
                   data-part={part.id}
                 >
                   <div className={s.partCardHead}>
