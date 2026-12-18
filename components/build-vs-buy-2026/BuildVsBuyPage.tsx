@@ -35,14 +35,13 @@ import {
   FINAL_ASK,
   HERO_COPY,
   METRICS,
-  PARTS,
   PARTS_SECTION,
-  PART_GROUPS,
   SPEED_SECTION,
 } from "./content";
 import CostCalculator from "./CostCalculator";
 import CtaLink from "./CtaLink";
 import HeroStack from "./HeroStack";
+import PartsExplorer from "./PartsExplorer";
 import RunCard from "./RunCard";
 import s from "./BuildVsBuy.module.css";
 
@@ -56,16 +55,6 @@ const IDS = {
   faq: "bvb-faq-heading",
   ask: "bvb-ask-heading",
 } as const;
-
-/** The small blue check drawn before each Superflow line. */
-function CheckMark() {
-  return (
-    <svg className={s.check} viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.12" />
-      <path d="M4.6 8.3l2.2 2.2 4.6-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 /** Eyebrow, heading and one line under it: the head of every section below the hero. */
 function SectionHead({
@@ -155,42 +144,7 @@ export default function BuildVsBuyPage() {
             sub={PARTS_SECTION.sub}
           />
 
-          <div className={s.parts}>
-            <div className={s.partsColumns} aria-hidden="true">
-              <span>{PARTS_SECTION.columns.part}</span>
-              <span>{PARTS_SECTION.columns.build}</span>
-              <span>{PARTS_SECTION.columns.superflow}</span>
-            </div>
-
-            {PART_GROUPS.map((group) => (
-              <section key={group.id} className={s.partGroup} aria-labelledby={`bvb-group-${group.id}`} data-part-group={group.id}>
-                <div className={s.partGroupHead}>
-                  <h3 id={`bvb-group-${group.id}`} className={s.partGroupLabel}>
-                    {group.label}
-                  </h3>
-                  <p className={s.partGroupLead}>{group.lead}</p>
-                </div>
-                <RevealGroup as="ul" variant="fade" stagger={50} maxDelay={250} className={s.partRows}>
-                  {PARTS.filter((part) => part.group === group.id).map((part) => (
-                    <li key={part.id} className={s.partRow} data-part={part.id}>
-                      <h4 className={s.partName}>{part.name}</h4>
-                      <p className={s.partBuild}>
-                        <span className={s.cellLabel}>{PARTS_SECTION.columns.build}</span>
-                        {part.build}
-                      </p>
-                      <p className={s.partSuperflow}>
-                        <span className={s.cellLabel}>{PARTS_SECTION.columns.superflow}</span>
-                        <span className={s.partSuperflowText}>
-                          <CheckMark />
-                          <span>{part.superflow}</span>
-                        </span>
-                      </p>
-                    </li>
-                  ))}
-                </RevealGroup>
-              </section>
-            ))}
-          </div>
+          <PartsExplorer />
         </V2Section>
 
         {/* 4. Speed: the run picture and why it is quick. */}

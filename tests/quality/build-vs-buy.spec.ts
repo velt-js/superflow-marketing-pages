@@ -16,13 +16,16 @@ import {
   BUILD_VS_BUY_PATH,
   COST_FIELDS,
   COST_INITIAL,
+  DEFAULT_PART_GROUP,
   HERO_COPY,
   PARTS,
   PART_COUNT,
+  PART_GROUPS,
   PROTOTYPE_PART_COUNT,
   RUN_PAGES,
   computeCost,
   coveredLabel,
+  partCountLabel,
   formatUsd,
 } from "../../components/build-vs-buy-2026/content";
 
@@ -105,6 +108,45 @@ test.describe("/build-vs-buy", () => {
 
     await prototype.click();
     await expect(count).toHaveText(coveredLabel(PROTOTYPE_PART_COUNT));
+  });
+
+  test("the parts map opens on the infrastructure and shows one group at a time", async ({ page }) => {
+    await page.goto(BUILD_VS_BUY_PATH, { waitUntil: "domcontentloaded" });
+
+    const explorer = page.locator("[data-parts-explorer]");
+    const tabs = explorer.getByRole("tab");
+    await expect(tabs).toHaveCount(PART_GROUPS.length);
+
+    // Every part is in the HTML; only the selected group's cards are shown.
+    await expect(explorer.locator("li[data-part]")).toHaveCount(PARTS.length);
+    const visibleCards = explorer.locator("li[data-part]:visible");
+    const inGroup = (id: string) => PARTS.filter((part) => part.group === id).length;
+
+    await expect(explorer).toHaveAttribute("data-selected", DEFAULT_PART_GROUP);
+    await expect(visibleCards).toHaveCount(inGroup(DEFAULT_PART_GROUP));
+
+    for (const group of PART_GROUPS) {
+      const tab = explorer.locator(`[data-part-tab="${group.id}"]`);
+      await expect(tab).toContainText(group.label);
+      await expect(tab).toContainText(partCountLabel(inGroup(group.id)));
+
+      // The tab is server-rendered, so a click can land before React attaches
+      // its handler. Click until the map has answered.
+      await expect(async () => {
+        await tab.click();
+        await expect(explorer).toHaveAttribute("data-selected", group.id, { timeout: 1000 });
+      }).toPass();
+
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(explorer.getByRole("tab", { selected: true })).toHaveCount(1);
+      await expect(visibleCards).toHaveCount(inGroup(group.id));
+      await expect(explorer.locator(`[data-part-group="${group.id}"]`)).toBeVisible();
+    }
+
+    // Arrow keys move along the tabs and wrap from the last to the first.
+    await page.keyboard.press("ArrowRight");
+    await expect(explorer).toHaveAttribute("data-selected", PART_GROUPS[0].id);
+    await expect(explorer.locator(`[data-part-tab="${PART_GROUPS[0].id}"]`)).toBeFocused();
   });
 
   test("the calculator opens on its stated inputs and follows a slider", async ({ page }) => {

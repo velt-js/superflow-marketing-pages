@@ -64,6 +64,10 @@ export type Part = {
   build: string;
   /** What Superflow already does. */
   superflow: string;
+  /** The build side in one line, for the part's card. */
+  buildShort: string;
+  /** The Superflow side in one line, for the part's card. */
+  superflowShort: string;
 };
 
 export const PARTS: readonly Part[] = [
@@ -73,6 +77,8 @@ export const PARTS: readonly Part[] = [
     name: "Checks worth running",
     build: "Write a prompt for each check. Test it on pages that should pass and pages that should fail.",
     superflow: `${AGENT_COUNT} QA agents built in. ${FIRST_SCAN_COUNT} run on the first scan with no setup.`,
+    buildShort: "A prompt for each check, tested on good and bad pages.",
+    superflowShort: `${AGENT_COUNT} QA agents built in. ${FIRST_SCAN_COUNT} run on the first scan.`,
   },
   {
     id: "rendered",
@@ -80,6 +86,8 @@ export const PARTS: readonly Part[] = [
     name: "Rendered page checks",
     build: "Judge the page as a browser draws it: text overlap at 375px, a clipped button, contrast over a photo.",
     superflow: "QA agents read every page in a real browser, on desktop and mobile.",
+    buildShort: "Judge each page as a browser draws it.",
+    superflowShort: "A real browser, on desktop and mobile.",
   },
   {
     id: "rules",
@@ -87,6 +95,8 @@ export const PARTS: readonly Part[] = [
     name: "Your own rules",
     build: "Let a project manager add a brand or legal rule without waiting on a developer.",
     superflow: "Custom QA rules, written in plain words.",
+    buildShort: "A way to add rules without a developer.",
+    superflowShort: "Custom QA rules in plain words.",
   },
   {
     id: "fleet",
@@ -94,6 +104,8 @@ export const PARTS: readonly Part[] = [
     name: "Browser fleet",
     build: "Run headless Chrome in parallel. Patch each release, cap memory, and stop the runs that hang.",
     superflow: `Pages run side by side: ${RUN_PAGES_LABEL} in ${RUN_TIME_LABEL}.`,
+    buildShort: "Headless Chrome in parallel, patched and capped.",
+    superflowShort: `${RUN_PAGES_LABEL} in ${RUN_TIME_LABEL}.`,
   },
   {
     id: "discovery",
@@ -101,6 +113,8 @@ export const PARTS: readonly Part[] = [
     name: "Page discovery",
     build: "Read the sitemap, follow links, apply include and exclude patterns, and cap the crawl.",
     superflow: "Sitemap, links, or an exact page list, with include and exclude patterns.",
+    buildShort: "A crawler with include and exclude patterns.",
+    superflowShort: "Sitemap, links or an exact page list.",
   },
   {
     id: "access",
@@ -108,6 +122,8 @@ export const PARTS: readonly Part[] = [
     name: "Staging access",
     build: "Get past basic auth, password pages, login forms and SSO. Store those credentials safely.",
     superflow: "Basic auth, password, login form, SSO and bypass token. VPN staging on Enterprise.",
+    buildShort: "Login handling and safe credential storage.",
+    superflowShort: "Basic auth, password, login form, SSO or bypass token.",
   },
   {
     id: "triggers",
@@ -115,6 +131,8 @@ export const PARTS: readonly Part[] = [
     name: "Deploy triggers and schedules",
     build: "Receive deploy events from GitHub and Vercel, run a scheduler, and add a way to rerun by hand.",
     superflow: "Runs on each production deploy from GitHub or Vercel, on a daily or weekly schedule, or on demand.",
+    buildShort: "Deploy hooks, a scheduler and reruns by hand.",
+    superflowShort: "On deploy from GitHub or Vercel, on a schedule, or on demand.",
   },
   {
     id: "changes",
@@ -122,6 +140,8 @@ export const PARTS: readonly Part[] = [
     name: "Change detection",
     build: "Store each version of each page, so the next run checks only what changed.",
     superflow: "Superflow skips unchanged pages, and they cost nothing.",
+    buildShort: "Stored page versions, to find what changed.",
+    superflowShort: "Unchanged pages are skipped and cost nothing.",
   },
   {
     id: "queue",
@@ -129,6 +149,8 @@ export const PARTS: readonly Part[] = [
     name: "Queues, retries and spend caps",
     build: "Queue the work, retry failures, time out stuck pages, and cap model spend before a retry loop runs all night.",
     superflow: "Included. You pay by the page, so you know the cost before a run starts.",
+    buildShort: "A queue, retries, timeouts and a spend cap.",
+    superflowShort: "Included. You pay by the page.",
   },
   {
     id: "noise",
@@ -136,6 +158,8 @@ export const PARTS: readonly Part[] = [
     name: "False positive control",
     build: "Group one header bug found on 40 pages into one issue. Remember what the team rejected last month.",
     superflow: "Groups repeated header, nav and footer bugs once. Mark a finding Not an issue and it stays out.",
+    buildShort: "Grouping of repeats, and a memory of rejections.",
+    superflowShort: "Repeats grouped once. Rejected findings stay out.",
   },
   {
     id: "tuning",
@@ -143,6 +167,8 @@ export const PARTS: readonly Part[] = [
     name: "Tuning and model changes",
     build: "Keep a test set of pages with known issues. Rerun it after each prompt edit and each model release.",
     superflow: `Tuned on reviews across ${LIVE_SITES_LABEL} websites. Keeping the QA agents accurate is our full-time work.`,
+    buildShort: "A test set, rerun on each prompt and model change.",
+    superflowShort: `Tuned on reviews across ${LIVE_SITES_LABEL} websites.`,
   },
   {
     id: "confirm",
@@ -150,6 +176,8 @@ export const PARTS: readonly Part[] = [
     name: "Fix confirmation",
     build: "Rescan after each fix. Close the issue only when the page passes.",
     superflow: "Superflow rechecks each resolved issue on the next scan.",
+    buildShort: "A rescan after each fix, before the issue closes.",
+    superflowShort: "Each fix rechecked on the next scan.",
   },
   {
     id: "triage",
@@ -157,6 +185,8 @@ export const PARTS: readonly Part[] = [
     name: "Triage screen",
     build: "Build a place to accept, reject, assign and discuss each finding, pinned to its spot on the page.",
     superflow: "Findings pinned on the live page. Sync to Asana, ClickUp and Monday, with alerts in Slack.",
+    buildShort: "A screen to accept, reject, assign and discuss.",
+    superflowShort: "Findings pinned on the live page, synced to Asana, ClickUp and Monday.",
   },
   {
     id: "reports",
@@ -164,6 +194,8 @@ export const PARTS: readonly Part[] = [
     name: "Client reports",
     build: "Write a monthly report a client can read, with your logo, a share link and a PDF.",
     superflow: "Monthly reports with an agency view and a client view, your logo, a share link and a PDF.",
+    buildShort: "A monthly report with your logo, a link and a PDF.",
+    superflowShort: "Agency and client views, your logo, a share link and a PDF.",
   },
   {
     id: "history",
@@ -171,6 +203,8 @@ export const PARTS: readonly Part[] = [
     name: "History and visual diffs",
     build: "Keep screenshots of each version and show what changed between any two.",
     superflow: "Version history with side by side, overlay and split view diffs.",
+    buildShort: "Screenshots of each version, and a diff.",
+    superflowShort: "Side by side, overlay and split view diffs.",
   },
   {
     id: "handoff",
@@ -178,6 +212,8 @@ export const PARTS: readonly Part[] = [
     name: "Fix handoff",
     build: "Give Claude or Cursor a way to pull open issues with the selector and screenshot attached.",
     superflow: "An MCP server for Claude and Cursor. They fix the issue and Superflow rechecks it.",
+    buildShort: "A way for Claude or Cursor to pull open issues.",
+    superflowShort: "An MCP server for Claude and Cursor.",
   },
   {
     id: "security",
@@ -185,6 +221,8 @@ export const PARTS: readonly Part[] = [
     name: "Security review",
     build: "Keep each client's data apart, add SSO and an audit log, and pass the security review a client sends.",
     superflow: "SOC 2 Type II, with data encrypted in transit and at rest. Enterprise adds SAML SSO, audit logs and self-hosting.",
+    buildShort: "Client data kept apart, SSO, an audit log.",
+    superflowShort: "SOC 2 Type II. SAML SSO and self-hosting on Enterprise.",
   },
 ];
 
@@ -241,7 +279,21 @@ export const PARTS_SECTION = {
   heading: `${PART_COUNT} parts make a run you can rely on.`,
   sub: `${PROTOTYPE_PART_COUNT} of them are the checks. The other ${REMAINING_PART_COUNT} are what your team must decide, build and keep running.`,
   columns: { part: "Part", build: "If you build it", superflow: "In Superflow today" },
+  /** Labels over the map: which parts a build plan counts, and which it misses. */
+  map: {
+    label: "The parts of a production QA run, by group",
+    covered: `A build plan covers these ${PROTOTYPE_PART_COUNT}`,
+    leftOut: `and leaves out these ${REMAINING_PART_COUNT}`,
+  },
 } as const;
+
+/** The group the parts map opens on: the first one a build plan leaves out. */
+export const DEFAULT_PART_GROUP: PartGroupId = "infrastructure";
+
+/** "3 parts": how many parts a group holds. */
+export function partCountLabel(count: number): string {
+  return count === 1 ? "1 part" : `${count} parts`;
+}
 
 /* ------------------------------------------------------------------ speed */
 
