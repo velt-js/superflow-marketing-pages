@@ -62,6 +62,34 @@ export type ComparisonHubExtraGroup = {
   items: { id: string; title: string; href: string; blurb?: string }[];
 };
 
+/** The logos a hub card's slug names, e.g. both tools in "superflow-vs-oh-dear". */
+function HubCardLogos({ slug }: { slug?: string }) {
+  try {
+    const logoSrcs = getToolLogosFromSlug(slug);
+    if (logoSrcs.length === 0) {
+      return null;
+    }
+    return (
+      <span className={styles.hubCardLogos}>
+        {logoSrcs.map((src) => (
+          <Image
+            key={src}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            width={22}
+            height={22}
+            className={styles.toolLogo}
+            unoptimized
+          />
+        ))}
+      </span>
+    );
+  } catch {
+    return null;
+  }
+}
+
 /**
  * One code-written group: the same heading, lead and cards as a Sanity group.
  */
@@ -78,6 +106,7 @@ function ExtraGroup({ group }: { group: ComparisonHubExtraGroup }) {
           {group.items.map((item) => (
             <li key={item.id}>
               <Link className={styles.hubCard} href={item.href}>
+                <HubCardLogos slug={item.href.split("/").pop()} />
                 <p className={styles.hubCardTitle}>{item.title}</p>
                 {item.blurb ? (
                   <p className={styles.hubCardBlurb}>{item.blurb}</p>

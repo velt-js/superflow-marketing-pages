@@ -14,9 +14,9 @@ import {
   competitorCell,
   knownSources,
   listSources,
+  rowLabelList,
+  rowsOnlyOneLists,
   superflowCell,
-  tallyRows,
-  type Tally,
 } from "@/components/monitoring-comparison-2026/normalize";
 import {
   CADENCE_SLOTS,
@@ -24,7 +24,6 @@ import {
   REPORT_ROWS,
   SCOPE_GROUPS,
   STATE_LABELS,
-  STATE_ORDER,
   type RowDef,
 } from "@/components/monitoring-comparison-2026/rows";
 import { monitoringComparisonMetaDescription } from "@/components/monitoring-comparison-2026/seo";
@@ -105,17 +104,6 @@ function rowsTable(first: string, rows: RowDef[], readers: Readers): AgentDocSec
   };
 }
 
-/** "9 yes, 4 in part, 5 no" for one side of the coverage rows. */
-function tallyText(tally: Tally): string {
-  try {
-    return STATE_ORDER.filter((state) => tally[state] > 0)
-      .map((state) => `${tally[state]} ${STATE_LABELS[state].toLowerCase()}`)
-      .join(", ");
-  } catch {
-    return "";
-  }
-}
-
 /** One cadence cell: yes or no for the slot, plus the slot's own note. */
 function slotText(cadence: Cadence | undefined, slot: SlotId): string {
   try {
@@ -179,7 +167,6 @@ export function monitoringComparisonToAgentDoc(page: MonitoringComparisonPage): 
     superflow: superflowCell,
     competitor: (id) => competitorCell(page, id, known),
   };
-  const total = COVERAGE_ROWS.length;
   const picks = page.hero ?? {};
 
   const sections: AgentDocSection[] = [
@@ -265,12 +252,12 @@ export function monitoringComparisonToAgentDoc(page: MonitoringComparisonPage): 
         value: `${SUPERFLOW_NAME}. What it says about ${name} comes from ${name}'s own public pages, listed under Sources.`,
       },
       {
-        label: `${SUPERFLOW_NAME}, of ${total} checks`,
-        value: tallyText(tallyRows(COVERAGE_ROWS, readers.superflow)),
+        label: `Checks only ${SUPERFLOW_NAME} lists`,
+        value: rowLabelList(rowsOnlyOneLists(COVERAGE_ROWS, readers.superflow, readers.competitor)),
       },
       {
-        label: `${name}, of ${total} checks`,
-        value: tallyText(tallyRows(COVERAGE_ROWS, readers.competitor)),
+        label: `Checks only ${name} lists`,
+        value: rowLabelList(rowsOnlyOneLists(COVERAGE_ROWS, readers.competitor, readers.superflow)),
       },
     ],
     sections,

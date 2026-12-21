@@ -45,7 +45,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
 
     uptime: {
       state: "yes",
-      note: "Checks up to ten starred key pages per website every five minutes. Part of Governance (Protect).",
+      note: "Checks up to ten starred key pages per website every 5 minutes. Part of Governance (Protect).",
       sources: [4, 1],
     },
     ssl_expiry: { state: "unknown" },
@@ -211,7 +211,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
   cadence: {
     slots: ["minutes", "weekly", "change", "manual"],
     detail:
-      "Up to ten starred key pages per website are checked for availability every five minutes. The whole site is retested every 5 days by default, and the shortest custom schedule that can be set is every 5 days, according to help articles dated April 2025.",
+      "Up to ten starred key pages per website are checked for availability every 5 minutes. The whole site is retested every 5 days by default, and the shortest custom schedule that can be set is every 5 days, according to help articles dated April 2025.",
     slotNotes: {
       minutes: "Uptime only, on up to ten key pages per website.",
       weekly:
@@ -226,7 +226,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: false,
     summary:
-      "Silktide's pricing page lists three packages (Grow, Protect, Complete) and says each customer gets a tailored quote. The one public figure is PDF remediation at $1.50 a page, with bulk discounts. That figure is shown with a dollar sign, the page does not say which country's dollar, and no regional prices are shown.",
+      "Three packages, Grow, Protect and Complete, each by tailored quote. The one public price is PDF remediation at $1.50 a page, with bulk discounts.",
     plans: [
       {
         name: "Grow",
@@ -283,7 +283,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
       sources: [10],
     },
     {
-      text: "Measures page speed and Core Web Vitals, checks up to ten key pages per website every five minutes with email or SMS alerts, and tests multi-step journeys such as sign-in or checkout.",
+      text: "Measures page speed and Core Web Vitals, checks up to ten key pages per website every 5 minutes with email or SMS alerts, and tests multi-step journeys such as sign-in or checkout.",
       sources: [4],
     },
     {
@@ -318,7 +318,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
     {
       question: "How often does Silktide test a site?",
       answer:
-        "Help articles dated April 2025 say Silktide tests every page every 5 days by default, and that the shortest custom schedule that can be set is every 5 days. Up to ten key pages per website are checked for availability every five minutes. You can also retest the whole site or one page by hand, and with a CMS integration a published page is retested.",
+        "Help articles dated April 2025 say Silktide tests every page every 5 days by default, and that the shortest custom schedule that can be set is every 5 days. Up to ten key pages per website are checked for availability every 5 minutes. You can also retest the whole site or one page by hand, and with a CMS integration a published page is retested.",
     },
     {
       question: "How does Silktide charge?",

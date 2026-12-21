@@ -10,11 +10,10 @@ import {
   ToolNameWithLogo,
 } from "@/components/comparison-2026/ComparisonSections";
 import { getToolLogoSrc } from "@/components/comparison-2026/toolLogos";
-import { SITE_AGENTS_AVAILABILITY } from "@/components/pricing-2026/site-agents-data";
 import { SUPERFLOW_VS_DISCLOSURE } from "@/lib/comparison-disclosure";
 
 import s from "./MonitoringComparison.module.css";
-import { COVERAGE_ROWS, knownSources, tallyRows, type Tally } from "./normalize";
+import { COVERAGE_ROWS, knownSources, rowsOnlyOneLists } from "./normalize";
 import {
   CADENCE_SLOTS,
   COVERAGE_GROUPS,
@@ -415,27 +414,18 @@ export function HeroSection({ ctx }: { ctx: SectionContext }) {
 
 /* ------------------------------------------------------------- at a glance */
 
-const TALLY_WORDS: Record<CellState, string> = {
-  yes: "yes",
-  partial: "in part",
-  no: "no",
-  unknown: "not stated",
-};
-
-/** "10 yes, 2 in part, 6 no" as marks, out of the coverage rows. */
-function TallyLine({ tally, total }: { tally: Tally; total: number }) {
+/** Check names, one to a line, or "None." */
+function CheckList({ rows }: { rows: RowDef[] }) {
   try {
+    if (rows.length === 0) {
+      return <p className={s.factNote}>None.</p>;
+    }
     return (
-      <div className={s.fact}>
-        <ul className={s.tally}>
-          {STATE_ORDER.filter((state) => tally[state] > 0).map((state) => (
-            <li key={state}>
-              <StateMark state={state} label={`${tally[state]} ${TALLY_WORDS[state]}`} />
-            </li>
-          ))}
-        </ul>
-        <p className={s.factHint}>Of the {total} checks compared below.</p>
-      </div>
+      <ul className={s.checkList}>
+        {rows.map((row) => (
+          <li key={row.id}>{row.label}</li>
+        ))}
+      </ul>
     );
   } catch {
     return null;
@@ -469,7 +459,8 @@ function competitorStartingPrice(page: MonitoringComparisonPage): string | undef
 export function GlanceSection({ ctx }: { ctx: SectionContext }) {
   try {
     const { page, competitorName } = ctx;
-    const total = COVERAGE_ROWS.length;
+    const onlySuperflow = rowsOnlyOneLists(COVERAGE_ROWS, ctx.superflow, ctx.competitor);
+    const onlyCompetitor = rowsOnlyOneLists(COVERAGE_ROWS, ctx.competitor, ctx.superflow);
     const setupLeft = [ctx.superflow("setup_how").note, ctx.superflow("setup_install").note].filter(Boolean).join(" ");
     const setupHow = ctx.competitor("setup_how");
     const setupInstall = ctx.competitor("setup_install");
@@ -483,12 +474,16 @@ export function GlanceSection({ ctx }: { ctx: SectionContext }) {
         left: <TextOrUnknown text={setupLeft} />,
         right: <TextOrUnknown text={setupRight} sources={setupSources} />,
       },
-      {
-        key: "checks",
-        label: "What it checks",
-        left: <TallyLine tally={tallyRows(COVERAGE_ROWS, ctx.superflow)} total={total} />,
-        right: <TallyLine tally={tallyRows(COVERAGE_ROWS, ctx.competitor)} total={total} />,
-      },
+      ...(onlySuperflow.length > 0 || onlyCompetitor.length > 0
+        ? [
+            {
+              key: "checks",
+              label: "Checks only one side lists",
+              left: <CheckList rows={onlySuperflow} />,
+              right: <CheckList rows={onlyCompetitor} />,
+            },
+          ]
+        : []),
       {
         key: "cadence",
         label: "How often",
@@ -579,7 +574,11 @@ function SlotCell({ on, tone }: { on: boolean; tone: "superflow" | "competitor" 
   }
 }
 
-/** The detail card under the lanes for one product. */
+/**
+ * The card under the lanes for one product: one short line for each slot it
+ * uses, then the sources. The lanes already show which slots are on, and the
+ * At a glance table carries the summary, so neither is repeated here.
+ */
 function CadenceDetail({
   name,
   cadence,
@@ -597,34 +596,36 @@ function CadenceDetail({
 }) {
   try {
     const notes = CADENCE_SLOTS.filter((slot) => cadence?.slotNotes?.[slot.id]);
+    const sources = knownSources(
+      [...(cadence?.sources ?? []), ...(schedule.sources ?? []), ...(triggers.sources ?? [])],
+      known,
+    );
     return (
       <div className={`${cmp.factCard} ${lead ? cmp.factCardLead : ""}`}>
         <p className={cmp.factCardName}>
           <ToolNameWithLogo name={name} size={24} />
         </p>
-        <TextOrUnknown text={cadence?.detail} sources={knownSources(cadence?.sources, known)} />
-        <dl className={s.defList}>
-          <div>
-            <dt>Full checks</dt>
-            <dd>
-              <FactCell cell={schedule} descriptive />
-            </dd>
-          </div>
-          <div>
-            <dt>Other ways a check starts</dt>
-            <dd>
-              <FactCell cell={triggers} descriptive />
-            </dd>
-          </div>
-          {notes.map((slot) => (
-            <div key={slot.id}>
-              <dt>{slot.label}</dt>
-              <dd>
-                <p className={s.factNote}>{cadence?.slotNotes?.[slot.id]}</p>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {notes.length === 0 ? (
+          <TextOrUnknown text={cadence?.detail} sources={sources} />
+        ) : (
+          <>
+            <dl className={s.defList}>
+              {notes.map((slot) => (
+                <div key={slot.id}>
+                  <dt>{slot.label}</dt>
+                  <dd>
+                    <p className={s.factNote}>{cadence?.slotNotes?.[slot.id]}</p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {sources.length > 0 ? (
+              <p className={s.factHint}>
+                Sources <SourceRefs sources={sources} />
+              </p>
+            ) : null}
+          </>
+        )}
       </div>
     );
   } catch {
@@ -921,7 +922,6 @@ function CompetitorPricingCard({ ctx }: { ctx: SectionContext }) {
                     ) : null}
                   </div>
                 ))}
-                <p className={s.factHint}>Prices are shown in the currency on {competitorName}&apos;s own price page.</p>
               </div>
             ) : (
               <StateMark state="unknown" label="Plans not stated on their site" />
@@ -960,7 +960,7 @@ export function PricingSection({ ctx }: { ctx: SectionContext }) {
         <SectionHead
           kicker="Pricing"
           heading="What it costs."
-          lead="Each side is shown the way its own price page shows it. The two charge for different things, so we do not convert one into the other."
+          lead="Each side as its own price page shows it. They charge for different things, so we do not convert one into the other."
         />
         <div className={cmp.cardPair}>
           <div className={`${cmp.factCard} ${cmp.factCardLead}`}>
@@ -968,7 +968,6 @@ export function PricingSection({ ctx }: { ctx: SectionContext }) {
               <ToolNameWithLogo name={SUPERFLOW_NAME} size={24} />
             </p>
             <SuperflowPricingSummary />
-            <p className={s.factHint}>{SITE_AGENTS_AVAILABILITY}</p>
           </div>
           <CompetitorPricingCard ctx={ctx} />
         </div>

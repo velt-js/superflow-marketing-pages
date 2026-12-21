@@ -76,3 +76,52 @@ export function tallyRows(rows: RowDef[], cellFor: (id: RowId) => Cell): Tally {
 
 /** Every row of the coverage matrix, flattened. */
 export const COVERAGE_ROWS: RowDef[] = COVERAGE_GROUPS.flatMap((group) => group.rows);
+
+/**
+ * The checks one side says yes to and the other side does not list at all
+ * (no, or not stated). Rows where either side is "in part" are left out, so
+ * neither list claims more than the matrix shows.
+ *
+ * @param rows - The rows to compare, usually COVERAGE_ROWS.
+ * @param mine - The side the list is for.
+ * @param theirs - The other side.
+ * @returns The rows only `mine` covers, in matrix order.
+ */
+export function rowsOnlyOneLists(
+  rows: RowDef[],
+  mine: (id: RowId) => Cell,
+  theirs: (id: RowId) => Cell,
+): RowDef[] {
+  try {
+    return rows.filter((row) => {
+      const other = theirs(row.id)?.state ?? "unknown";
+      return mine(row.id)?.state === "yes" && (other === "no" || other === "unknown");
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Row labels as one line for the Markdown copy: "Spelling and copy errors,
+ * mobile layout, SSL certificate expiry." A label keeps its capitals when it
+ * starts with an acronym.
+ *
+ * @param rows - The rows to name.
+ * @returns The line, or "None." for an empty list.
+ */
+export function rowLabelList(rows: RowDef[]): string {
+  try {
+    if (rows.length === 0) {
+      return "None.";
+    }
+    const labels = rows.map((row, index) => {
+      const label = row.label;
+      const startsWithAcronym = /^[A-Z]{2}/.test(label);
+      return index === 0 || startsWithAcronym ? label : label.charAt(0).toLowerCase() + label.slice(1);
+    });
+    return `${labels.join(", ")}.`;
+  } catch {
+    return "";
+  }
+}

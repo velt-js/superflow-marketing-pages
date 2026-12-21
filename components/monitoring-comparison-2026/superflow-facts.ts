@@ -284,8 +284,6 @@ function historyNote(): string {
   }
 }
 
-const NOT_CLAIMED = "Not one of Superflow's standard checks.";
-
 /** Superflow's cell for every row id in the contract. */
 export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
   setup_how: { state: "yes", note: "Add a site by its URL." },
@@ -295,8 +293,8 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     state: gatedState(UPTIME_GATE),
     note: `${onGateLead(UPTIME_GATE)}. The home page, every 5 minutes. Down after two failed answers in a row. No uptime percentage, response-time chart or multi-location checks.`,
   },
-  ssl_expiry: { state: "no", note: "No SSL expiry check." },
-  domain_expiry: { state: "no", note: "No domain expiry check." },
+  ssl_expiry: { state: "no" },
+  domain_expiry: { state: "no" },
 
   broken_links: { state: "yes", note: "Link Checker." },
   spelling: { state: "yes", note: "Proofreader." },
@@ -311,7 +309,7 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
       }
     : { state: "no", note: "No check by this name." },
   ai_visibility: { state: "yes", note: "AI Visibility checks answer-engine readiness." },
-  performance: { state: "no", note: NOT_CLAIMED },
+  performance: { state: "no" },
   mobile_layout: { state: "yes", note: "Mobile Inspector." },
   images: {
     state: "yes",
@@ -322,8 +320,8 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     state: gatedState(CUSTOM_RULES_GATE),
     note: `Custom checks ${onGate(CUSTOM_RULES_GATE)}.`,
   },
-  security: { state: "no", note: NOT_CLAIMED },
-  privacy_compliance: { state: "no", note: NOT_CLAIMED },
+  security: { state: "no" },
+  privacy_compliance: { state: "no" },
 
   change_detection: {
     state: "yes",
@@ -380,7 +378,7 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     state: "yes",
     note: "Public link with an optional password, PDF, Markdown.",
   },
-  status_page: { state: "no", note: "No public status page." },
+  status_page: { state: "no" },
 
   multi_site: {
     state: gatedState(PORTFOLIO_GATE),
@@ -404,13 +402,14 @@ export const SUPERFLOW_CADENCE: Cadence = {
   slots: CHANGE_CONTINUOUS
     ? ["continuous", "minutes", "daily", "weekly", "deploy", "change", "manual"]
     : ["minutes", "daily", "weekly", "deploy", "change", "manual"],
-  detail: `Uptime looks at the home page every 5 minutes, ${onGate(UPTIME_GATE)}. Change detection is ${CHANGE_CADENCE}. Full checks run daily or weekly, set for each site.`,
+  detail: `Uptime checks the home page every 5 minutes, ${onGate(UPTIME_GATE)}. Change detection is ${CHANGE_CADENCE}. Full checks run daily or weekly, set for each site.`,
   slotNotes: {
     ...(CHANGE_CONTINUOUS
       ? { continuous: `Change detection on ${GROWTH} and up. No interval is stated.` }
       : {}),
     minutes: `Uptime only, on the home page, ${onGate(UPTIME_GATE)}.`,
-    weekly: `The weekly full site check is ${onGate(WEEKLY_GATE)}.`,
+    daily: "Full site check, set for each site.",
+    weekly: `Full site check, ${onGate(WEEKLY_GATE)}.`,
     deploy: `${DEPLOY_SOURCES}, ${onGate(DEPLOY_GATE)}.`,
     change: "A check starts when change detection finds a change.",
     manual: `Run check by hand, or a rescan after a fix is marked, ${onGate(DEPLOY_GATE)}.`,

@@ -35,7 +35,7 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
   rows: {
     setup_how: {
       state: "yes",
-      note: "Add a site by its URL. Monitors can also be created by API, CLI, Terraform, Ansible or the MCP server.",
+      note: "Add a site by its URL, or through the API, CLI or MCP server.",
       sources: [1],
     },
     setup_install: {
@@ -241,40 +241,39 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      'Nine plans from €15 to €399 a month, billed monthly, ex. VAT. The plan sets how many sites and servers are monitored, from 2 to 200, and every feature is on every plan. Enterprise, above 200 sites, is listed as "Custom". Prices are shown in EUR. The page can show another currency by visitor, and that view was not checked.',
+      'Plans from €15 to €399 a month, ex. VAT, set by how many sites and servers you monitor, from 2 to 200. Every feature is on every plan. Above 200 sites, the price is "Custom".',
     startingPrice: "From €15 a month for Solo, billed monthly, ex. VAT.",
     plans: [
       {
         name: "Solo",
         price: "€15",
-        period: "per month, billed monthly, ex. VAT. Yearly billing: €150 per year",
-        includes: ["Up to 2 sites and servers.", "Every check and feature, with unlimited users."],
+        period: "a month, or €150 a year",
+        includes: ["Up to 2 sites and servers."],
       },
       {
         name: "Freelance",
         price: "€49",
-        period: "per month, billed monthly, ex. VAT. Yearly billing: €490 per year",
-        includes: ["Up to 10 sites and servers.", "Every check and feature, with unlimited users."],
+        period: "a month, or €490 a year",
+        includes: ["Up to 10 sites and servers."],
       },
       {
         name: "Studio",
         price: "€99",
-        period: "per month, billed monthly, ex. VAT. Yearly billing: €990 per year",
-        includes: ["Up to 25 sites and servers.", "Every check and feature, with unlimited users."],
+        period: "a month, or €990 a year",
+        includes: ["Up to 25 sites and servers."],
       },
       {
         name: "Agency",
         price: "€149",
-        period: "per month, billed monthly, ex. VAT. Yearly billing: €1490 per year",
-        includes: ["Up to 50 sites and servers.", "Every check and feature, with unlimited users."],
+        period: "a month, or €1490 a year",
+        includes: ["Up to 50 sites and servers."],
       },
       {
         name: "Scale",
         price: "€399",
-        period: "per month, billed monthly, ex. VAT. Yearly billing: €3990 per year",
+        period: "a month, or €3990 a year",
         includes: [
           "Up to 200 sites and servers.",
-          "Every check and feature, with unlimited users.",
         ],
       },
     ],

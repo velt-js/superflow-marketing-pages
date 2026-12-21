@@ -39,7 +39,7 @@ export const MANAGEWP_PAGE: MonitoringComparisonPage = {
     },
     setup_install: {
       state: "no",
-      note: "WordPress only. The ManageWP Worker plugin must be on each site before anything works.",
+      note: "The Worker plugin must be on each site before anything works.",
       sources: [13],
     },
 
@@ -212,7 +212,7 @@ export const MANAGEWP_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      "Core tools are free on unlimited websites. Premium add-ons are priced per website, per month: $1 each, or $2 for Backups and for Vulnerability Protection. A bundle covers one add-on on up to 100 websites for a flat monthly fee: $25, or $75 for Backups. All bundles combined are $150 a month. Prices carry a $ sign and the page does not name the currency. Tax may be added, depending on location.",
+      "Core tools are free on unlimited websites. Add-ons cost $1 per website a month, or $2 for Backups and Vulnerability Protection. A bundle covers one add-on on up to 100 websites for $25 a month, or $75 for Backups.",
     startingPrice: "Free on unlimited websites. Paid add-ons from $1 per website a month.",
     plans: [
       {

@@ -228,14 +228,13 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: false,
     summary:
-      "The pricing address redirects to the home page, and a quote comes after a demo. No price, currency or billing period is published.",
+      "A quote comes after a demo.",
     plans: [
       {
         name: "Search Essential",
         price: "Quote",
         includes: [
           "Advanced AEO Insights with AEO credits.",
-          "Other contents are not published.",
         ],
       },
       {
@@ -243,7 +242,6 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
         price: "Quote",
         includes: [
           "Advanced AEO Insights with AEO credits.",
-          "Other contents are not published.",
         ],
       },
       {
@@ -254,7 +252,7 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
       {
         name: "Accessibility Advanced",
         price: "Quote",
-        includes: ["Brand Consistency.", "Other contents are not published."],
+        includes: ["Brand Consistency."],
       },
     ],
     meteredOn:
