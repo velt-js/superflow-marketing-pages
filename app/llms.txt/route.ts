@@ -21,6 +21,7 @@ import { REPORT_PAGE_TITLE, SAMPLE_REPORT_PATH } from "@/components/sample-repor
 import { resolveSolutionSummaries } from "@/lib/solutions/resolve";
 import { SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/solutions/seed";
 import type { SolutionSummary } from "@/lib/solutions/types";
+import { MONITORING_COMPARISON_LINKS } from "@/components/monitoring-comparison-2026/catalog";
 
 /** Title of the /solutions index row (matches the nav and footer link). */
 const SOLUTIONS_INDEX_TITLE = "All solutions";
@@ -180,13 +181,23 @@ export async function GET() {
     title: toTitle(slug),
   }));
 
-  const comparisons = unique([
-    ...comparisonSlugsCms,
-    ...catalogComparisonSlugs,
-  ]).map((slug) => ({
-    path: `/comparisons/${slug}`,
-    title: toTitle(slug),
-  }));
+  // The monitoring comparison pages are written in code, not Sanity, and
+  // carry their own labels (toTitle would write "Uptimerobot").
+  const monitoringComparisonSlugs = new Set(
+    MONITORING_COMPARISON_LINKS.map((link) => link.publicSlug),
+  );
+  const comparisons = [
+    ...unique([...comparisonSlugsCms, ...catalogComparisonSlugs])
+      .filter((slug) => !monitoringComparisonSlugs.has(slug))
+      .map((slug) => ({
+        path: `/comparisons/${slug}`,
+        title: toTitle(slug),
+      })),
+    ...MONITORING_COMPARISON_LINKS.map((link) => ({
+      path: link.href,
+      title: link.label,
+    })),
+  ];
 
   const caseStudies = unique(caseStudySlugsCms).map((slug) => ({
     path: `/case-study/${slug}`,

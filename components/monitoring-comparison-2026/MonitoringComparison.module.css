@@ -1,0 +1,824 @@
+/* Monitoring comparison layout. Sits on the comparison page tokens
+   (--cmp-* on comparison.module.css .page) and reuses its hero, section,
+   card and CTA classes. This file only adds what those pages do not have:
+   the state marks, the compare table, the cadence lanes, chips, the
+   definition lists inside cards, and the numbered sources.
+
+   Status colors are the ones the monitoring visuals already use
+   (monitoring-home-2026): green #16a34a, grey #6b6b70, line #e3e5ea. */
+
+.root {
+  --mc-green: #16a34a;
+  --mc-grey: #6b6b70;
+  --mc-line: #e3e5ea;
+  --mc-soft: #f5f6f8;
+  --mc-ink: #111111;
+}
+
+.root :where(a):focus-visible {
+  outline: 2px solid var(--cmp-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.root :where(section[id], li[id]) {
+  scroll-margin-top: calc(var(--site-nav-height) + 16px);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Sample banner (layout samples only) ---- */
+
+.sampleBanner {
+  align-self: flex-start;
+  margin: 0 0 28px;
+  padding: 10px 16px;
+  border: 1.5px dashed var(--mc-ink);
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: var(--cmp-font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mc-ink);
+}
+
+/* ---- Hero additions ---- */
+
+.pickList {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--cmp-font-body);
+  font-size: 15.5px;
+  line-height: 1.5;
+  letter-spacing: -0.2px;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.pickList li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.pickList li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cmp-accent);
+}
+
+/* Stands in for a logo when the tool has none, so the two cards line up. */
+.pickMonogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--mc-soft);
+  border: 1px solid var(--mc-line);
+  font-family: var(--cmp-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mc-ink);
+}
+
+.footnoteLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footnoteLink:hover {
+  color: var(--cmp-ink);
+}
+
+/* ---- State marks ---- */
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cmp-font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cmp-ink);
+}
+
+.markGlyph {
+  flex: none;
+}
+
+.markYes .markGlyph {
+  color: var(--mc-green);
+}
+
+.markPartial .markGlyph {
+  color: var(--cmp-accent);
+}
+
+.markNo .markGlyph {
+  color: var(--mc-ink);
+}
+
+/* "Not stated" is neutral: grey, lighter weight, dashed ring. It must not
+   read as a "no". */
+.markUnknown {
+  font-weight: 500;
+  color: var(--mc-grey);
+}
+
+.markUnknown .markGlyph {
+  color: var(--mc-grey);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Fact cell ---- */
+
+.fact {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.factNote {
+  margin: 0;
+  font-family: var(--cmp-font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(30, 30, 31, 0.78);
+}
+
+.factHint {
+  margin: 0;
+  font-family: var(--cmp-font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--mc-grey);
+}
+
+.refs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: 1px;
+}
+
+.ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 1px solid var(--mc-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--cmp-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cmp-accent);
+  text-decoration: none;
+}
+
+.ref:hover {
+  border-color: var(--cmp-accent);
+  background: var(--cmp-accent-soft);
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Compare table ---- */
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--cmp-line);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--cmp-font-body);
+}
+
+.table th,
+.table td {
+  box-sizing: border-box;
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cmp-line);
+}
+
+.table tbody:last-child tr:last-child > * {
+  border-bottom: none;
+}
+
+.colLabel,
+.colProduct {
+  font-family: var(--cmp-font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--cmp-ink);
+  background: rgba(30, 30, 31, 0.03);
+}
+
+.colLabel {
+  width: 26%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mc-grey);
+}
+
+.table .colSuperflow,
+.table .cellSuperflow {
+  background: var(--cmp-accent-soft);
+}
+
+.groupHead {
+  font-family: var(--cmp-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--cmp-ink);
+  background: var(--mc-soft);
+}
+
+.table .groupHead {
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+
+.rowLabel {
+  font-family: var(--cmp-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  color: var(--cmp-ink);
+}
+
+/* Product name inside each cell: phones only, where the header row is
+   visually hidden. Screen readers get the name from the column header. */
+.cellProduct {
+  display: none;
+}
+
+/* ---- Cadence lanes ---- */
+
+.cadence {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(150px, 190px) repeat(8, minmax(0, 1fr));
+  row-gap: 10px;
+  padding: 24px 24px 26px;
+  border: 1px solid var(--cmp-line);
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.cadenceCol {
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+  align-items: stretch;
+}
+
+.cadenceColBreak {
+  border-left: 1.5px dashed var(--mc-line);
+}
+
+.cadenceCorner,
+.slotLabel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 8px 12px;
+  font-family: var(--cmp-font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cmp-ink);
+  text-align: center;
+  border-bottom: 1.5px solid var(--mc-ink);
+}
+
+.cadenceCorner {
+  padding-left: 0;
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mc-grey);
+  text-align: left;
+}
+
+/* The tick on the time scale under each slot label. */
+.slotLabel {
+  position: relative;
+}
+
+.slotLabel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 1.5px;
+  height: 9px;
+  background: var(--mc-ink);
+}
+
+.slotLabel small {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cmp-accent);
+}
+
+.laneName {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  font-family: var(--cmp-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--cmp-ink);
+}
+
+/* Each lane is a continuous track. A supported slot is a filled pill with a
+   check. A slot the site does not list is a small open ring. */
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 5px;
+  background: var(--mc-soft);
+}
+
+.cadenceHead + .cadenceCol .slot {
+  border-radius: 14px 0 0 14px;
+}
+
+.cadenceCol:last-child .slot {
+  border-radius: 0 14px 14px 0;
+}
+
+.slotOn {
+  position: relative;
+  color: #ffffff;
+}
+
+.slotOn::before {
+  content: "";
+  position: absolute;
+  inset: 7px 5px;
+  border-radius: 10px;
+  background: var(--mc-ink);
+}
+
+.slotOn.slotSuperflow::before {
+  background: var(--cmp-accent);
+}
+
+.slotOn svg {
+  position: relative;
+}
+
+.slotOff i {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1.5px solid #c9ccd4;
+  border-radius: 50%;
+}
+
+.cardPairGap {
+  margin-top: 20px;
+}
+
+/* ---- Blocks inside cards ---- */
+
+.cardBlock {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.cardBlockRuled {
+  padding-top: 18px;
+  border-top: 1px solid rgba(30, 30, 31, 0.08);
+}
+
+.blockLabel {
+  margin: 0;
+  font-family: var(--cmp-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mc-grey);
+}
+
+.blockHint {
+  margin: -4px 0 0;
+  font-family: var(--cmp-font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--mc-grey);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 7px 14px;
+  border: 1px solid var(--mc-line);
+  border-radius: 999px;
+  background: var(--mc-soft);
+  font-family: var(--cmp-font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cmp-ink);
+}
+
+.defList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.defList > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 6px 18px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(30, 30, 31, 0.08);
+}
+
+.defList.cardBlockRuled > div:first-child,
+.defListWide > div:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.defList.cardBlockRuled > div:first-child {
+  padding-top: 0;
+}
+
+.defList > div:last-child {
+  padding-bottom: 0;
+}
+
+.defList dt {
+  font-family: var(--cmp-font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cmp-ink);
+}
+
+.defList dd {
+  margin: 0;
+}
+
+/* ---- Pricing ---- */
+
+.noPrice {
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1.5px dashed #c9ccd4;
+  border-radius: 16px;
+  background: var(--mc-soft);
+}
+
+.noPriceTitle {
+  margin: 0;
+  font-family: var(--cmp-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: var(--cmp-ink);
+}
+
+.planPrice {
+  color: var(--cmp-ink);
+}
+
+/* ---- Strengths ---- */
+
+.strengths {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strength {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 20px 24px;
+  border: 1px solid var(--cmp-line);
+  border-radius: 16px;
+  background: rgba(30, 30, 31, 0.025);
+}
+
+.strengthNumber {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mc-grey);
+}
+
+.strengthText {
+  margin: 0;
+  font-family: var(--cmp-font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--cmp-ink);
+}
+
+/* ---- Sources ---- */
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 16px 18px;
+  border: 1px solid var(--cmp-line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.source:target {
+  border-color: var(--cmp-accent);
+  background: var(--cmp-accent-soft);
+}
+
+.sourceNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--mc-soft);
+  font-family: var(--cmp-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cmp-accent);
+}
+
+.sourceBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sourceTitle {
+  margin: 0;
+  font-family: var(--cmp-font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cmp-ink);
+}
+
+.sourceUrl {
+  font-family: var(--cmp-font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cmp-accent);
+  overflow-wrap: anywhere;
+}
+
+.sourceDate {
+  margin: 0;
+  font-family: var(--cmp-font-body);
+  font-size: 12px;
+  color: var(--mc-grey);
+}
+
+/* ---- Tablet and phone ---- */
+
+@media (max-width: 860px) {
+  /* Lanes turn on their side: each slot is a line, the two products sit
+     side by side, so nothing shrinks below a readable size. */
+  .cadence {
+    display: block;
+    padding: 6px 18px 12px;
+  }
+
+  .cadenceCol {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  .cadenceColBreak {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-left: none;
+    border-top: 1.5px dashed var(--mc-line);
+  }
+
+  .cadenceHead {
+    padding: 12px 0;
+    border-bottom: 1.5px solid var(--mc-ink);
+  }
+
+  .cadenceCorner,
+  .slotLabel {
+    padding: 0;
+    border-bottom: none;
+    text-align: left;
+    justify-content: center;
+  }
+
+  .slotLabel::after {
+    display: none;
+  }
+
+  .laneName {
+    justify-content: center;
+    padding-right: 0;
+    font-size: 13.5px;
+    text-align: center;
+  }
+
+  .slot,
+  .cadenceHead + .cadenceCol .slot,
+  .cadenceCol:last-child .slot {
+    min-height: 40px;
+    border-radius: 12px;
+  }
+
+  .slotOn::before {
+    inset: 5px;
+  }
+
+  .sources {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  /* The table stacks: the row label on its own line, then the two product
+     cells side by side, each with its product name. The explicit roles on
+     the markup keep its table meaning. */
+  .tableWrap {
+    overflow: hidden;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-bottom: 1px solid var(--cmp-line);
+  }
+
+  .table tbody:last-child tr:last-child {
+    border-bottom: none;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px 14px;
+    border-bottom: none;
+  }
+
+  .table .groupHead,
+  .rowLabel {
+    grid-column: 1 / -1;
+  }
+
+  .table .rowLabel {
+    padding-bottom: 2px;
+  }
+
+  .table .cellSuperflow {
+    margin: 0 0 12px 10px;
+    border-radius: 12px;
+  }
+
+  .table .cell:not(.cellSuperflow) {
+    margin: 0 10px 12px 0;
+  }
+
+  .cellProduct {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--cmp-font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--mc-grey);
+  }
+
+  .mark {
+    align-items: flex-start;
+    font-size: 13.5px;
+  }
+
+  .factNote {
+    font-size: 13.5px;
+  }
+
+  .defList > div {
+    grid-template-columns: 1fr;
+  }
+
+  .strength {
+    padding: 16px 18px;
+  }
+}
+
+/* This layout has no animation of its own. The site scrolls smoothly to
+   anchors, so the source links jump instead when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.root) {
+    scroll-behavior: auto;
+  }
+}

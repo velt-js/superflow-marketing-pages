@@ -27,6 +27,7 @@ import {
   directoryHubToAgentDoc,
 } from "./pages/directory-pages";
 import { resolveSolutionDoc } from "./pages/solution-pages";
+import { resolveMonitoringComparisonDoc } from "./pages/monitoring-comparison";
 import { type Doc, arr, rec, str } from "./pages/read";
 import {
   getAgencyBySlug,
@@ -338,6 +339,13 @@ async function resolveNested(base: string, slug: string): Promise<AgentDoc | nul
 
     case "alternative":
     case "comparisons": {
+      // The monitoring comparison pages are written in code and win, as they
+      // do in app/comparisons/[slug].
+      if (base === "comparisons") {
+        const monitoring = resolveMonitoringComparisonDoc(slug);
+        if (monitoring) return monitoring;
+      }
+
       // 2026 classes first: both roots serve the new documents alongside the
       // legacy ones, and the new document wins where a slug exists in both.
       const preview = await safe(() => getComparisonPreviewBySlug(slug));

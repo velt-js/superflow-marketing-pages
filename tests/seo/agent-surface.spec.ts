@@ -36,6 +36,7 @@ const PAGES_BY_TEMPLATE: { label: string; path: string }[] = [
   { label: "review surface", path: "/image-review" },
   { label: "blog post", path: "/blog/bugherd-alternatives-comparison" },
   { label: "comparison", path: "/comparisons/superflow-vs-bugherd" },
+  { label: "monitoring comparison", path: "/comparisons/superflow-vs-oh-dear" },
   { label: "blog hub", path: "/blog" },
   { label: "integrations hub", path: "/integrations" },
 ];

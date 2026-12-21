@@ -6,6 +6,7 @@
 
 import { DIRECTORY_BASE_PATH } from "@/lib/directory/constants";
 import { liveTools, toolPath } from "@/lib/tools/registry";
+import { MONITORING_COMPARISON_LINKS } from "@/components/monitoring-comparison-2026/catalog";
 
 /** Shared route prefix for the feature detail pages (served at the root slug). */
 const FEATURE_PATH = "/";
@@ -143,6 +144,11 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Superflow vs Frame.io", href: `${COMPARISONS_PATH}/superflow-vs-frame-io` },
       { label: "Superflow vs Spur", href: `${COMPARISONS_PATH}/superflow-vs-spur` },
     ],
+  },
+  {
+    // The monitoring comparison pages, from the one list the routes use.
+    title: "Monitoring Tools",
+    links: MONITORING_COMPARISON_LINKS.map((link) => ({ label: link.label, href: link.href })),
   },
   {
     title: "Comparison",

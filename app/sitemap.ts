@@ -20,6 +20,7 @@ import { OFFER_SOLUTION_SLUGS, SOLUTIONS_BASE_PATH, solutionPath } from "@/lib/s
 import { DIRECTORY_BASE_PATH } from "@/lib/directory/constants";
 import { SAMPLE_REPORT_PATH } from "@/components/sample-report/sampleReport.content";
 import { agencyPath, getIndexableAgencySlugs } from "@/lib/directory/agencies";
+import { MONITORING_COMPARISON_LINKS } from "@/components/monitoring-comparison-2026/catalog";
 
 // Regenerate hourly so CMS-only changes (new docs seeded without a
 // deploy) reach the sitemap without waiting for the next build,
@@ -196,6 +197,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...unique([...comparisonSlugsCms, ...catalogComparisonSlugs]).map(
       (slug) => `/comparisons/${slug}`,
     ),
+    // The monitoring comparison pages are written in code, not Sanity.
+    ...MONITORING_COMPARISON_LINKS.map((link) => link.href),
     ...unique(caseStudySlugsCms).map((slug) => `/case-study/${slug}`),
     ...unique(blogSlugs).map((slug) => `/blog/${slug}`),
     ...unique(bugBookSlugs).map((slug) => `/bug-book/${slug}`),

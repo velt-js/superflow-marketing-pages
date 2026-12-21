@@ -1,6 +1,9 @@
 // /comparisons/<slug> - promoted from /preview/comparison/<slug>.
 //
-// One route serves both generations:
+// One route serves three kinds of page:
+//   0. The ten monitoring comparison pages (superflow-vs-<monitoring tool>).
+//      They are written in code, not Sanity
+//      (components/monitoring-comparison-2026), and are looked up first.
 //   1. The slug resolves against the 2026 preview classes first
 //      (comparisonPreviewVsPage superflow-vs-<x>,
 //      comparisonPreviewArbiterPage <x>-vs-<y>); the doc's _type picks
@@ -20,6 +23,17 @@ import type {
   ComparisonPreviewDoc,
 } from "@/components/comparison-2026/types";
 import ComparisonDetailPage from "@/components/detail/ComparisonDetailPage";
+import MonitoringComparisonBody from "@/components/monitoring-comparison-2026/MonitoringComparisonBody";
+import {
+  MONITORING_COMPARISON_LINKS,
+  monitoringComparisonLabel,
+} from "@/components/monitoring-comparison-2026/catalog";
+import { getPublishedMonitoringComparisonPage } from "@/components/monitoring-comparison-2026/content";
+import {
+  monitoringComparisonMetaDescription,
+  monitoringComparisonMetaTitle,
+} from "@/components/monitoring-comparison-2026/seo";
+import type { MonitoringComparisonPage } from "@/components/monitoring-comparison-2026/types";
 import {
   getAllComparisonPreviewsForHub,
   getAllComparisonSlugs,
@@ -31,6 +45,7 @@ import {
   type SanityComparisonDoc,
 } from "@/lib/sanity-adapters/comparisons";
 import { buildPageMetadata } from "@/app/_seo/page-metadata";
+import { PAGE_OG_IMAGES } from "@/app/_seo/og-images";
 import { PageJsonLd } from "@/app/_seo/PageJsonLd";
 import { JsonLd } from "@/app/_seo/JsonLd";
 import { SITE_URL, buildFaqPageSchema } from "@/app/_seo/schema";
@@ -71,13 +86,26 @@ export async function generateStaticParams() {
   const previewSlugs = (previewItems ?? [])
     .filter((item) => item?._type !== "comparisonPreviewAlternativesPage")
     .map((item) => item.slug);
-  return Array.from(new Set([...previewSlugs, ...legacySlugs])).map((slug) => ({
+  const monitoringSlugs = MONITORING_COMPARISON_LINKS.map((link) => link.publicSlug);
+  return Array.from(
+    new Set([...monitoringSlugs, ...previewSlugs, ...legacySlugs]),
+  ).map((slug) => ({
     slug,
   }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+
+  const monitoringPage = getPublishedMonitoringComparisonPage(slug);
+  if (monitoringPage) {
+    return buildPageMetadata({
+      title: monitoringComparisonMetaTitle(monitoringPage),
+      description: monitoringComparisonMetaDescription(monitoringPage),
+      path: `${BASE_PATH}/${slug}`,
+      ogImage: PAGE_OG_IMAGES.comparisons,
+    });
+  }
 
   const previewDoc = (await getComparisonPreviewBySlug(
     slug,
@@ -176,8 +204,43 @@ function renderLegacyComparison(slug: string, doc: SanityComparisonDoc) {
   );
 }
 
+/**
+ * Render a monitoring comparison page with its structured data.
+ *
+ * @param slug - The public slug, e.g. "superflow-vs-oh-dear".
+ * @param page - The page content from the code registry.
+ * @returns The page composition.
+ */
+function renderMonitoringComparison(slug: string, page: MonitoringComparisonPage) {
+  const heading = monitoringComparisonLabel(page.competitor.name);
+  const faq = (page.faq ?? []).filter((item) => item?.question && item?.answer);
+
+  return (
+    <>
+      <PageJsonLd
+        name={monitoringComparisonMetaTitle(page)}
+        description={monitoringComparisonMetaDescription(page)}
+        path={`${BASE_PATH}/${slug}`}
+        trail={[
+          { name: "Comparisons", url: `${SITE_URL}${BASE_PATH}` },
+          { name: heading, url: `${SITE_URL}${BASE_PATH}/${slug}` },
+        ]}
+      />
+      {faq.length > 0 ? (
+        <JsonLd id={`ld-faq-comparison-${slug}`} data={buildFaqPageSchema(faq)} />
+      ) : null}
+      <MonitoringComparisonBody page={page} />
+    </>
+  );
+}
+
 export default async function ComparisonSlugPage({ params }: PageProps) {
   const { slug } = await params;
+
+  const monitoringPage = getPublishedMonitoringComparisonPage(slug);
+  if (monitoringPage) {
+    return renderMonitoringComparison(slug, monitoringPage);
+  }
 
   const previewDoc = (await getComparisonPreviewBySlug(
     slug,

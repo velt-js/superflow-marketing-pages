@@ -26,6 +26,12 @@ import {
 import type { SolutionPage } from "@/lib/solutions/types";
 import { TIERS } from "@/components/pricing/pricing-data";
 import {
+  monitoringComparisonLabel,
+  monitoringComparisonPublicSlug,
+} from "@/components/monitoring-comparison-2026/catalog";
+import { getPublishedMonitoringComparisonPages } from "@/components/monitoring-comparison-2026/content";
+import { monitoringComparisonMetaDescription } from "@/components/monitoring-comparison-2026/seo";
+import {
   AI_CREDITS_INCLUDED,
   SITE_AGENTS_AVAILABILITY,
   SITE_AGENTS_CAPABILITIES,
@@ -275,6 +281,12 @@ export async function GET() {
       (entry) => entry._type !== "comparisonPreviewAlternativesPage",
     ),
     ...comparisons,
+    // The monitoring comparison pages are written in code, not Sanity.
+    ...getPublishedMonitoringComparisonPages().map((page) => ({
+      title: monitoringComparisonLabel(page.competitor.name),
+      slug: monitoringComparisonPublicSlug(page.slug),
+      description: monitoringComparisonMetaDescription(page),
+    })),
   ]);
 
   const body = [
