@@ -1,6 +1,12 @@
-// Registry of monitoring comparison pages, by slug. The preview route reads
-// from here. Add a page by importing its content object and listing it.
+// Registry of monitoring comparison pages, by slug. /comparisons/<public slug>
+// serves the published pages; the preview route serves the layout samples.
+// Add a page by importing its content object, listing it here and adding its
+// slug and name to ../catalog.ts.
 
+import {
+  MONITORING_COMPARISON_CATALOG,
+  monitoringComparisonSlugFromPublic,
+} from "../catalog";
 import type { MonitoringComparisonPage } from "../types";
 import { ACQUIA_WEB_GOVERNANCE_PAGE } from "./acquia-web-governance";
 import { CONDUCTOR_MONITORING_PAGE } from "./conductor-monitoring";
@@ -49,5 +55,38 @@ export function getMonitoringComparisonSlugs(): string[] {
     return MONITORING_COMPARISON_PAGES.map((page) => page.slug);
   } catch {
     return [];
+  }
+}
+
+/**
+ * The published pages, in catalog order. A page is published when the catalog
+ * lists its slug, so the layout samples never are.
+ */
+export function getPublishedMonitoringComparisonPages(): MonitoringComparisonPage[] {
+  try {
+    return MONITORING_COMPARISON_CATALOG.map((entry) => getMonitoringComparisonPage(entry.slug)).filter(
+      (page): page is MonitoringComparisonPage => page !== null && !page.sample,
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Find a published page by the slug it has under /comparisons.
+ *
+ * @param publicSlug - The slug from the URL, e.g. "superflow-vs-oh-dear".
+ * @returns The page, or null when the slug is not a published monitoring page.
+ */
+export function getPublishedMonitoringComparisonPage(publicSlug: string): MonitoringComparisonPage | null {
+  try {
+    const slug = monitoringComparisonSlugFromPublic(publicSlug);
+    if (!slug) {
+      return null;
+    }
+    const page = getMonitoringComparisonPage(slug);
+    return page && !page.sample ? page : null;
+  } catch {
+    return null;
   }
 }

@@ -58,6 +58,8 @@ const COPY_TARGETS = [
   { path: "app/_seo/schema.ts", stripBeforeDashScan: true },
   { path: "lib/markdown/pages/static-pages.ts", stripBeforeDashScan: false },
   { path: "components/build-vs-buy-2026", stripBeforeDashScan: false },
+  { path: "components/monitoring-comparison-2026", stripBeforeDashScan: false },
+  { path: "lib/markdown/pages/monitoring-comparison.ts", stripBeforeDashScan: false },
   { path: "content/solutions", stripBeforeDashScan: false },
 ];
 

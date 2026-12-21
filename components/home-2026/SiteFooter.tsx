@@ -22,6 +22,7 @@ const CTA_SUBTITLE = "Free for 10 days. No credit card needed.";
 const COPYRIGHT = "© 2026 Superflow. All rights reserved.";
 
 import { DIRECTORY_BASE_PATH } from "@/lib/directory/constants";
+import { MONITORING_COMPARISON_LINKS } from "@/components/monitoring-comparison-2026/catalog";
 
 type FooterLink = { label: string; href: string; paid?: boolean };
 /**
@@ -166,6 +167,11 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Superflow vs Frame.io", href: `${COMPARISONS_PATH}/superflow-vs-frame-io` },
       { label: "Superflow vs Spur", href: `${COMPARISONS_PATH}/superflow-vs-spur` },
     ],
+  },
+  {
+    // The monitoring comparison pages, from the one list the routes use.
+    title: "Monitoring Tools",
+    links: MONITORING_COMPARISON_LINKS.map((link) => ({ label: link.label, href: link.href })),
   },
   {
     title: "Comparison",

@@ -6,7 +6,14 @@
 // /alternative. Legacy comparisonPage documents keep serving at
 // /comparisons/<slug> via the detail route's fallback.
 
-import ComparisonHubBody from "@/components/comparison-2026/ComparisonHubBody";
+import ComparisonHubBody, {
+  type ComparisonHubExtraGroup,
+} from "@/components/comparison-2026/ComparisonHubBody";
+import {
+  monitoringComparisonLabel,
+  monitoringComparisonPath,
+} from "@/components/monitoring-comparison-2026/catalog";
+import { getPublishedMonitoringComparisonPages } from "@/components/monitoring-comparison-2026/content";
 import type {
   ComparisonHubDoc,
   ComparisonHubItem,
@@ -30,23 +37,62 @@ const FALLBACK_DESCRIPTION =
   "Superflow against the field, the field against itself, and the honest alternatives lists. Every claim from the vendor's own site, dated.";
 
 /**
+ * The monitoring comparison pages as one hub group. They are written in code
+ * (components/monitoring-comparison-2026), so they do not come from Sanity.
+ * Each card says what kind of tool the other one is.
+ *
+ * @returns The group, with one card per published page.
+ */
+function buildMonitoringGroup(): ComparisonHubExtraGroup {
+  try {
+    return {
+      id: "monitoring-tools",
+      heading: "Superflow vs site monitoring tools",
+      lead: "Tools that watch live sites, each beside Superflow: what it checks, how often, alerts, client reports and price. Every fact about the other tool comes from its own pages, with the date it was read.",
+      after: "comparisonPreviewVsPage",
+      items: getPublishedMonitoringComparisonPages().map((page) => ({
+        id: page.slug,
+        title: monitoringComparisonLabel(page.competitor.name),
+        href: monitoringComparisonPath(page.slug),
+        blurb: page.hero?.summary,
+      })),
+    };
+  } catch {
+    return { id: "monitoring-tools", heading: "", lead: "", items: [] };
+  }
+}
+
+/**
  * Build the ItemList JSON-LD so the hub is a crawlable index of the
  * published comparison pages.
  *
  * @param items - The published comparison catalog entries.
+ * @param extraGroups - Groups of pages written in code, listed after the catalog.
  * @returns A schema.org ItemList node.
  */
 function buildComparisonItemList(
   items: ComparisonHubItem[],
+  extraGroups: ComparisonHubExtraGroup[] = [],
 ): Record<string, unknown> {
+  const entries = [
+    ...(items ?? []).map((item) => ({
+      name: item?.title,
+      url: `${SITE_URL}${BASE_PATH}/${item?.slug}`,
+    })),
+    ...extraGroups.flatMap((group) =>
+      group.items.map((item) => ({
+        name: item.title,
+        url: `${SITE_URL}${item.href}`,
+      })),
+    ),
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: (items ?? []).map((item, index) => ({
+    itemListElement: entries.map((entry, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: item?.title,
-      url: `${SITE_URL}${BASE_PATH}/${item?.slug}`,
+      ...entry,
     })),
   };
 }
@@ -72,6 +118,8 @@ export default async function ComparisonHubPage() {
     (item) => item?._type !== "comparisonPreviewAlternativesPage",
   );
 
+  const extraGroups = [buildMonitoringGroup()];
+
   const name = doc?.metaTitle ?? `${doc?.title ?? FALLBACK_TITLE} | Superflow`;
   const description = doc?.metaDescription ?? FALLBACK_DESCRIPTION;
 
@@ -85,7 +133,7 @@ export default async function ComparisonHubPage() {
       />
       <JsonLd
         id="ld-itemlist-comparison-hub"
-        data={buildComparisonItemList(comparisonItems)}
+        data={buildComparisonItemList(comparisonItems, extraGroups)}
       />
       <ComparisonHubBody
         doc={doc}
@@ -94,6 +142,7 @@ export default async function ComparisonHubPage() {
           "comparisonPreviewVsPage",
           "comparisonPreviewArbiterPage",
         ]}
+        extraGroups={extraGroups}
         crossLinks={[
           {
             label: "Alternatives, ranked honestly: the listicle hub",

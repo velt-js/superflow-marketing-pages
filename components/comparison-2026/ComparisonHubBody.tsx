@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -51,12 +52,54 @@ const HUB_GROUPS: readonly {
   },
 ];
 
+/** A hub group whose pages are written in code, not Sanity. */
+export type ComparisonHubExtraGroup = {
+  id: string;
+  heading: string;
+  lead: string;
+  /** Render this group right after the Sanity group of this class. */
+  after?: ComparisonHubItem["_type"];
+  items: { id: string; title: string; href: string; blurb?: string }[];
+};
+
+/**
+ * One code-written group: the same heading, lead and cards as a Sanity group.
+ */
+function ExtraGroup({ group }: { group: ComparisonHubExtraGroup }) {
+  try {
+    if (!group?.items?.length) {
+      return null;
+    }
+    return (
+      <div id={group.id}>
+        <h2 className={styles.hubGroupHeading}>{group.heading}</h2>
+        <p className={styles.hubGroupLead}>{group.lead}</p>
+        <ul className={styles.hubGrid}>
+          {group.items.map((item) => (
+            <li key={item.id}>
+              <Link className={styles.hubCard} href={item.href}>
+                <p className={styles.hubCardTitle}>{item.title}</p>
+                {item.blurb ? (
+                  <p className={styles.hubCardBlurb}>{item.blurb}</p>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The comparison hub body: a compact gradient hero plus the catalog of
  * published preview pages, grouped by class. `visibleTypes` limits which
  * groups render (the alternatives class gets its own hub); `heroOverride`
  * replaces the doc's hero copy on hubs without their own Sanity doc;
- * `crossLinks` renders pointer pills to sibling hubs.
+ * `crossLinks` renders pointer pills to sibling hubs; `extraGroups` adds
+ * groups of pages written in code.
  */
 export default function ComparisonHubBody({
   doc,
@@ -64,12 +107,14 @@ export default function ComparisonHubBody({
   visibleTypes,
   heroOverride,
   crossLinks,
+  extraGroups,
 }: {
   doc: ComparisonHubDoc | null;
   items: ComparisonHubItem[];
   visibleTypes?: ComparisonHubItem["_type"][];
   heroOverride?: { kicker?: string; headline?: string; subhead?: string };
   crossLinks?: { label: string; href: string }[];
+  extraGroups?: ComparisonHubExtraGroup[];
 }) {
   const kicker = heroOverride?.kicker ?? doc?.kicker;
   const headline =
@@ -77,6 +122,12 @@ export default function ComparisonHubBody({
   const subhead = heroOverride?.subhead ?? doc?.subhead;
   const groups = HUB_GROUPS.filter(
     (group) => !visibleTypes || visibleTypes.includes(group.type),
+  );
+  const groupTypes = new Set(groups.map((group) => group.type));
+  // An extra group with no anchor, or one whose anchor group is not shown
+  // here, goes after the last Sanity group.
+  const trailingExtras = (extraGroups ?? []).filter(
+    (extra) => !extra.after || !groupTypes.has(extra.after),
   );
 
   return (
@@ -97,58 +148,72 @@ export default function ComparisonHubBody({
           const groupItems = (items ?? []).filter(
             (item) => item?._type === group.type,
           );
+          const extrasAfter = (extraGroups ?? [])
+            .filter((extra) => extra.after === group.type)
+            .map((extra) => <ExtraGroup key={extra.id} group={extra} />);
           if (groupItems.length === 0) {
-            return null;
+            return extrasAfter.length > 0 ? (
+              <Fragment key={group.type}>{extrasAfter}</Fragment>
+            ) : null;
           }
           return (
-            <div key={group.type}>
-              <h2 className={styles.hubGroupHeading}>{group.heading}</h2>
-              <p className={styles.hubGroupLead}>{group.lead}</p>
-              <ul className={styles.hubGrid}>
-                {groupItems.map((item) => {
-                  const logoSrcs = getToolLogosFromSlug(item.slug);
-                  return (
-                    <li key={item._id}>
-                      <Link
-                        className={styles.hubCard}
-                        href={`${itemBasePath(item._type)}/${item.slug}`}
-                      >
-                        {logoSrcs.length > 0 ? (
-                          <span className={styles.hubCardLogos}>
-                            {logoSrcs.map((src) => (
-                              <Image
-                                key={src}
-                                src={src}
-                                alt=""
-                                aria-hidden="true"
-                                width={22}
-                                height={22}
-                                className={styles.toolLogo}
-                                unoptimized
-                              />
-                            ))}
-                          </span>
-                        ) : null}
-                        <p className={styles.hubCardTitle}>{item.title}</p>
-                        {item?.metaDescription ? (
-                          <p className={styles.hubCardBlurb}>
-                            {item.metaDescription}
-                          </p>
-                        ) : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <Fragment key={group.type}>
+              <div>
+                <h2 className={styles.hubGroupHeading}>{group.heading}</h2>
+                <p className={styles.hubGroupLead}>{group.lead}</p>
+                <ul className={styles.hubGrid}>
+                  {groupItems.map((item) => {
+                    const logoSrcs = getToolLogosFromSlug(item.slug);
+                    return (
+                      <li key={item._id}>
+                        <Link
+                          className={styles.hubCard}
+                          href={`${itemBasePath(item._type)}/${item.slug}`}
+                        >
+                          {logoSrcs.length > 0 ? (
+                            <span className={styles.hubCardLogos}>
+                              {logoSrcs.map((src) => (
+                                <Image
+                                  key={src}
+                                  src={src}
+                                  alt=""
+                                  aria-hidden="true"
+                                  width={22}
+                                  height={22}
+                                  className={styles.toolLogo}
+                                  unoptimized
+                                />
+                              ))}
+                            </span>
+                          ) : null}
+                          <p className={styles.hubCardTitle}>{item.title}</p>
+                          {item?.metaDescription ? (
+                            <p className={styles.hubCardBlurb}>
+                              {item.metaDescription}
+                            </p>
+                          ) : null}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              {extrasAfter}
+            </Fragment>
           );
         })}
+
+        {trailingExtras.map((extra) => (
+          <ExtraGroup key={extra.id} group={extra} />
+        ))}
 
         {crossLinks && crossLinks.length > 0 ? (
           <ul className={styles.relatedList}>
             {crossLinks.map((link) => (
               <li key={link.href} className={styles.relatedItem}>
-                <Link href={toInternalHref(link.href) ?? "#"}>{link.label}</Link>
+                <Link href={toInternalHref(link.href) ?? "#"}>
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
