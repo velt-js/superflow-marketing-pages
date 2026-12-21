@@ -3,12 +3,16 @@
 // (research/contract.md, "what we may claim"). Anything not in that list is
 // not claimed here.
 //
-// Plan names, prices, page limits and history lengths are read from the
-// pricing modules that render /pricing, never typed here.
+// /pricing is the source for anything about plans and prices: plan names,
+// prices, page limits, history lengths and which plan a feature is on are
+// read from the modules that render /pricing, never typed here. A feature
+// that /pricing puts on some plans only is marked "partial", the same rule
+// the competitor rows follow.
 
-import { SECTIONS, TIERS, type Tier } from "@/components/pricing/pricing-data";
+import { SECTIONS, TIERS, type Row, type Tier } from "@/components/pricing/pricing-data";
+import { PAID_SITE_TIER } from "@/components/pricing-2026/site-agents-data";
 
-import type { Cadence, Cell, RowId } from "./types";
+import type { Cadence, Cell, CellState, RowId } from "./types";
 
 export const SUPERFLOW_NAME = "Superflow";
 
@@ -53,6 +57,145 @@ const STARTER = planName("starter");
 const GROWTH = planName("growth");
 const SCALE = planName("scale");
 
+/** The plan columns of the /pricing table, left to right. */
+const PLAN_ORDER: Tier["id"][] = ["starter", "growth", "scale", "enterprise"];
+
+/** The rows of the /pricing table this module reads plan gates from. */
+const UPTIME_ROW = "Site uptime monitoring";
+const CUSTOM_RULES_ROW = "Custom AI QA rules";
+const VISUAL_DIFF_ROW = "Side-by-side visual diffs";
+const DEPLOY_ROW = "Deploy triggers & on-demand rescans";
+const WEEKLY_ROW = "Weekly full site check";
+const PASSWORD_SITES_ROW = "Password-protected staging sites";
+const LOGIN_ROW = "Automated QA behind login & private VPN";
+const WEBHOOK_ROW = "Webhooks & REST API";
+const PORTFOLIO_ROW = "Portfolio report across all sites";
+const SITES_ROW = "Projects & sites";
+const ISSUES_ROW = "Built-in QA agents & site score";
+const MONTHLY_REPORT_ROW = "Monthly client reports";
+const MCP_ROW = "MCP for Claude, Cursor & Claude Code";
+
+/** What a gate reads as when /pricing puts the feature on every plan. */
+const EVERY_PLAN = "every plan";
+
+/**
+ * One row of the /pricing table, found by its label in any section.
+ *
+ * @param label - The row label on /pricing.
+ * @returns The row, or null when no section has it.
+ */
+function pricingRow(label: string): Row | null {
+  try {
+    for (const section of SECTIONS) {
+      const row = section.rows.find((candidate) => candidate.label === label);
+      if (row) {
+        return row;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The plans a /pricing row is on, as words: "every plan", "Growth and up" or
+ * "Enterprise only".
+ *
+ * @param label - The row label on /pricing.
+ * @returns The words, or "" when the row is missing or its plans have a gap.
+ */
+function planGate(label: string): string {
+  try {
+    const row = pricingRow(label);
+    if (!row) {
+      return "";
+    }
+    const included = row.values.map((cell) => cell.kind !== "x");
+    const first = included.indexOf(true);
+    if (first < 0 || included.slice(first).some((on) => !on)) {
+      return "";
+    }
+    if (first === 0) {
+      return EVERY_PLAN;
+    }
+    const name = planName(PLAN_ORDER[first]);
+    if (!name) {
+      return "";
+    }
+    return first === included.length - 1 ? `${name} only` : `${name} and up`;
+  } catch {
+    return "";
+  }
+}
+
+/** "on Growth and up", or "by plan" when the gate could not be read. */
+function onGate(gate: string): string {
+  return gate ? `on ${gate}` : "by plan";
+}
+
+/** "On Growth and up", for the start of a sentence. */
+function onGateLead(gate: string): string {
+  return gate ? `On ${gate}` : "By plan";
+}
+
+/** A feature on every plan is "yes". One on some plans only is "partial". */
+function gatedState(gate: string): CellState {
+  return gate === EVERY_PLAN ? "yes" : "partial";
+}
+
+/** The Starter cell of a /pricing row as text, or "" when it is not text. */
+function starterText(label: string): string {
+  try {
+    const cell = pricingRow(label)?.values[0];
+    return cell?.kind === "text" ? cell.value : "";
+  } catch {
+    return "";
+  }
+}
+
+const UPTIME_GATE = planGate(UPTIME_ROW);
+const CUSTOM_RULES_GATE = planGate(CUSTOM_RULES_ROW);
+const VISUAL_DIFF_GATE = planGate(VISUAL_DIFF_ROW);
+const DEPLOY_GATE = planGate(DEPLOY_ROW);
+const WEEKLY_GATE = planGate(WEEKLY_ROW);
+const PASSWORD_SITES_GATE = planGate(PASSWORD_SITES_ROW);
+const LOGIN_GATE = planGate(LOGIN_ROW);
+const WEBHOOK_GATE = planGate(WEBHOOK_ROW);
+const PORTFOLIO_GATE = planGate(PORTFOLIO_ROW);
+
+/** "Starter has 1 site." when /pricing limits Starter to a count of sites. */
+function starterSitesNote(): string {
+  try {
+    const count = starterText(SITES_ROW);
+    if (!/^\d+$/.test(count)) {
+      return "";
+    }
+    return ` ${STARTER} has ${count} ${count === "1" ? "site" : "sites"}.`;
+  } catch {
+    return "";
+  }
+}
+
+/** The Starter limit on issues, when /pricing still words it this way. */
+function starterIssuesNote(): string {
+  return starterText(ISSUES_ROW) === "Score + top 2"
+    ? ` ${STARTER} shows the score and the top 2 issues.`
+    : "";
+}
+
+/** The Starter limit on the monthly report, when /pricing calls it a preview. */
+function starterMonthlyReportNote(): string {
+  return starterText(MONTHLY_REPORT_ROW) === "Preview"
+    ? ` On ${STARTER}, the monthly report is a preview.`
+    : "";
+}
+
+/** " It is read only on Starter." when /pricing says so. */
+function starterMcpNote(): string {
+  return starterText(MCP_ROW) === "Read only" ? ` It is read only on ${STARTER}.` : "";
+}
+
 /** "100 pages per site on Starter, 250 on Growth, 500 on Scale." */
 function pageLimitsNote(): string {
   try {
@@ -88,8 +231,8 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
   setup_install: { state: "yes", note: "Nothing to install." },
 
   uptime: {
-    state: "yes",
-    note: "The home page, every 5 minutes. Down after two failed answers in a row. No uptime percentage, response-time chart or multi-location checks.",
+    state: gatedState(UPTIME_GATE),
+    note: `${onGateLead(UPTIME_GATE)}. The home page, every 5 minutes. Down after two failed answers in a row. No uptime percentage, response-time chart or multi-location checks.`,
   },
   ssl_expiry: { state: "no", note: "No SSL expiry check." },
   domain_expiry: { state: "no", note: "No domain expiry check." },
@@ -109,7 +252,10 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     note: "Image Inspector finds blurry, stretched, broken and empty images.",
   },
   consistency: { state: "yes", note: "Consistency Checker." },
-  custom_rules: { state: "partial", note: `Custom checks on the ${SCALE} plan.` },
+  custom_rules: {
+    state: gatedState(CUSTOM_RULES_GATE),
+    note: `Custom checks ${onGate(CUSTOM_RULES_GATE)}.`,
+  },
   security: { state: "no", note: NOT_CLAIMED },
   privacy_compliance: { state: "no", note: NOT_CLAIMED },
 
@@ -118,15 +264,18 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     note: "A daily change check. Each version captures screenshots, content, scripts, styles and metadata on desktop and mobile.",
   },
   visual_compare: {
-    state: "yes",
-    note: "Four compare modes: Highlight changes, Overlay, Split view, Side by side.",
+    state: gatedState(VISUAL_DIFF_GATE),
+    note: `${onGateLead(VISUAL_DIFF_GATE)}. Four compare modes: Highlight changes, Overlay, Split view, Side by side.`,
   },
-  deploy_checks: { state: "partial", note: "Vercel production deploys." },
+  deploy_checks: { state: "partial", note: `Vercel production deploys, ${onGate(DEPLOY_GATE)}.` },
 
-  schedule: { state: "yes", note: "Daily or weekly, set for each site." },
+  schedule: {
+    state: gatedState(WEEKLY_GATE),
+    note: `Daily or weekly, set for each site. The weekly full site check is ${onGate(WEEKLY_GATE)}.`,
+  },
   triggers: {
-    state: "yes",
-    note: "A Vercel production deploy, a detected change, Run check by hand, and a rescan after a fix is marked.",
+    state: gatedState(DEPLOY_GATE),
+    note: `A Vercel production deploy, a detected change, Run check by hand, and a rescan after a fix is marked. Deploy triggers and rescans by hand are ${onGate(DEPLOY_GATE)}.`,
   },
 
   whole_site: {
@@ -136,25 +285,25 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
   page_limits: { state: "yes", note: pageLimitsNote() },
   behind_login: {
     state: "partial",
-    note: `On ${GROWTH} and ${SCALE}: password, HTTP auth, sign-in form, bypass token, SSO.`,
+    note: `Password and basic-auth staging sites ${onGate(PASSWORD_SITES_GATE)}. Checks behind a login or a private VPN ${onGate(LOGIN_GATE)}.`,
   },
 
   score: { state: "yes", note: "0 to 100 for each check run." },
   issue_detail: {
     state: "yes",
-    note: "The check that found it, the page, severity, a box on the page screenshot, before and after text, and a fix to copy.",
+    note: `The check that found it, the page, severity, a box on the page screenshot, before and after text, and a fix to copy.${starterIssuesNote()}`,
   },
   history: { state: "yes", note: historyNote() },
 
   alert_channels: {
     state: "yes",
-    note: "An email report after each finished check, to up to 20 client emails per site. One Slack message per check. One webhook (JSON) per check.",
+    note: `An email report after each finished check, to up to 20 client emails per site. One Slack message per check. One webhook (JSON) per check, ${onGate(WEBHOOK_GATE)}.`,
   },
   alert_rules: { state: "no", note: "No on-call, escalation, SMS or phone alerts." },
 
   client_report: {
     state: "yes",
-    note: "A report for each check and a monthly client report. Each has an agency view and a client view.",
+    note: `A report for each check and a monthly client report. Each has an agency view and a client view.${starterMonthlyReportNote()}`,
   },
   white_label: {
     state: "partial",
@@ -168,16 +317,16 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
   status_page: { state: "no", note: "No public status page." },
 
   multi_site: {
-    state: "yes",
-    note: "One Monitoring list across client sites, a portfolio report, and lead audits of a prospect's site.",
+    state: gatedState(PORTFOLIO_GATE),
+    note: `${onGateLead(PORTFOLIO_GATE)}: one Monitoring list across client sites, a portfolio report, and lead audits of a prospect's site.${starterSitesNote()}`,
   },
   ai_use: {
     state: "yes",
-    note: "The checks are AI agents. An MCP server works with Claude, Cursor and Claude Code.",
+    note: `The checks are AI agents. An MCP server works with Claude, Cursor and Claude Code.${starterMcpNote()}`,
   },
   integrations: {
     state: "yes",
-    note: "Slack, a webhook, and an MCP server for Claude, Cursor and Claude Code.",
+    note: `Slack, a webhook ${onGate(WEBHOOK_GATE)}, and an MCP server for Claude, Cursor and Claude Code.`,
   },
 };
 
@@ -187,17 +336,21 @@ export const SUPERFLOW_ALERT_CHANNELS: string[] = ["Email", "Slack", "Webhook"];
 /** Where Superflow sits on the shared cadence scale. */
 export const SUPERFLOW_CADENCE: Cadence = {
   slots: ["minutes", "daily", "weekly", "deploy", "change", "manual"],
-  detail:
-    "Uptime looks at the home page every 5 minutes. Full checks run daily or weekly, set for each site.",
+  detail: `Uptime looks at the home page every 5 minutes, ${onGate(UPTIME_GATE)}. Full checks run daily or weekly, set for each site.`,
   slotNotes: {
-    minutes: "Uptime only, on the home page.",
-    deploy: "Vercel production deploys.",
+    minutes: `Uptime only, on the home page, ${onGate(UPTIME_GATE)}.`,
+    weekly: `The weekly full site check is ${onGate(WEEKLY_GATE)}.`,
+    deploy: `Vercel production deploys, ${onGate(DEPLOY_GATE)}.`,
     change: "A check starts when the daily change check finds a change.",
-    manual: "Run check by hand, or a rescan after a fix is marked.",
+    manual: `Run check by hand, or a rescan after a fix is marked, ${onGate(DEPLOY_GATE)}.`,
   },
 };
 
-/** "Starter is free. Growth is $29 per seat a month." read from the tier cards. */
+/**
+ * "Starter is free. Growth is $29 per seat a month. Scanned pages use AI page
+ * credits, $0.20 each past the plan's allowance." read from the tier cards
+ * and the AI page credit price.
+ */
 export function superflowStartingPrice(): string {
   try {
     const free = TIERS.find((tier) => tier.monthlyPrice === "0");
@@ -208,6 +361,11 @@ export function superflowStartingPrice(): string {
     }
     if (paid) {
       parts.push(`${paid.name} is $${paid.monthlyPrice} per seat a month.`);
+    }
+    if (PAID_SITE_TIER?.price) {
+      parts.push(
+        `Scanned pages use AI page credits, ${PAID_SITE_TIER.price} each past the plan's allowance.`,
+      );
     }
     return parts.join(" ");
   } catch {

@@ -349,7 +349,7 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace UptimeRobot?",
       answer:
-        "Not for uptime. UptimeRobot checks as often as every 15 seconds on Scale, from up to four regions on paid plans, and alerts by SMS or voice call. Superflow's uptime check is basic: the home page, every 5 minutes, with no uptime percentage, response-time chart or SMS alerts. Superflow checks each page for links, spelling, accessibility and more, which are not among UptimeRobot's nine monitor types.",
+        "Not for uptime. UptimeRobot checks as often as every 15 seconds on Scale, from up to four regions on paid plans, and alerts by SMS or voice call. Superflow's uptime check is on its Scale plan and up, and it is basic: the home page, every 5 minutes, with no uptime percentage or SMS alerts. Superflow checks each page for links, spelling, accessibility and more, which are not among UptimeRobot's nine monitor types.",
     },
     {
       question: "Does UptimeRobot check for broken links, spelling or accessibility?",

@@ -307,7 +307,7 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
       sources: [3, 7, 6, 2],
     },
     {
-      text: "Uptime checked every 5 minutes from three regions on every plan, with response times per region and a 30-day uptime percentage. Superflow's uptime check is basic, with no uptime percentage, response-time chart or multi-location checks.",
+      text: "Uptime checked every 5 minutes from three regions on every plan, with response times per region and a 30-day uptime percentage. Superflow's uptime check is on its Scale plan and up, and it is basic, with no uptime percentage, response-time chart or multi-location checks.",
       sources: [8, 2],
     },
     {
@@ -341,7 +341,7 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     {
       question: "How does Little Warden's uptime check compare with Superflow's?",
       answer:
-        "Little Warden checks uptime every 5 minutes from three regions on every plan, calls a site down only when most regions fail twice in a row, and shows response times per region and a 30-day uptime percentage. Superflow's uptime check is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or multi-location checks.",
+        "Little Warden checks uptime every 5 minutes from three regions on every plan, calls a site down only when most regions fail twice in a row, and shows response times per region and a 30-day uptime percentage. Superflow's uptime check is on its Scale plan and up, and it is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or multi-location checks.",
     },
     {
       question: "Does Little Warden crawl the whole site?",

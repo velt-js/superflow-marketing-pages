@@ -318,7 +318,7 @@ export const MANAGEWP_PAGE: MonitoringComparisonPage = {
     {
       question: "How does ManageWP's uptime check compare with Superflow's?",
       answer:
-        "ManageWP's Uptime Monitor is a paid add-on at $1 a site a month. It checks every 5 minutes by default and as often as every minute, shows uptime percentage and response times, and alerts by email, SMS or Slack. Superflow's uptime check is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or SMS alerts.",
+        "ManageWP's Uptime Monitor is a paid add-on at $1 a site a month. It checks every 5 minutes by default and as often as every minute, shows uptime percentage and response times, and alerts by email, SMS or Slack. Superflow's uptime check is on its Scale plan and up, and it is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or SMS alerts.",
     },
     {
       question: "How does ManageWP charge?",

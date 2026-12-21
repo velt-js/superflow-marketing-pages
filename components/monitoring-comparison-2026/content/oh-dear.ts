@@ -316,7 +316,7 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Oh Dear?",
       answer:
-        "Not for uptime. Oh Dear checks uptime every minute from 33 servers, watches certificates and domain expiry, and hosts public status pages. Superflow's uptime check is basic: the home page every 5 minutes, with no SSL or domain expiry check and no status page. Superflow runs page checks such as Proofreader and Consistency Checker, plus a daily change check with four compare modes.",
+        "Not for uptime. Oh Dear checks uptime every minute from 33 servers, watches certificates and domain expiry, and hosts public status pages. Superflow's uptime check is on its Scale plan and up, and it is basic: the home page every 5 minutes, with no SSL or domain expiry check and no status page. Superflow runs page checks such as Proofreader and Consistency Checker, plus a daily change check with four compare modes.",
     },
     {
       question: "Does Oh Dear check for broken links?",
@@ -331,7 +331,7 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
     {
       question: "How does Oh Dear's uptime check compare with Superflow's?",
       answer:
-        "Oh Dear checks every minute by default from 33 servers, and a second location confirms a failure. It keeps uptime percentages for 7 days, 12 months and all time, and response times for 1 year. Superflow's uptime check is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or multi-location checks.",
+        "Oh Dear checks every minute by default from 33 servers, and a second location confirms a failure. It keeps uptime percentages for 7 days, 12 months and all time, and response times for 1 year. Superflow's uptime check is on its Scale plan and up, and it is basic: it looks at the home page every 5 minutes, with no uptime percentage, response-time chart or multi-location checks.",
     },
     {
       question: "How does Oh Dear charge?",
