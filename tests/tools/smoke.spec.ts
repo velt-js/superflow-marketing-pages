@@ -403,9 +403,22 @@ test.describe("the slow backend tools survive a real run", () => {
         waitUntil: "domcontentloaded",
       });
 
-      await expect(page.getByText(testCase.marker).first()).toBeVisible({
+      // Wait for the result OR the tool's own error, not the result alone. A
+      // run the backend failed renders its message as an alert and never
+      // shows the marker, so waiting for the marker alone spent the whole
+      // 260 second budget and reported a timeout, which hid the message
+      // that said what went wrong (the alt text backend's "The AI reply
+      // could not be read" read as a slow backend for days).
+      const resultMarker = page.getByText(testCase.marker).first();
+      const runError = page.getByRole("alert").filter({ hasText: /\S/ }).first();
+      await expect(resultMarker.or(runError)).toBeVisible({
         timeout: REVIEW_RUN_TIMEOUT_MS,
       });
+      if (!(await resultMarker.isVisible())) {
+        throw new Error(
+          `${testCase.slug} showed an error instead of a result: "${(await runError.innerText()).trim()}"`,
+        );
+      }
 
       // The failure this block was written for, asserted directly.
       await expect(
