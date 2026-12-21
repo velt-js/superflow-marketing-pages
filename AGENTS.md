@@ -60,6 +60,11 @@ HTML page's own URL when the request sends `Accept: text/markdown`.
   Markdown copy.
 - Numbers that also appear on a page (prices, credit costs) are read from the
   same data module the page renders, so the two cannot drift.
+- `/mcp` and `/mcp.md` describe the Superflow MCP server, whose code is in
+  another repo. `components/mcp-2026/tools-data.ts` is the copy of the tools it
+  registers and the ones it removed: name only tools listed there, and derive
+  every tool count from it. `scripts/check-mcp-tools.mjs` (`npm run check:mcp`,
+  also one of the `npm run score:site` invariants) fails otherwise.
 - Discovery lives in `app/.well-known/` (agent card, MCP server card, RFC 9727
   api-catalog), the `Link` headers in `next.config.ts`, and `app/robots.txt`.
 - `tests/seo/agent-surface.spec.ts` covers all of it. Run it after touching

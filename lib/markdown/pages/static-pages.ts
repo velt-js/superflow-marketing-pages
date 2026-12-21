@@ -138,12 +138,17 @@ import {
   MCP_PAGE_DESCRIPTION,
   MCP_PAGE_PATH,
   MCP_PAGE_TITLE,
+  MCP_PORTAL_ONLY_NOTE,
   PLAN_AVAILABILITY,
   PLAYBOOKS,
   PLAYBOOKS_EXTRAS_NOTE,
   TOOL_CATEGORIES,
-  TRY_MCP_URL,
 } from "@/components/mcp-2026/content";
+import {
+  MCP_READ_TOOL_COUNT,
+  MCP_TOOL_COUNT,
+  MCP_WRITE_TOOL_COUNT,
+} from "@/components/mcp-2026/tools-data";
 import {
   BOTH_CARD,
   BUILD_CASES,
@@ -842,12 +847,12 @@ function mcpDoc(): AgentDoc {
         value: `${LOCAL_MCP_CMD} (package ${LOCAL_MCP_PACKAGE}, Node.js 20+; browser login via ${LOCAL_MCP_LOGIN_CMD} or SUPERFLOW_API_KEY=sf_pat_...)`,
       },
       {
-        label: "No-account sandbox",
-        value: `${TRY_MCP_URL} (read-only, exposes run_site_preview and get_site_preview on any public URL)`,
+        label: "Capabilities",
+        value: `${MCP_TOOL_COUNT} task-shaped tools (${MCP_READ_TOOL_COUNT} read + ${MCP_WRITE_TOOL_COUNT} write), 4 slash playbooks, 11 workflow prompts, and 6 readable MCP resources`,
       },
       {
-        label: "Capabilities",
-        value: "104 task-shaped tools (45 read + 56 write), 4 slash playbooks, 11 workflow prompts, and 6 readable MCP resources",
+        label: "Done in the Superflow portal, not over MCP",
+        value: MCP_PORTAL_ONLY_NOTE,
       },
       {
         label: "Plan availability",
@@ -892,9 +897,9 @@ function mcpDoc(): AgentDoc {
         ),
       },
       {
-        heading: "104 task-shaped tools across 6 areas",
+        heading: `${MCP_TOOL_COUNT} task-shaped tools across 6 areas`,
         body: [
-          "45 read tools and 56 write tools organized by operational workflow instead of raw REST endpoints.",
+          `${MCP_READ_TOOL_COUNT} read tools and ${MCP_WRITE_TOOL_COUNT} write tools organized by operational workflow instead of raw REST endpoints.`,
         ],
         bullets: TOOL_CATEGORIES.map(
           (category) =>

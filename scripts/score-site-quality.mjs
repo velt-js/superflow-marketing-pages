@@ -23,6 +23,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { MCP_TOOLS_DATA_FILE, checkMcpTools } from "./check-mcp-tools.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -771,6 +772,19 @@ async function checkCroAndTrust() {
     exampleIssues.length === 0
       ? "Full scan of exampleUseCases.ts and stack/content.ts free of commodity spellcheck/alt-text examples"
       : exampleIssues.join("; "),
+  );
+
+  // The /mcp page, /mcp.md and the other MCP surfaces only promise what the MCP
+  // server does: registered tools only, no removed tools, counts derived from
+  // the data file, no sandbox endpoint. Rules live in scripts/check-mcp-tools.mjs.
+  const mcpClaims = await checkMcpTools();
+  cat.check(
+    "mcp-claims-match-server",
+    "MCP page claims match the MCP server (tool names, counts, endpoints)",
+    mcpClaims.issues.length === 0,
+    mcpClaims.issues.length === 0
+      ? `${mcpClaims.surfaceFiles} MCP surface files name only the ${mcpClaims.tools} registered tools in ${MCP_TOOLS_DATA_FILE} (${mcpClaims.read} read, ${mcpClaims.write} write), with no literal tool count`
+      : mcpClaims.issues.join("; "),
   );
 
   return cat.finish();

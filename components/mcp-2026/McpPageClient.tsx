@@ -22,6 +22,7 @@ import {
   type McpToolCategory,
   type SessionTraceLine,
 } from "./content";
+import { MCP_TOOL_COUNT } from "./tools-data";
 import styles from "./McpPage.module.css";
 
 function CopyIcon() {
@@ -113,10 +114,6 @@ export default function McpPageClient() {
     }
   }
 
-  function handleTryWithoutAccount() {
-    setActiveClientId("try-no-account");
-  }
-
   function toggleFaq(index: number) {
     setOpenFaqIndices((previous) => {
       const next = new Set(previous);
@@ -179,13 +176,6 @@ export default function McpPageClient() {
                     className={styles.btnSecondary}
                   >
                     {HERO_COPY.secondaryCta.label}
-                  </a>
-                  <a
-                    href={HERO_COPY.tertiaryCta.href}
-                    onClick={handleTryWithoutAccount}
-                    className={styles.btnGhost}
-                  >
-                    {HERO_COPY.tertiaryCta.label}
                   </a>
                 </div>
               </div>
@@ -354,8 +344,8 @@ export default function McpPageClient() {
                 Connect in 30 seconds.
               </h2>
               <p className={styles.sectionSubhead}>
-                Hosted OAuth 2.1 for zero install, local npx bridge for desktop
-                editors, or a no-account sandbox.
+                Hosted OAuth 2.1 for zero install, or a local npx bridge for
+                desktop editors.
               </p>
             </div>
 
@@ -398,13 +388,7 @@ export default function McpPageClient() {
                   <span className={styles.setupContext}>
                     {activeClient.fileOrContext}
                   </span>
-                  <span
-                    className={
-                      activeClient.id === "try-no-account"
-                        ? styles.badgeGreen
-                        : styles.badgeBlue
-                    }
-                  >
+                  <span className={styles.badgeBlue}>
                     {activeClient.transportBadge}
                   </span>
                 </div>
@@ -448,7 +432,7 @@ export default function McpPageClient() {
           </div>
         </section>
 
-        {/* 4. Built-in Playbooks + 104 Tools Explorer */}
+        {/* 4. Built-in Playbooks + Tools Explorer */}
         <section
           id="tools"
           className={styles.band}
@@ -459,7 +443,7 @@ export default function McpPageClient() {
             <div className={styles.sectionHeader}>
               <p className={styles.sectionEyebrow}>PLAYBOOKS &amp; TOOLS</p>
               <h2 id={`${baseId}-tools-heading`} className={styles.sectionHeading}>
-                4 slash playbooks. 104 tools.
+                4 slash playbooks. {MCP_TOOL_COUNT} tools.
               </h2>
               <p className={styles.sectionSubhead}>
                 Run multi-step loops with one command, or call individual tools
@@ -539,7 +523,7 @@ export default function McpPageClient() {
                 <div className={styles.toolsPanelFoot}>
                   <span>{PLAYBOOKS_EXTRAS_NOTE}</span>
                   <a href={MCP_DOCS_HREF} className={styles.inlineLink}>
-                    View all 104 tools in docs
+                    View all {MCP_TOOL_COUNT} tools in docs
                   </a>
                 </div>
               </div>
