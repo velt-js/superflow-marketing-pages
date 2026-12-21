@@ -144,6 +144,7 @@ export async function GET() {
     { path: "/book-demo", title: "Book a demo" },
     { path: "/demo", title: "Product demo" },
     { path: "/calculator", title: "ROI calculator" },
+    { path: "/build-vs-buy", title: "Build vs buy: website QA agents" },
     { path: SAMPLE_REPORT_PATH, title: REPORT_PAGE_TITLE },
     { path: "/affiliate", title: "Affiliate program" },
     { path: "/blog", title: "Blog" },

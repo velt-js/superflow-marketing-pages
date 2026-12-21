@@ -57,6 +57,7 @@ const COPY_TARGETS = [
   { path: "components/home-2026/SiteNav.tsx", stripBeforeDashScan: true },
   { path: "app/_seo/schema.ts", stripBeforeDashScan: true },
   { path: "lib/markdown/pages/static-pages.ts", stripBeforeDashScan: false },
+  { path: "components/build-vs-buy-2026", stripBeforeDashScan: false },
   { path: "content/solutions", stripBeforeDashScan: false },
 ];
 
