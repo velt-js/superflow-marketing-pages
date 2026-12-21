@@ -17,9 +17,9 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Silktide is a governance platform for central web teams that tests sites for accessibility, content quality, SEO and speed, sold by tailored quote. Superflow runs AI checks on a site's live pages, finds daily changes and sends client reports.",
+      "Silktide is a governance platform for central web teams that tests sites for accessibility, content quality, SEO and speed, sold by tailored quote. Superflow runs AI checks on a site's live pages, finds page changes and sends client reports.",
     pickSuperflow: [
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
       "You want one Monitoring list across client sites, a portfolio report and lead audits of a prospect's site.",
       "You want full checks every day, set for each site, and a check that starts when a change is found.",
@@ -303,7 +303,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Silktide?",
       answer:
-        "Not for accessibility depth, page speed or SEO. Silktide tracks all 86 WCAG 2.2 success criteria, tests PDFs, measures Core Web Vitals and runs on-page SEO checks. Superflow has no SEO or page speed check among its standard checks. Superflow has a daily change check with four compare modes and client reports with an agency view and a client view. Silktide's site does not state page change tracking.",
+        "Not for accessibility depth or page speed. Silktide tracks all 86 WCAG 2.2 success criteria, tests PDFs, measures Core Web Vitals and runs on-page SEO checks. Page speed is not one of Superflow's standard checks. Superflow has a change check with four compare modes and client reports with an agency view and a client view. Silktide's site does not state page change tracking.",
     },
     {
       question: "How do the accessibility checks compare?",
@@ -313,7 +313,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
     {
       question: "Does Silktide track page changes or compare versions?",
       answer:
-        "Silktide's site does not say. A help article from April 2025 says Silktide can notify you when new cookies or technologies are added to a site. Tracking of page content or visual changes is not stated on the pages read. Superflow runs a daily change check, and each version captures screenshots, content, scripts, styles and metadata on desktop and mobile.",
+        "Silktide's site does not say. A help article from April 2025 says Silktide can notify you when new cookies or technologies are added to a site. Tracking of page content or visual changes is not stated on the pages read. Superflow runs a change check, and each version captures screenshots, content, scripts, styles and metadata on desktop and mobile.",
     },
     {
       question: "How often does Silktide test a site?",
@@ -328,7 +328,7 @@ export const SILKTIDE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Silktide together?",
       answer:
-        "Yes. Silktide covers accessibility depth, PDFs, page speed, SEO and compliance requirements for a central web team. Superflow is added by a site's URL with nothing to install, runs a daily change check, and sends a report for each check and a monthly client report.",
+        "Yes. Silktide covers accessibility depth, PDFs, page speed, SEO and compliance requirements for a central web team. Superflow is added by a site's URL with nothing to install, runs a change check, and sends a report for each check and a monthly client report.",
     },
   ],
   sources: [

@@ -17,10 +17,10 @@ export const MANAGEWP_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "ManageWP is a dashboard for looking after many WordPress sites, with backups, bulk updates, security scans and an uptime add-on. Superflow runs AI checks on a site's live pages, finds daily changes and sends client reports, with nothing to install.",
+      "ManageWP is a dashboard for looking after many WordPress sites, with backups, bulk updates, security scans and an uptime add-on. Superflow runs AI checks on a site's live pages, finds page changes and sends client reports, with nothing to install.",
     pickSuperflow: [
       "You want page checks for links, spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want to add a site by its URL, with nothing to install.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
@@ -328,7 +328,7 @@ export const MANAGEWP_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and ManageWP together?",
       answer:
-        "Yes. ManageWP works inside WordPress through its Worker plugin and handles backups, updates, security scans and the paid uptime add-on. Superflow is added by the site's URL with nothing to install, and runs its page checks and daily change check on the live pages.",
+        "Yes. ManageWP works inside WordPress through its Worker plugin and handles backups, updates, security scans and the paid uptime add-on. Superflow is added by the site's URL with nothing to install, and runs its page checks and change check on the live pages.",
     },
   ],
   sources: [

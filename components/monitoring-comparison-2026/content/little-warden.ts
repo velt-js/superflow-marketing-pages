@@ -18,10 +18,10 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Little Warden watches the technical setup of the pages you choose: domain and SSL expiry, uptime, technical SEO tags, DNS and redirects. Superflow runs AI checks on each page for links, spelling, accessibility and mobile layout, finds daily changes and sends client reports.",
+      "Little Warden watches the technical setup of the pages you choose: domain and SSL expiry, uptime, technical SEO tags, DNS and redirects. Superflow runs AI checks on each page for links, spelling, accessibility and mobile layout, finds page changes and sends client reports.",
     pickSuperflow: [
       "You want page checks for links, spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want every page of a site checked, up to the plan's page limit.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
@@ -311,7 +311,7 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
       sources: [8, 2],
     },
     {
-      text: "Technical SEO checks on the pages you watch, hourly or daily: canonicals, indexability, redirects, status codes, titles, hreflang. Hourly needs the quick fetch, which skips JavaScript. Superflow has no SEO check.",
+      text: "Technical SEO checks on the pages you watch, hourly or daily: canonicals, indexability, redirects, status codes, titles, hreflang. Hourly needs the quick fetch, which skips JavaScript.",
       sources: [4, 16],
     },
     {
@@ -331,7 +331,7 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Little Warden?",
       answer:
-        "Not for expiry dates, uptime or technical SEO, where Little Warden is ahead. Superflow has no domain or SSL expiry check and no SEO check, and its basic uptime check looks at the home page with no multi-location checks. Superflow checks spelling, accessibility, AI search readiness, mobile layout and images, and none of those is in Little Warden's list of checks.",
+        "Not for expiry dates or uptime, where Little Warden is ahead. Superflow has no domain or SSL expiry check, and its basic uptime check looks at the home page with no multi-location checks. Superflow checks spelling, accessibility, AI search readiness, mobile layout and images, and none of those is in Little Warden's list of checks.",
     },
     {
       question: "Does Little Warden check spelling or accessibility?",
@@ -356,7 +356,7 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Little Warden together?",
       answer:
-        "Yes. Neither needs anything installed on the site. Little Warden watches domain and SSL expiry, uptime from three regions and the technical SEO tags on the pages you add. Superflow is added by the site's URL, and runs its page checks and daily change check on the live pages.",
+        "Yes. Neither needs anything installed on the site. Little Warden watches domain and SSL expiry, uptime from three regions and the technical SEO tags on the pages you add. Superflow is added by the site's URL, and runs its page checks and change check on the live pages.",
     },
   ],
   sources: [

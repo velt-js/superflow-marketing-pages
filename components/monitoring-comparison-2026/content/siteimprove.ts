@@ -18,9 +18,9 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Siteimprove is a platform for content compliance and content performance: quality checks, accessibility, SEO and analytics in one place, sold by quote after a demo. Superflow runs AI checks on a site's live pages, finds daily changes and sends client reports.",
+      "Siteimprove is a platform for content compliance and content performance: quality checks, accessibility, SEO and analytics in one place, sold by quote after a demo. Superflow runs AI checks on a site's live pages, finds page changes and sends client reports.",
     pickSuperflow: [
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
       "You want AI checks on each page for mobile layout, consistency and blurry, stretched or broken images.",
       "You want to add a site by its URL, with nothing to install.",
@@ -294,7 +294,7 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Siteimprove?",
       answer:
-        "Not fully. Siteimprove gives an SEO score, tests page speed on chosen pages and has built-in web analytics. Superflow has no SEO check, and page speed is not one of its standard checks. Superflow runs a daily change check with four compare modes and sends a monthly client report. Siteimprove's site does not state a visual compare or a report made for an agency's client.",
+        "Not fully. Siteimprove gives an SEO score, tests page speed on chosen pages and has built-in web analytics. Superflow has an SEO check but no web analytics, and page speed is not one of its standard checks. Superflow runs a change check with four compare modes and sends a monthly client report. Siteimprove's site does not state a visual compare or a report made for an agency's client.",
     },
     {
       question: "Does Siteimprove check accessibility?",
@@ -319,7 +319,7 @@ export const SITEIMPROVE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Siteimprove together?",
       answer:
-        "Yes. Siteimprove's crawler checks need no install, and Superflow is added by the site's URL with nothing to install, so both can look at the same site. Siteimprove covers the SEO score, page speed tests on chosen pages, policies and analytics. Superflow adds the daily change check, its checks for mobile layout and images, and reports with a client view.",
+        "Yes. Siteimprove's crawler checks need no install, and Superflow is added by the site's URL with nothing to install, so both can look at the same site. Siteimprove covers the SEO score, page speed tests on chosen pages, policies and analytics. Superflow adds the change check, its checks for mobile layout and images, and reports with a client view.",
     },
   ],
   sources: [

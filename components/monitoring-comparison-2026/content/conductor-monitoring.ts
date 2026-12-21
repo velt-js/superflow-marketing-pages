@@ -18,15 +18,15 @@ export const CONDUCTOR_MONITORING_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Conductor Monitoring, formerly ContentKing, audits technical SEO and tracks page changes around the clock as part of the Conductor platform. Superflow runs AI checks on live pages, finds daily changes and sends client reports. It has no SEO check.",
+      "Conductor Monitoring, formerly ContentKing, audits technical SEO and tracks page changes around the clock as part of the Conductor platform. Superflow runs AI checks on live pages, finds page changes and sends client reports.",
     pickSuperflow: [
       "You want page checks for links, spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want each issue shown as a box on the page screenshot, with before and after text and a fix to copy.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
     pickCompetitor: [
-      "You need technical and on-page SEO audits with a Health score. Superflow has no SEO check.",
+      "You need technical and on-page SEO audits with a Health score of up to 1,000 points.",
       "You need change tracking around the clock, with no crawl to start or schedule.",
       "You need to monitor large sites: plans list up to 100K and up to 500K pages, with a custom limit on Enterprise.",
       "You need change history for up to 60 months, depending on plan.",
@@ -290,17 +290,17 @@ export const CONDUCTOR_MONITORING_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Conductor Monitoring?",
       answer:
-        "Not for SEO work. Conductor Monitoring audits technical and on-page SEO and crawls around the clock, and Superflow has no SEO check and a daily change check. Superflow has a Proofreader, an Accessibility Checker and a Consistency Checker, and sends a monthly client report. Conductor Monitoring's documented issue list does not name a spelling or accessibility check.",
+        "Not for deep SEO work. Conductor Monitoring audits technical and on-page SEO with a Health score and crawls around the clock. Superflow has an SEO check among its page checks, plus a Proofreader, an Accessibility Checker and a Consistency Checker, and sends a monthly client report. Conductor Monitoring's documented issue list does not name a spelling or accessibility check.",
     },
     {
       question: "Does Conductor Monitoring check SEO?",
       answer:
-        "Yes. It audits technical and on-page SEO, including titles, meta descriptions, headings, canonicals, hreflang, robots.txt, XML sitemaps and schema, and gives a Health score of up to 1,000 points for a page and for the whole site. Superflow has no SEO check. Its AI Visibility check looks at answer-engine readiness.",
+        "Yes. It audits technical and on-page SEO, including titles, meta descriptions, headings, canonicals, hreflang, robots.txt, XML sitemaps and schema, and gives a Health score of up to 1,000 points for a page and for the whole site. Superflow has an SEO check among its built-in page checks. Its AI Visibility check looks at answer-engine readiness.",
     },
     {
       question: "How often does Conductor Monitoring check a site?",
       answer:
-        "It crawls around the clock, with no crawl to start or schedule, and its docs give no figure for how often a page is rechecked. A CMS API call can queue a just-published URL for an immediate crawl, and its WordPress plugin audits a page when it is edited. Superflow runs its change check daily and its full checks daily or weekly, set for each site.",
+        "It crawls around the clock, with no crawl to start or schedule, and its docs give no figure for how often a page is rechecked. A CMS API call can queue a just-published URL for an immediate crawl. Superflow's change detection is daily on Starter and continuous on Growth and up, with no interval stated. Its full checks run daily or weekly, set for each site.",
     },
     {
       question: "How does Conductor Monitoring charge?",
@@ -315,7 +315,7 @@ export const CONDUCTOR_MONITORING_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Conductor Monitoring together?",
       answer:
-        "Yes. Conductor Monitoring covers technical SEO audits and change tracking around the clock. Superflow adds page checks for spelling, accessibility, mobile layout, images and consistency, four compare modes for each daily change, and client reports. Conductor Monitoring is added by the site's domain and Superflow by its URL, with nothing to install to start.",
+        "Yes. Conductor Monitoring covers technical SEO audits and change tracking around the clock. Superflow adds page checks for spelling, accessibility, mobile layout, images and consistency, four compare modes for each change, and client reports. Conductor Monitoring is added by the site's domain and Superflow by its URL, with nothing to install to start.",
     },
   ],
   sources: [

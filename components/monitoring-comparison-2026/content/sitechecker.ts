@@ -18,10 +18,10 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Sitechecker is an SEO platform with a technical audit, rank tracking and site monitoring, and it is ahead of Superflow on SEO, page speed and expiry alerts. Superflow runs AI checks on live pages, a daily change check with four compare modes, and client reports.",
+      "Sitechecker is an SEO platform with a technical audit, rank tracking and site monitoring, and it is ahead of Superflow on SEO, page speed and expiry alerts. Superflow runs AI checks on live pages, a change check with four compare modes, and client reports.",
     pickSuperflow: [
       "You want page checks for spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want each issue shown as a box on the page screenshot, with a fix to copy.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
@@ -269,7 +269,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
   },
   strengths: [
     {
-      text: "A technical SEO audit of more than 300 issues with how-to-fix guides, covering crawling and indexing, redirects and hreflang, on every plan. Superflow has no SEO check.",
+      text: "A technical SEO audit of more than 300 issues with how-to-fix guides, covering crawling and indexing, redirects and hreflang, on every plan.",
       sources: [1],
     },
     {
@@ -297,7 +297,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Sitechecker?",
       answer:
-        "No. Sitechecker runs a technical SEO audit of more than 300 issues, tracks keyword rankings and checks page speed. Superflow has no SEO check, and page speed is not one of its standard checks. Superflow has a Proofreader, an Accessibility Checker and a daily change check with four compare modes. Sitechecker's site does not state a spelling check, an accessibility check or a screenshot compare.",
+        "No. Sitechecker runs a technical SEO audit of more than 300 issues, tracks keyword rankings and checks page speed. Superflow has an SEO check but no rank tracking, and page speed is not one of its standard checks. Superflow has a Proofreader, an Accessibility Checker and a change check with four compare modes. Sitechecker's site does not state a spelling check, an accessibility check or a screenshot compare.",
     },
     {
       question: "Does Sitechecker check spelling or accessibility?",
@@ -322,7 +322,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Sitechecker together?",
       answer:
-        "Yes. Sitechecker covers the technical SEO audit, rank tracking, page speed, and SSL and domain expiry alerts. Superflow adds its page checks for spelling, accessibility, mobile layout, images and consistency, plus the daily change check with four compare modes. Both start from the site's address, with nothing to install on the site.",
+        "Yes. Sitechecker covers the technical SEO audit, rank tracking, page speed, and SSL and domain expiry alerts. Superflow adds its page checks for spelling, accessibility, mobile layout, images and consistency, plus the change check with four compare modes. Both start from the site's address, with nothing to install on the site.",
     },
   ],
   sources: [

@@ -993,7 +993,7 @@ export function StrengthsSection({ ctx }: { ctx: SectionContext }) {
         <SectionHead
           kicker="The honest part"
           heading={`Where ${ctx.competitorName} is the better pick.`}
-          lead={`${ctx.competitorName} does these things. ${SUPERFLOW_NAME} does not.`}
+          lead={`${ctx.competitorName} does these things. ${SUPERFLOW_NAME} does not, or does less.`}
         />
         <ol className={s.strengths}>
           {strengths.map((item, index) => (

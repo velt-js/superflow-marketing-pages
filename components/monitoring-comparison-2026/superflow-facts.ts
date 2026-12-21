@@ -74,6 +74,7 @@ const SITES_ROW = "Projects & sites";
 const ISSUES_ROW = "Built-in QA agents & site score";
 const MONTHLY_REPORT_ROW = "Monthly client reports";
 const MCP_ROW = "MCP for Claude, Cursor & Claude Code";
+const CHANGE_CADENCE_ROW = "Change detection cadence";
 
 /** What a gate reads as when /pricing puts the feature on every plan. */
 const EVERY_PLAN = "every plan";
@@ -191,6 +192,66 @@ function starterMonthlyReportNote(): string {
     : "";
 }
 
+/** Whether a word appears in the second line of a /pricing row. */
+function sublabelNames(label: string, word: string): boolean {
+  try {
+    return (pricingRow(label)?.sublabel ?? "").includes(word);
+  } catch {
+    return false;
+  }
+}
+
+/** /pricing lists SEO among the built-in QA agents. */
+const SEO_LISTED = sublabelNames(ISSUES_ROW, "SEO");
+/** /pricing lists GitHub among the deploy triggers. */
+const GITHUB_LISTED = sublabelNames(DEPLOY_ROW, "GitHub");
+
+/** The four cells of the change cadence row on /pricing, as text. */
+function changeCadenceValues(): string[] {
+  try {
+    const row = pricingRow(CHANGE_CADENCE_ROW);
+    const values = (row?.values ?? []).map((cell) => (cell.kind === "text" ? cell.value : ""));
+    return values.length === PLAN_ORDER.length && values.every(Boolean) ? values : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Paid plans share one change cadence on /pricing, and Starter has another. */
+function paidCadenceDiffers(values: string[]): boolean {
+  return values.length > 1 && values.slice(1).every((value) => value === values[1]) && values[0] !== values[1];
+}
+
+/** "daily on Starter and continuous on Growth and up", read from /pricing. */
+function changeCadencePhrase(): string {
+  try {
+    const values = changeCadenceValues();
+    if (values.length === 0) {
+      return "daily";
+    }
+    if (!paidCadenceDiffers(values)) {
+      return values.every((value) => value === values[0]) ? values[0].toLowerCase() : "set by plan";
+    }
+    return `${values[0].toLowerCase()} on ${STARTER} and ${values[1].toLowerCase()} on ${GROWTH} and up`;
+  } catch {
+    return "daily";
+  }
+}
+
+/** True when /pricing gives paid plans a "Continuous" change cadence. */
+function changeIsContinuous(): boolean {
+  try {
+    return changeCadenceValues().slice(1).includes("Continuous");
+  } catch {
+    return false;
+  }
+}
+
+const CHANGE_CADENCE = changeCadencePhrase();
+const CHANGE_CONTINUOUS = changeIsContinuous();
+const DEPLOY_SOURCES = GITHUB_LISTED ? "GitHub and Vercel deploys" : "Vercel production deploys";
+const DEPLOY_TRIGGER = GITHUB_LISTED ? "A GitHub or Vercel deploy" : "A Vercel production deploy";
+
 /** " It is read only on Starter." when /pricing says so. */
 function starterMcpNote(): string {
   return starterText(MCP_ROW) === "Read only" ? ` It is read only on ${STARTER}.` : "";
@@ -243,7 +304,12 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
     state: "yes",
     note: "Accessibility Checker runs automated WCAG 2.2 AA checks. Full compliance still needs manual testing.",
   },
-  seo: { state: "no", note: "No check by this name." },
+  seo: SEO_LISTED
+    ? {
+        state: "yes",
+        note: "SEO is one of the built-in checks. No rank tracking or backlink data.",
+      }
+    : { state: "no", note: "No check by this name." },
   ai_visibility: { state: "yes", note: "AI Visibility checks answer-engine readiness." },
   performance: { state: "no", note: NOT_CLAIMED },
   mobile_layout: { state: "yes", note: "Mobile Inspector." },
@@ -261,13 +327,13 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
 
   change_detection: {
     state: "yes",
-    note: "A daily change check. Each version captures screenshots, content, scripts, styles and metadata on desktop and mobile.",
+    note: `Change detection is ${CHANGE_CADENCE}. Each version captures screenshots, content, scripts, styles and metadata on desktop and mobile.`,
   },
   visual_compare: {
     state: gatedState(VISUAL_DIFF_GATE),
     note: `${onGateLead(VISUAL_DIFF_GATE)}. Four compare modes: Highlight changes, Overlay, Split view, Side by side.`,
   },
-  deploy_checks: { state: "partial", note: `Vercel production deploys, ${onGate(DEPLOY_GATE)}.` },
+  deploy_checks: { state: "partial", note: `${DEPLOY_SOURCES}, ${onGate(DEPLOY_GATE)}.` },
 
   schedule: {
     state: gatedState(WEEKLY_GATE),
@@ -275,7 +341,7 @@ export const SUPERFLOW_ROWS: Record<RowId, Cell> = {
   },
   triggers: {
     state: gatedState(DEPLOY_GATE),
-    note: `A Vercel production deploy, a detected change, Run check by hand, and a rescan after a fix is marked. Deploy triggers and rescans by hand are ${onGate(DEPLOY_GATE)}.`,
+    note: `${DEPLOY_TRIGGER}, a detected change, Run check by hand, and a rescan after a fix is marked. Deploy triggers and rescans by hand are ${onGate(DEPLOY_GATE)}.`,
   },
 
   whole_site: {
@@ -335,13 +401,18 @@ export const SUPERFLOW_ALERT_CHANNELS: string[] = ["Email", "Slack", "Webhook"];
 
 /** Where Superflow sits on the shared cadence scale. */
 export const SUPERFLOW_CADENCE: Cadence = {
-  slots: ["minutes", "daily", "weekly", "deploy", "change", "manual"],
-  detail: `Uptime looks at the home page every 5 minutes, ${onGate(UPTIME_GATE)}. Full checks run daily or weekly, set for each site.`,
+  slots: CHANGE_CONTINUOUS
+    ? ["continuous", "minutes", "daily", "weekly", "deploy", "change", "manual"]
+    : ["minutes", "daily", "weekly", "deploy", "change", "manual"],
+  detail: `Uptime looks at the home page every 5 minutes, ${onGate(UPTIME_GATE)}. Change detection is ${CHANGE_CADENCE}. Full checks run daily or weekly, set for each site.`,
   slotNotes: {
+    ...(CHANGE_CONTINUOUS
+      ? { continuous: `Change detection on ${GROWTH} and up. No interval is stated.` }
+      : {}),
     minutes: `Uptime only, on the home page, ${onGate(UPTIME_GATE)}.`,
     weekly: `The weekly full site check is ${onGate(WEEKLY_GATE)}.`,
-    deploy: `Vercel production deploys, ${onGate(DEPLOY_GATE)}.`,
-    change: "A check starts when the daily change check finds a change.",
+    deploy: `${DEPLOY_SOURCES}, ${onGate(DEPLOY_GATE)}.`,
+    change: "A check starts when change detection finds a change.",
     manual: `Run check by hand, or a rescan after a fix is marked, ${onGate(DEPLOY_GATE)}.`,
   },
 };

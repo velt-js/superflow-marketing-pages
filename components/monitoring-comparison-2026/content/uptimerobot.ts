@@ -17,10 +17,10 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "UptimeRobot is a dedicated uptime monitor. It checks sites, APIs, servers and cron jobs as often as every 15 seconds on its Scale plan. Superflow runs AI checks on each page, finds daily changes and sends client reports, and its own uptime check is basic.",
+      "UptimeRobot is a dedicated uptime monitor. It checks sites, APIs, servers and cron jobs as often as every 15 seconds on its Scale plan. Superflow runs AI checks on each page, finds page changes and sends client reports, and its own uptime check is basic.",
     pickSuperflow: [
       "You want page checks for links, spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want every page of a site checked, up to the plan's page limit.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
@@ -359,7 +359,7 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
     {
       question: "Does UptimeRobot find changes on a page?",
       answer:
-        "In part. A separate free tool watches a chosen area of a page, hourly per its FAQ, on up to 50 pages, and alerts by email. It is not part of the monitoring dashboard. Keyword monitors on every plan alert when a word appears in or goes missing from a page's raw HTML. Superflow runs a daily change check with four compare modes, on desktop and mobile.",
+        "In part. A separate free tool watches a chosen area of a page, hourly per its FAQ, on up to 50 pages, and alerts by email. It is not part of the monitoring dashboard. Keyword monitors on every plan alert when a word appears in or goes missing from a page's raw HTML. Superflow runs a change check with four compare modes, on desktop and mobile.",
     },
     {
       question: "Can UptimeRobot send reports to my clients?",
@@ -374,7 +374,7 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and UptimeRobot together?",
       answer:
-        "Yes. Neither needs anything installed on the site. UptimeRobot watches whether the site answers, with checks as often as every 15 seconds on Scale, SSL and domain expiry alerts on paid plans, SMS and voice alerts, and a public status page. Superflow runs its page checks and daily change check on the live pages, then sends the client report.",
+        "Yes. Neither needs anything installed on the site. UptimeRobot watches whether the site answers, with checks as often as every 15 seconds on Scale, SSL and domain expiry alerts on paid plans, SMS and voice alerts, and a public status page. Superflow runs its page checks and change check on the live pages, then sends the client report.",
     },
   ],
   sources: [

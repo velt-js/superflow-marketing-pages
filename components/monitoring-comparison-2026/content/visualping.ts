@@ -17,12 +17,12 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Visualping is a page change monitor. It watches the pages you choose on any site, as often as every 2 minutes on some plans, and alerts you when they change. Superflow runs AI checks on a client site's pages, finds daily changes and sends client reports.",
+      "Visualping is a page change monitor. It watches the pages you choose on any site, as often as every 2 minutes on some plans, and alerts you when they change. Superflow runs AI checks on a client site's pages, finds page changes and sends client reports.",
     pickSuperflow: [
       "You want page checks for links, spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
       "You want every page checked up to your plan's page limit, with a 0 to 100 score for each check run.",
-      "You want checks that start from a Vercel production deploy, from a detected change, or by hand.",
+      "You want checks that start from a GitHub or Vercel deploy, from a detected change, or by hand.",
     ],
     pickCompetitor: [
       "You need fast change alerts: checks run as often as every 2 minutes on Personal 10K and Business 20K and up.",
@@ -283,7 +283,7 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
   },
   strengths: [
     {
-      text: "Checks a page as often as every 2 minutes on Personal 10K and on Business 20K and larger plans. Superflow's change check runs once a day.",
+      text: "Checks a page as often as every 2 minutes on Personal 10K and on Business 20K and larger plans. Superflow's change detection is daily on Starter and continuous on Growth and up, with no interval stated.",
       sources: [2],
     },
     {
@@ -311,7 +311,7 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Visualping?",
       answer:
-        "Not for fast change alerts. Visualping checks a page as often as every 2 minutes on Personal 10K and on Business 20K and larger plans, and Superflow's change check runs once a day. Superflow runs page checks for links, spelling, accessibility, mobile layout and images. Visualping's site does not say whether it runs checks like these.",
+        "Not where you need a named check interval. Visualping checks a page as often as every 2 minutes on Personal 10K and on Business 20K and larger plans. Superflow's change detection is daily on Starter and continuous on Growth and up, with no interval stated. Superflow runs page checks for links, spelling, accessibility, mobile layout and images. Visualping's site does not say whether it runs checks like these.",
     },
     {
       question:
@@ -322,7 +322,7 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
     {
       question: "How fast does Visualping alert on a change?",
       answer:
-        "The fastest check is every hour on Free, every 15 minutes on Personal 1K, every 5 minutes on Personal 5K, and every 2 minutes on Personal 10K and on Business 20K and larger plans. Alerts go by email, webhook, Zapier, n8n and Telegram on all plans, by SMS from Personal 5K, and by Slack, Microsoft Teams, Google Chat and Discord on Business. Superflow's change check runs once a day.",
+        "The fastest check is every hour on Free, every 15 minutes on Personal 1K, every 5 minutes on Personal 5K, and every 2 minutes on Personal 10K and on Business 20K and larger plans. Alerts go by email, webhook, Zapier, n8n and Telegram on all plans, by SMS from Personal 5K, and by Slack, Microsoft Teams, Google Chat and Discord on Business. Superflow's change check is daily on Starter and continuous on Growth and up.",
     },
     {
       question: "How does Visualping charge?",
@@ -337,7 +337,7 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Visualping together?",
       answer:
-        "Yes. Use Visualping for pages you want checked more often than daily, or for pages on other sites such as competitor pages. Use Superflow for page checks across each client site, the daily change check and client reports.",
+        "Yes. Use Visualping for pages you want checked on a named interval, or for pages on other sites such as competitor pages. Use Superflow for page checks across each client site, change detection and client reports.",
     },
   ],
   sources: [

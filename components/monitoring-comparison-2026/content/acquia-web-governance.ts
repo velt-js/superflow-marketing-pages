@@ -18,9 +18,9 @@ export const ACQUIA_WEB_GOVERNANCE_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Acquia Web Governance is a governance platform that scans sites for accessibility, content quality, technical SEO, content policies and data privacy, sold by quote after a demo. Superflow runs AI checks on a site's live pages, finds daily changes and sends client reports.",
+      "Acquia Web Governance is a governance platform that scans sites for accessibility, content quality, technical SEO, content policies and data privacy, sold by quote after a demo. Superflow runs AI checks on a site's live pages, finds page changes and sends client reports.",
     pickSuperflow: [
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want checks for AI search readiness and for blurry, stretched, broken or empty images.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
       "You want to add a site by its URL, with nothing to install.",
@@ -297,13 +297,13 @@ export const ACQUIA_WEB_GOVERNANCE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Acquia Web Governance?",
       answer:
-        "No. Acquia Web Governance checks WCAG at A, AA and AAA, scans PDFs and runs technical SEO checks, with data privacy scans, content policies and uptime checks by plan or add-on. Superflow's accessibility check is automated at WCAG 2.2 AA, its uptime check is basic, and SEO and privacy are not among its checks. Superflow runs a daily change check and AI search readiness checks.",
+        "No. Acquia Web Governance checks WCAG at A, AA and AAA, scans PDFs and runs technical SEO checks, with data privacy scans, content policies and uptime checks by plan or add-on. Superflow's accessibility check is automated at WCAG 2.2 AA, its uptime check is basic, and privacy is not among its checks. Superflow runs a change check and AI search readiness checks.",
     },
     {
       question:
         "Does Acquia Web Governance detect page changes or compare screenshots?",
       answer:
-        "Acquia's site does not say. Scan History charts issue counts and compliance scores over time, and page change detection and screenshot compare are not stated on the pages read. Superflow runs a daily change check. Each version captures screenshots, content, scripts, styles and metadata on desktop and mobile, and there are four compare modes.",
+        "Acquia's site does not say. Scan History charts issue counts and compliance scores over time, and page change detection and screenshot compare are not stated on the pages read. Superflow's change detection is daily on Starter and continuous on Growth and up. Each version captures screenshots, content, scripts, styles and metadata on desktop and mobile, and there are four compare modes.",
     },
     {
       question: "How often does Acquia Web Governance scan a site?",
@@ -323,7 +323,7 @@ export const ACQUIA_WEB_GOVERNANCE_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Acquia Web Governance together?",
       answer:
-        "Yes. Acquia Web Governance covers WCAG checks at A, AA and AAA, PDF accessibility scans, technical SEO and, by plan or add-on, data privacy, content policies and uptime. Superflow is added by a site's URL and runs its AI page checks and a daily change check, with a report for each check and a monthly client report.",
+        "Yes. Acquia Web Governance covers WCAG checks at A, AA and AAA, PDF accessibility scans, technical SEO and, by plan or add-on, data privacy, content policies and uptime. Superflow is added by a site's URL and runs its AI page checks and a change check, with a report for each check and a monthly client report.",
     },
   ],
   sources: [

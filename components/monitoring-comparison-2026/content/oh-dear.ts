@@ -18,10 +18,10 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
   hero: {
     kicker: "Monitoring comparison",
     summary:
-      "Oh Dear is an uptime and site health monitor: uptime every minute, certificates, domain expiry, broken links, scheduled tasks and status pages. Superflow runs AI checks on a site's live pages, finds daily changes and sends client reports, with a basic uptime check.",
+      "Oh Dear is an uptime and site health monitor: uptime every minute, certificates, domain expiry, broken links, scheduled tasks and status pages. Superflow runs AI checks on a site's live pages, finds page changes and sends client reports, with a basic uptime check.",
     pickSuperflow: [
       "You want page checks for spelling, accessibility, AI search readiness, mobile layout, images and consistency.",
-      "You want a daily change check with four compare modes, on desktop and mobile.",
+      "You want a change check with four compare modes, on desktop and mobile.",
       "You want every page checked up to your plan's page limit, with a 0 to 100 score for each check run.",
       "You want a report for each check and a monthly client report, each with an agency view and a client view.",
     ],
@@ -316,7 +316,7 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
     {
       question: "Can Superflow replace Oh Dear?",
       answer:
-        "Not for uptime. Oh Dear checks uptime every minute from 33 servers, watches certificates and domain expiry, and hosts public status pages. Superflow's uptime check is on its Scale plan and up, and it is basic: the home page every 5 minutes, with no SSL or domain expiry check and no status page. Superflow runs page checks such as Proofreader and Consistency Checker, plus a daily change check with four compare modes.",
+        "Not for uptime. Oh Dear checks uptime every minute from 33 servers, watches certificates and domain expiry, and hosts public status pages. Superflow's uptime check is on its Scale plan and up, and it is basic: the home page every 5 minutes, with no SSL or domain expiry check and no status page. Superflow runs page checks such as Proofreader and Consistency Checker, plus a change check with four compare modes.",
     },
     {
       question: "Does Oh Dear check for broken links?",
@@ -341,7 +341,7 @@ export const OH_DEAR_PAGE: MonitoringComparisonPage = {
     {
       question: "Can I use Superflow and Oh Dear together?",
       answer:
-        "Yes. Each is added by a site's URL, with nothing to install for Oh Dear's outside checks or for Superflow. Oh Dear can cover uptime, certificates, domain expiry, scheduled tasks and status pages, with alerts to on-call tools. Superflow can run its page checks and daily change check on the live pages and send client reports.",
+        "Yes. Each is added by a site's URL, with nothing to install for Oh Dear's outside checks or for Superflow. Oh Dear can cover uptime, certificates, domain expiry, scheduled tasks and status pages, with alerts to on-call tools. Superflow can run its page checks and change check on the live pages and send client reports.",
     },
   ],
   sources: [
