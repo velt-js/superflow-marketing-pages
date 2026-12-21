@@ -408,7 +408,7 @@
 
 /* ---------------------------------------------------------------- parts */
 
-/* The map: 17 columns, one for each part. A group spans as many columns as it
+/* The map: one column for each part (--bvb-parts, set from PART_COUNT). A group spans as many columns as it
    has parts, so its width is its share of the work. */
 .parts {
   --bvb-map-gap: 8px;
@@ -418,7 +418,7 @@
 .mapNotes,
 .map {
   display: grid;
-  grid-template-columns: repeat(17, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--bvb-parts, 18), minmax(0, 1fr));
   column-gap: var(--bvb-map-gap);
 }
 

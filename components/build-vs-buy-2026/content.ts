@@ -135,6 +135,15 @@ export const PARTS: readonly Part[] = [
     superflowShort: "On deploy from GitHub or Vercel, on a schedule, or on demand.",
   },
   {
+    id: "tokens",
+    group: "infrastructure",
+    name: "Model tokens",
+    build: "Pay the model provider for every check on every page, on desktop and mobile, plus each retry and each rerun of your test set. Screenshots make each call long, so the bill grows with every page you add.",
+    superflow: "Model spend is in the page price. You never see a token bill.",
+    buildShort: "A token bill for every check, retry and rerun.",
+    superflowShort: "In the page price. No token bill.",
+  },
+  {
     id: "changes",
     group: "infrastructure",
     name: "Change detection",
@@ -369,7 +378,7 @@ export const PLAN_NAME = GROWTH_TIER?.name ?? "Growth";
 export const INCLUDED_PAGES = AI_CREDITS_INCLUDED.growth;
 export const PAGE_PRICE_USD = AI_CREDIT_PRICE_USD;
 
-export type CostFieldId = "engineers" | "months" | "salary" | "upkeep" | "seats" | "pages";
+export type CostFieldId = "engineers" | "months" | "salary" | "upkeep" | "tokens" | "seats" | "pages";
 
 export type CostField = {
   id: CostFieldId;
@@ -379,21 +388,23 @@ export type CostField = {
   max: number;
   step: number;
   initial: number;
-  unit: "count" | "months" | "usd" | "percent" | "pages";
+  unit: "count" | "months" | "usd" | "usd-page" | "percent" | "pages";
 };
 
 /**
  * The calculator's inputs. Starting values sit at the low end of what other
  * build vs buy write-ups assume (a $150,000 engineer, 10 to 20% upkeep), so
- * the build side is not padded.
+ * the build side is not padded. The model cost per page is a low estimate
+ * too: every check on one page, desktop and mobile, with screenshots.
  */
 export const COST_FIELDS: readonly CostField[] = [
   { id: "engineers", label: "Engineers on the build", hint: "People working on it full time.", min: 1, max: 6, step: 1, initial: 2, unit: "count" },
   { id: "months", label: "Months to a first production run", hint: "Not the demo. The run your team trusts.", min: 1, max: 12, step: 1, initial: 3, unit: "months" },
   { id: "salary", label: "Cost of one engineer a year", hint: "Salary plus overhead.", min: 80000, max: 300000, step: 10000, initial: 150000, unit: "usd" },
   { id: "upkeep", label: "Upkeep after launch", hint: "Share of one engineer's time.", min: 0, max: 50, step: 5, initial: 15, unit: "percent" },
+  { id: "tokens", label: "Model tokens per page", hint: "Every check on one page, desktop and mobile.", min: 0.02, max: 1, step: 0.02, initial: 0.1, unit: "usd-page" },
   { id: "seats", label: "Team seats in Superflow", hint: "Guests and clients are free.", min: 1, max: 50, step: 1, initial: 5, unit: "count" },
-  { id: "pages", label: "Pages scanned a month", hint: "Unchanged pages are not counted.", min: 50, max: 5000, step: 50, initial: 500, unit: "pages" },
+  { id: "pages", label: "Pages scanned a month", hint: "Changed pages only. Both sides use this.", min: 50, max: 5000, step: 50, initial: 500, unit: "pages" },
 ];
 
 export type CostInputs = Record<CostFieldId, number>;
@@ -409,7 +420,11 @@ export type CostResult = {
   /** Upkeep for the months of year one that follow the build. */
   upkeepYearOne: number;
   buildYearOne: number;
-  /** Upkeep for each full year after. */
+  /** Model tokens for the months of year one that follow the build. */
+  tokensYearOne: number;
+  /** Model tokens for each full year after. */
+  tokensLaterYears: number;
+  /** Upkeep plus model tokens, each full year after. */
   buildLaterYears: number;
   seatsYear: number;
   extraPages: number;
@@ -423,7 +438,10 @@ export type CostResult = {
  * Year-one cost of a build beside a year of Superflow. Plain arithmetic, shown
  * line by line on the page so a reader can check it.
  *
- * @param inputs - The six calculator values.
+ * Model tokens start once the build reaches production, so year one counts
+ * only the months after it.
+ *
+ * @param inputs - The seven calculator values.
  * @returns Each line of the working, in whole dollars.
  */
 export function computeCost(inputs: CostInputs): CostResult {
@@ -431,15 +449,19 @@ export function computeCost(inputs: CostInputs): CostResult {
     const months = Math.min(12, Math.max(0, inputs.months));
     const buildCost = Math.round((inputs.engineers * inputs.salary * months) / 12);
     const upkeepYearOne = Math.round((inputs.salary * (inputs.upkeep / 100) * (12 - months)) / 12);
-    const buildLaterYears = Math.round(inputs.salary * (inputs.upkeep / 100));
+    const tokensYearOne = Math.round(inputs.pages * inputs.tokens * (12 - months));
+    const tokensLaterYears = Math.round(inputs.pages * inputs.tokens * 12);
+    const buildLaterYears = Math.round(inputs.salary * (inputs.upkeep / 100)) + tokensLaterYears;
     const seatsYear = Math.round(inputs.seats * SEAT_PRICE_USD * 12);
     const extraPages = Math.max(0, inputs.pages - INCLUDED_PAGES);
     const pagesYear = Math.round(extraPages * PAGE_PRICE_USD * 12);
-    const buildYearOne = buildCost + upkeepYearOne;
+    const buildYearOne = buildCost + upkeepYearOne + tokensYearOne;
     const buyYear = seatsYear + pagesYear;
     return {
       buildCost,
       upkeepYearOne,
+      tokensYearOne,
+      tokensLaterYears,
       buildYearOne,
       buildLaterYears,
       seatsYear,
@@ -452,6 +474,8 @@ export function computeCost(inputs: CostInputs): CostResult {
     return {
       buildCost: 0,
       upkeepYearOne: 0,
+      tokensYearOne: 0,
+      tokensLaterYears: 0,
       buildYearOne: 0,
       buildLaterYears: 0,
       seatsYear: 0,
@@ -483,7 +507,7 @@ export const COST_SECTION = {
   laterYears: "a year after that",
   workingTitle: "The working",
   leftOut:
-    "Left out of the build: model tokens, browser hosting, and any part of the list above you add later. Left out of both: the time your team spends reading findings, which you spend either way.",
+    "Left out of the build: browser hosting, and any part of the list above you add later. Left out of both: the time your team spends reading findings, which you spend either way.",
   planNote: `Superflow priced on ${PLAN_NAME}, billed yearly: $${SEAT_PRICE_USD} a seat a month, ${INCLUDED_PAGES} pages a month included, then ${SITE_AGENTS_PRICE_LABEL}.`,
   pricingCta: { label: "See all plans", href: PRICING_HREF },
 } as const;

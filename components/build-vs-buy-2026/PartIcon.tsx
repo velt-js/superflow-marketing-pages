@@ -52,6 +52,12 @@ const PATHS: Readonly<Record<string, ReactNode>> = {
     </>
   ),
   triggers: <path d="M13 3L5 13.5h6L10 21l9-11h-6.5L13 3z" />,
+  tokens: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M14.8 9.2c-.5-.8-1.6-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.3M12 6.3v1.6M12 16.1v1.6" />
+    </>
+  ),
   changes: (
     <>
       <path d="M4 8h13M14 5l3 3-3 3" />

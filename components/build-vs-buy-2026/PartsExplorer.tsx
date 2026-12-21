@@ -47,9 +47,9 @@ const PART_HUE: Readonly<Record<string, string>> = Object.fromEntries(
 );
 
 /**
- * The 17 parts as a map and a set of cards.
+ * The parts as a map and a set of cards.
  *
- * The map is one strip of 17 cells cut into the four groups, each group as
+ * The map is one strip of cells, one per part, cut into the four groups, each group as
  * wide as its share of the parts, so the checks read as a small slice of the
  * whole before any text is read. Each group is a tab; its parts show below as
  * cards with an icon and one line for each side. A part's cell and its icon
@@ -101,7 +101,12 @@ export default function PartsExplorer() {
 
   try {
     return (
-      <div className={s.parts} data-parts-explorer="" data-selected={selected}>
+      <div
+        className={s.parts}
+        data-parts-explorer=""
+        data-selected={selected}
+        style={{ "--bvb-parts": PART_COUNT } as CSSProperties}
+      >
         <div className={s.mapNotes} aria-hidden="true">
           <span className={s.mapNote} style={{ gridColumn: `span ${PROTOTYPE_PART_COUNT}` }}>
             {PARTS_SECTION.map.covered}

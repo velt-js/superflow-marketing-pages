@@ -31,6 +31,7 @@ const TRACK_DEBOUNCE_MS = 1200;
 function formatFieldValue(field: CostField, value: number): string {
   try {
     if (field.unit === "usd") return formatUsd(value);
+    if (field.unit === "usd-page") return `$${value.toFixed(2)} a page`;
     if (field.unit === "percent") return `${value}%`;
     if (field.unit === "months") return value === 1 ? "1 month" : `${value} months`;
     return value.toLocaleString("en-US");
@@ -40,7 +41,7 @@ function formatFieldValue(field: CostField, value: number): string {
 }
 
 /**
- * The cost calculator: six sliders, two totals, and every line of the sum.
+ * The cost calculator: seven sliders, two totals, and every line of the sum.
  *
  * The totals and bars follow the sliders with no easing on the numbers, since
  * they are the data being read; only the bars ease (180ms, transform), and
@@ -107,6 +108,12 @@ export default function CostCalculator() {
         side: "build",
         sum: `Upkeep: ${inputs.upkeep}% × ${formatUsd(inputs.salary)} × ${upkeepMonths}/12 of a year`,
         total: formatUsd(result.upkeepYearOne),
+      },
+      {
+        id: "tokens",
+        side: "build",
+        sum: `Model tokens: ${inputs.pages.toLocaleString("en-US")} pages × $${inputs.tokens.toFixed(2)} × ${upkeepMonths} ${upkeepMonths === 1 ? "month" : "months"} in production`,
+        total: formatUsd(result.tokensYearOne),
       },
       {
         id: "seats",

@@ -977,7 +977,7 @@ function buildVsBuyDoc(): AgentDoc {
         heading: "The cost sum",
         body: [
           "The page has a calculator. Its inputs and starting values are below; a reader can change each one.",
-          `With the starting values, a build costs ${formatUsd(example.buildYearOne)} in year one (${formatUsd(example.buildCost)} to build plus ${formatUsd(example.upkeepYearOne)} of upkeep) and ${formatUsd(example.buildLaterYears)} a year after that. Superflow costs ${formatUsd(example.buyYear)} a year (${formatUsd(example.seatsYear)} in seats plus ${formatUsd(example.pagesYear)} in scanned pages).`,
+          `With the starting values, a build costs ${formatUsd(example.buildYearOne)} in year one (${formatUsd(example.buildCost)} to build, ${formatUsd(example.upkeepYearOne)} of upkeep and ${formatUsd(example.tokensYearOne)} of model tokens once it runs) and ${formatUsd(example.buildLaterYears)} a year after that. Superflow costs ${formatUsd(example.buyYear)} a year (${formatUsd(example.seatsYear)} in seats plus ${formatUsd(example.pagesYear)} in scanned pages).`,
           COST_SECTION.planNote,
           COST_SECTION.leftOut,
         ],
@@ -985,7 +985,7 @@ function buildVsBuyDoc(): AgentDoc {
           headers: ["Input", "Starting value", "Note"],
           rows: COST_FIELDS.map((field) => [
             field.label,
-            field.unit === "usd" ? formatUsd(field.initial) : field.unit === "percent" ? `${field.initial}%` : String(field.initial),
+            field.unit === "usd" ? formatUsd(field.initial) : field.unit === "usd-page" ? `$${field.initial.toFixed(2)} a page` : field.unit === "percent" ? `${field.initial}%` : String(field.initial),
             field.hint,
           ]),
         },
