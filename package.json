@@ -14,6 +14,7 @@
     "prebuild": "node scripts/check-copy-rules.mjs && node scripts/score-site-quality.mjs",
     "check:copy": "node scripts/check-copy-rules.mjs",
     "check:mcp": "node scripts/check-mcp-tools.mjs",
+    "test:check-mcp": "node --test scripts/check-mcp-tools.test.mjs",
     "score:site": "node scripts/score-site-quality.mjs",
     "score:site:md": "node scripts/score-site-quality.mjs --markdown",
     "test:quality": "playwright test tests/quality",
