@@ -67,7 +67,14 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/**
+ * checkMcpTools takes `{ root }`, the site to check (default: this repo). The
+ * self-test checks small temp sites in one process through it, which keeps it
+ * to a few seconds inside score:site.
+ */
+export const CHECK_MCP_TOOLS_TAKES_ROOT = true;
 
 export const MCP_TOOLS_DATA_FILE = "components/mcp-2026/tools-data.ts";
 
@@ -152,7 +159,7 @@ const TEXT_COMMENTS = new Map([
   [".css", /\/\*[\s\S]*?\*\//g],
 ]);
 
-async function listTextFiles(relPath) {
+async function listTextFiles(root, relPath) {
   const full = path.join(root, relPath);
   const info = await stat(full);
   if (info.isFile()) return TEXT_EXTENSIONS.has(path.extname(full)) ? [relPath] : [];
@@ -160,7 +167,7 @@ async function listTextFiles(relPath) {
   const entries = await readdir(full, { withFileTypes: true });
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
-    out.push(...(await listTextFiles(path.join(relPath, entry.name))));
+    out.push(...(await listTextFiles(root, path.join(relPath, entry.name))));
   }
   return out;
 }
@@ -386,13 +393,13 @@ function withoutSpans(line, lineStart, spans) {
 }
 
 /** What a parsed file declares at the top level and what it imports. */
-function moduleInfo(relPath, sourceFile) {
+function moduleInfo(root, relPath, sourceFile) {
   const declared = new Map();
   const imports = new Map();
   let defaultExport = null;
   for (const statement of sourceFile.statements) {
     if (ts.isImportDeclaration(statement)) {
-      const file = resolveImport(relPath, statement.moduleSpecifier.text);
+      const file = resolveImport(root, relPath, statement.moduleSpecifier.text);
       const clause = statement.importClause;
       if (!file || !clause) continue;
       if (clause.name) imports.set(clause.name.text, { file, name: "default" });
@@ -421,7 +428,7 @@ function moduleInfo(relPath, sourceFile) {
 }
 
 /** A repo file an import names ("@/..." or relative), or null for a package. */
-function resolveImport(fromFile, specifier) {
+function resolveImport(root, fromFile, specifier) {
   let base;
   if (specifier.startsWith("@/")) base = specifier.slice(2);
   else if (specifier.startsWith(".")) base = path.join(path.dirname(fromFile), specifier);
@@ -609,7 +616,7 @@ async function compareWithSource(sourceDir, { tools, removed }) {
  * Run the check. Returns the issues found and what was scanned; never throws
  * for a claim problem, only for an unreadable required file.
  */
-export async function checkMcpTools({ sourceDir } = {}) {
+export async function checkMcpTools({ sourceDir, root = repoRoot } = {}) {
   const issues = [];
   let dataSource;
   try {
@@ -625,7 +632,7 @@ export async function checkMcpTools({ sourceDir } = {}) {
   for (const target of MCP_SURFACE_TARGETS) {
     let files = [];
     try {
-      files = await listTextFiles(target);
+      files = await listTextFiles(root, target);
     } catch {
       issues.push(`MCP surface ${target} not found`);
     }
@@ -635,7 +642,7 @@ export async function checkMcpTools({ sourceDir } = {}) {
 
   const allFiles = new Set(wholeFiles);
   for (const target of SITE_WIDE_TARGETS) {
-    for (const file of await listTextFiles(target)) allFiles.add(file);
+    for (const file of await listTextFiles(root, target)) allFiles.add(file);
   }
   allFiles.delete(MCP_TOOLS_DATA_FILE);
 
@@ -660,7 +667,7 @@ export async function checkMcpTools({ sourceDir } = {}) {
       const sourceFile = unit ? parseSource(file, unit.text) : null;
       parsedUnits.set(
         file,
-        sourceFile ? { sourceFile, split: unit.split, info: moduleInfo(file, sourceFile) } : null,
+        sourceFile ? { sourceFile, split: unit.split, info: moduleInfo(root, file, sourceFile) } : null,
       );
     }
     return parsedUnits.get(file);

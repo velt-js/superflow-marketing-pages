@@ -6,12 +6,13 @@
 //
 // Each case builds a small site in a temp folder (the data file, the MCP page
 // folders, the /mcp.md builder and its registry, and two other Markdown
-// builders), copies the check script into its scripts/ folder (with a link to
-// this repo's node_modules, for typescript), adds one line, and runs the script
-// there as the CLI. The script finds the site from its own path, so this tests
-// the real command and its exit code, with no hook into its internals. The
-// cases run side by side, one process each, so the whole file takes about a
-// second.
+// builders), adds one line, and checks it. When the script under test exports
+// CHECK_MCP_TOOLS_TAKES_ROOT, its checkMcpTools({ root }) is called in this
+// process (typescript loads once, so the file takes a few seconds inside
+// score:site). Otherwise, as for an older script, and always for the "CLI"
+// cases, the script is copied into the temp site's scripts/ folder (with a
+// link to this repo's node_modules) and run as the command, so the exit code
+// and output of the real command are tested too.
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
@@ -28,13 +29,15 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, "check-mcp-tools.mjs");
+const checker = await import(pathToFileURL(SCRIPT).href);
+const IN_PROCESS = checker.CHECK_MCP_TOOLS_TAKES_ROOT === true;
 const NODE_MODULES = [path.join(HERE, "..", "node_modules"), path.join(process.cwd(), "node_modules")].find(
   (candidate) => existsSync(candidate),
 );
@@ -109,7 +112,7 @@ export const STATIC_AGENT_DOCS = {
 };
 
 /** Build the site, put `edits` in, run the check. */
-async function runCheck(edits = {}) {
+async function runCheck(edits = {}, { cli = !IN_PROCESS } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "check-mcp-tools-"));
   try {
     for (const [file, text] of Object.entries(BASE_FILES)) {
@@ -131,6 +134,10 @@ async function runCheck(edits = {}) {
       assert.ok(slotLine !== undefined || typeof line === "function", `no ${slot} in ${file}`);
       writeFileSync(full, typeof line === "function" ? line(text) : text.replace(slotLine, line));
     }
+    if (!cli) {
+      const { issues } = await checker.checkMcpTools({ root: dir });
+      return { code: issues.length > 0 ? 1 : 0, output: issues.join("\n") };
+    }
     if (NODE_MODULES) symlinkSync(NODE_MODULES, path.join(dir, "node_modules"), "dir");
     mkdirSync(path.join(dir, "scripts"));
     copyFileSync(SCRIPT, path.join(dir, "scripts/check-mcp-tools.mjs"));
@@ -146,21 +153,35 @@ async function runCheck(edits = {}) {
   }
 }
 
-async function passes(edits) {
-  const { code, output } = await runCheck(edits);
+async function passes(edits, options) {
+  const { code, output } = await runCheck(edits, options);
   assert.equal(code, 0, `expected the check to pass:\n${output}`);
 }
 
-async function fails(edits, ...expected) {
-  const { code, output } = await runCheck(edits);
+async function failsWith(options, edits, ...expected) {
+  const { code, output } = await runCheck(edits, options);
   assert.equal(code, 1, `expected the check to fail:\n${output}`);
   for (const text of expected) assert.ok(output.includes(text), `expected "${text}" in:\n${output}`);
+}
+
+function fails(edits, ...expected) {
+  return failsWith(undefined, edits, ...expected);
 }
 
 describe("scripts/check-mcp-tools.mjs", { concurrency: availableParallelism() }, () => {
   const test = it;
 
   test("the base site passes", () => passes({}));
+
+  test("the CLI exits 0 on the base site", () => passes({}, { cli: true }));
+
+  test("the CLI exits 1 and prints the problem", () =>
+    failsWith(
+      { cli: true },
+      { "components/mcp-2026/content.ts": `export const HEAD = "86 tools";` },
+      "MCP claims check FAILED",
+      'components/mcp-2026/content.ts:2: states a tool count as a literal ("86 tools")',
+    ));
 
   // Pages that are not about the MCP server are not held to its count rules.
   test("a tool count in a non-MCP Markdown page passes", () =>
