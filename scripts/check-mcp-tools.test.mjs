@@ -5,8 +5,9 @@
 // so the pre-commit hook, `prebuild` and CI (site-quality-gate.yml) run it.
 //
 // Each case builds a small site in a temp folder (the data file, the MCP page
-// folders, a /mcp.md builder and two other Markdown builders), copies the
-// check script into its scripts/ folder, adds one line, and runs the script
+// folders, the /mcp.md builder and its registry, and two other Markdown
+// builders), copies the check script into its scripts/ folder (with a link to
+// this repo's node_modules, for typescript), adds one line, and runs the script
 // there as the CLI. The script finds the site from its own path, so this tests
 // the real command and its exit code, with no hook into its internals. The
 // cases run side by side, one process each, so the whole file takes about a
@@ -14,7 +15,16 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -23,7 +33,11 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "check-mcp-tools.mjs");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPT = path.join(HERE, "check-mcp-tools.mjs");
+const NODE_MODULES = [path.join(HERE, "..", "node_modules"), path.join(process.cwd(), "node_modules")].find(
+  (candidate) => existsSync(candidate),
+);
 
 const TOOLS_DATA = `export const MCP_TOOLS = [
   { name: "superflow_list_comments", mode: "read" },
@@ -37,11 +51,13 @@ export const REMOVED_MCP_TOOLS = [
 export const MCP_TOOL_COUNT: number = MCP_TOOLS.length;
 `;
 
-// SLOT is where a case puts its line; a file with no SLOT gets it at the end.
+// SLOT is where a case puts its line. An edit can also be a function of the
+// file's text, or the whole text of a file the base site does not have.
 const BASE_FILES = {
   "components/mcp-2026/tools-data.ts": TOOLS_DATA,
   "components/mcp-2026/content.ts": `export const MCP_INTRO = "Use superflow_list_comments to read comments.";
 // SLOT
+export const MCP_PAGE_PATH = "/mcp";
 `,
   "app/mcp/page.tsx": `export default function Page() {
   return (
@@ -51,7 +67,9 @@ const BASE_FILES = {
   );
 }
 `,
-  "lib/markdown/pages/static-pages.ts": `function pricingDoc() {
+  "lib/markdown/pages/static-pages.ts": `import { MCP_PAGE_PATH } from "@/components/mcp-2026/content";
+
+function pricingDoc() {
   return {
     // OTHER_SLOT
   };
@@ -66,8 +84,18 @@ function mcpDoc() {
 }
 
 function toolsDoc() {
-  return { body: "Free tools." };
+  return {
+    body: "Free tools.",
+    // NEXT_SLOT
+  };
 }
+
+/** Every non-CMS route, keyed by path. */
+export const STATIC_AGENT_DOCS = {
+  "/pricing": pricingDoc,
+  [MCP_PAGE_PATH]: mcpDoc,
+  "/tools": toolsDoc,
+};
 `,
   "lib/markdown/pages/monitoring-comparison.ts": `export const COMPARISON = "Monitoring tools compared.";
 // SLOT
@@ -91,6 +119,11 @@ async function runCheck(edits = {}) {
     for (const [key, line] of Object.entries(edits)) {
       const [file, slot = "SLOT"] = key.split("#");
       const full = path.join(dir, file);
+      if (!existsSync(full)) {
+        mkdirSync(path.dirname(full), { recursive: true });
+        writeFileSync(full, line);
+        continue;
+      }
       const text = readFileSync(full, "utf8");
       const slotLine = text
         .split("\n")
@@ -98,6 +131,7 @@ async function runCheck(edits = {}) {
       assert.ok(slotLine !== undefined || typeof line === "function", `no ${slot} in ${file}`);
       writeFileSync(full, typeof line === "function" ? line(text) : text.replace(slotLine, line));
     }
+    if (NODE_MODULES) symlinkSync(NODE_MODULES, path.join(dir, "node_modules"), "dir");
     mkdirSync(path.join(dir, "scripts"));
     copyFileSync(SCRIPT, path.join(dir, "scripts/check-mcp-tools.mjs"));
     try {
@@ -266,4 +300,156 @@ describe("scripts/check-mcp-tools.mjs", { concurrency: availableParallelism() },
       { "components/mcp-2026/content.ts": `// check-mcp-tools: allow nothing here any more\nexport const NEW = "Comments";` },
       "components/mcp-2026/content.ts:2: check-mcp-tools allow marker covers line 3, which breaks no rule",
     ));
+
+  // The /mcp.md builder is found by parsing, not by its first lone "}".
+  test("a lone } inside a template literal in the builder does not end it (count)", () =>
+    fails(
+      { "lib/markdown/pages/static-pages.ts": '    zcfg: `{\n  "mcpServers": {}\n}\n`,\n    zz: "86 tools",' },
+      "lib/markdown/pages/static-pages.ts:",
+      '("86 tools")',
+    ));
+
+  test("a lone } inside a template literal in the builder does not end it (tool name)", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts":
+          '    zcfg: `{\n  "mcpServers": {}\n}\n`,\n    zz: "Use superflow_get_everything",',
+      },
+      "names superflow_get_everything, which is not a registered MCP tool",
+    ));
+
+  test("a builder closed with }; does not widen into the next builder", () =>
+    passes({
+      "lib/markdown/pages/static-pages.ts": (text) =>
+        text
+          .replace("    // SLOT\n  };\n}\n", "    // SLOT\n  };\n};\n")
+          .replace("    // NEXT_SLOT", '    compared: "We compared 12 tools side by side",'),
+    }));
+
+  test("a builder closed with a } and a trailing space does not widen into the next builder", () =>
+    passes({
+      "lib/markdown/pages/static-pages.ts": (text) =>
+        text
+          .replace("    // SLOT\n  };\n}\n", "    // SLOT\n  };\n} \n")
+          .replace("    // NEXT_SLOT", '    compared: "We compared 12 tools side by side",'),
+    }));
+
+  // Content moved out of the builder is still checked.
+  test("a same-file helper the builder calls is checked", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts": (text) =>
+          text
+            .replace("    // SLOT", "    extra: mcpExtraFacts(),")
+            .replace(
+              "/** /mcp */",
+              'function mcpExtraFacts() { return [{ value: "86 tools, 40 read + 46 write; try superflow_get_everything" }] }\n\n/** /mcp */',
+            ),
+      },
+      '("86 tools")',
+      "names superflow_get_everything, which is not a registered MCP tool",
+    ));
+
+  test("a Markdown file the builder imports is checked", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcp-extra.ts": 'export function mcpExtraSection() {\n  return { body: "86 tools" };\n}\n',
+        "lib/markdown/pages/static-pages.ts": (text) =>
+          text
+            .replace('import { MCP_PAGE_PATH }', 'import { mcpExtraSection } from "./mcp-extra";\nimport { MCP_PAGE_PATH }')
+            .replace("    // SLOT", "    extra: mcpExtraSection(),"),
+      },
+      "lib/markdown/pages/mcp-extra.ts:2:",
+      '("86 tools")',
+    ));
+
+  test("a builder in a new file, registered for the /mcp path, is checked", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcp-v2.ts":
+          'export function mcpDocV2() {\n  return { body: "86 tools, try superflow_get_everything" };\n}\n',
+        "lib/markdown/pages/static-pages.ts": (text) =>
+          text
+            .replace('import { MCP_PAGE_PATH }', 'import { mcpDocV2 } from "./mcp-v2";\nimport { MCP_PAGE_PATH }')
+            .replace("[MCP_PAGE_PATH]: mcpDoc,", "[MCP_PAGE_PATH]: mcpDocV2,"),
+      },
+      "lib/markdown/pages/mcp-v2.ts:2:",
+      '("86 tools")',
+      "names superflow_get_everything",
+    ));
+
+  test("a Markdown file the builder does not reach is not held to the count rules", () =>
+    passes({ "lib/markdown/pages/other-extra.ts": 'export const OTHER = "We compared 12 tools side by side";\n' }));
+
+  test("a registry with no /mcp entry fails closed", () =>
+    fails(
+      { "lib/markdown/pages/static-pages.ts": (text) => text.replace("  [MCP_PAGE_PATH]: mcpDoc,\n", "") },
+      "STATIC_AGENT_DOCS has no [MCP_PAGE_PATH] entry",
+    ));
+
+  // A marker counts only in a real comment.
+  test("a marker inside a string literal allows nothing", () =>
+    fails(
+      { "components/mcp-2026/content.ts": `export const A = "86 tools check-mcp-tools: allow quoting the old page";` },
+      "check-mcp-tools allow marker is not in a comment",
+      '("86 tools")',
+    ));
+
+  test("a marker inside a string literal does not hide a tool name after it", () =>
+    fails(
+      {
+        "components/mcp-2026/content.ts": `export const A = "check-mcp-tools: allow quoting it superflow_get_everything";`,
+      },
+      "names superflow_get_everything, which is not a registered MCP tool",
+    ));
+
+  test("a marker in JSX text allows nothing", () =>
+    fails(
+      { "app/mcp/page.tsx": `      <p>86 tools check-mcp-tools: allow quoting the old page</p>` },
+      "check-mcp-tools allow marker is not in a comment",
+      '("86 tools")',
+    ));
+
+  test("a // marker line in JSX text does not cover the next line", () =>
+    fails(
+      { "app/mcp/page.tsx": `      // check-mcp-tools: allow quoting the old page\n      <p>104 tools</p>` },
+      "check-mcp-tools allow marker is not in a comment",
+      '("104 tools")',
+    ));
+
+  test("a marker line inside a template literal does not cover the next line", () =>
+    fails(
+      {
+        "components/mcp-2026/content.ts":
+          "export const T = `\n// check-mcp-tools: allow quoting the old page\n86 tools\n`;",
+      },
+      "check-mcp-tools allow marker is not in a comment",
+      '("86 tools")',
+    ));
+
+  test("a block comment marker before code covers that line and the code is still scanned", () =>
+    passes({
+      "components/mcp-2026/content.ts": `/* check-mcp-tools: allow quoting the old page */ export const OLD = "104 tools";`,
+    }));
+
+  test("a marker with a one-word reason is an error", () =>
+    fails(
+      { "components/mcp-2026/content.ts": `// check-mcp-tools: allow x\nexport const OLD = "104 tools";` },
+      "check-mcp-tools allow marker has too short a reason",
+      '("104 tools")',
+    ));
+
+  // CRLF line ends.
+  test("a CRLF builder is still found and checked", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts": (text) =>
+          text.replace("    // SLOT", '    zz: "86 tools",').replace(/\n/g, "\r\n"),
+      },
+      "lib/markdown/pages/static-pages.ts:",
+      '("86 tools")',
+    ));
+
+  test("a clean CRLF builder passes", () =>
+    passes({ "lib/markdown/pages/static-pages.ts": (text) => text.replace(/\n/g, "\r\n") }));
 });

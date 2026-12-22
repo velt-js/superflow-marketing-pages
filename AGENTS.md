@@ -65,18 +65,22 @@ HTML page's own URL when the request sends `Accept: text/markdown`.
   registers and the ones it removed: name only tools listed there, and derive
   every tool count from it. `scripts/check-mcp-tools.mjs` (`npm run check:mcp`,
   also one of the `npm run score:site` invariants) fails otherwise. It holds
-  the MCP surfaces to every rule: `components/mcp-2026/`, `app/mcp/` and the
-  `mcpDoc()` builder in `lib/markdown/pages/static-pages.ts` (rename or move
-  that function and update `MCP_SURFACE_TARGETS` in the script). Across
-  `components/`, `lib/` and `app/` it only refuses removed tool names and the
-  `mcp/try` sandbox endpoint. To allow one line on purpose, put
-  `check-mcp-tools: allow <reason>` in a comment on that line, or alone on the
-  line above it (`//`, `{/* */}` or `<!-- -->`); a marker with no reason, or
-  one that allows nothing, fails. Its self-test,
+  the MCP surfaces to every rule: all of `components/mcp-2026/` and
+  `app/mcp/`, and the /mcp.md builder, which is whatever `STATIC_AGENT_DOCS`
+  registers for `MCP_PAGE_PATH` in `lib/markdown/pages/static-pages.ts`
+  (`mcpDoc()` today) plus every declaration it uses, in that file or imported
+  from another one. The other builders are not checked by the count and name
+  rules. Across `components/`, `lib/` and `app/` it only refuses removed tool
+  names and the `mcp/try` sandbox endpoint. To allow one line on purpose, put
+  `check-mcp-tools: allow <reason>` in a real comment on that line, or in a
+  comment alone on the line above it (`//`, `{/* */}`, or `<!-- -->` in
+  Markdown). Marker text in a string, template literal or JSX text is an
+  error, and so is a reason under 12 characters and 3 words or a marker that
+  allows nothing. Its self-test,
   `scripts/check-mcp-tools.test.mjs` (`npm run test:check-mcp`), also runs as
   the `mcp-claims-check-self-test` invariant of `npm run score:site`, so the
   pre-commit hook, `prebuild` and the site quality gate in CI run it too
-  (about 3 s).
+  (a few seconds).
 - Discovery lives in `app/.well-known/` (agent card, MCP server card, RFC 9727
   api-catalog), the `Link` headers in `next.config.ts`, and `app/robots.txt`.
 - `tests/seo/agent-surface.spec.ts` covers all of it. Run it after touching

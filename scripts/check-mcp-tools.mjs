@@ -7,10 +7,15 @@
  * into components/mcp-2026/tools-data.ts (this repo cannot import the MCP
  * package).
  *
- * The MCP surfaces are components/mcp-2026/, app/mcp/ and the /mcp.md builder,
- * which is the mcpDoc() function in lib/markdown/pages/static-pages.ts (only
- * that function: the rest of the file builds other pages). On those lines
- * the check fails when a line:
+ * The MCP surfaces are components/mcp-2026/ and app/mcp/ (every line), and
+ * the /mcp.md builder: the entry for MCP_PAGE_PATH in STATIC_AGENT_DOCS
+ * (lib/markdown/pages/static-pages.ts, mcpDoc() today), found by parsing the
+ * file with TypeScript, plus every declaration the builder uses, in its own
+ * file or imported from another file under components/, lib/ or app/, and so
+ * on until none is new (the walk stops at the two folders above, which are
+ * scanned whole). The other builders are not MCP surfaces. A registry with no
+ * /mcp entry, or a builder that cannot be found, fails the check. On the MCP
+ * surfaces the check fails when a line:
  *
  *   1. names a `superflow_<verb>_<noun>` tool that is not in the data file
  *      (a name with one part after the prefix, like superflow_mcp or
@@ -26,15 +31,19 @@
  *      anywhere on the site,
  *   4. names the no-account sandbox endpoint (mcp/try), which answers 404.
  *
- * To allow one line on purpose, put a marker with a reason on that line, or
- * alone on the line above it:
+ * To allow one line on purpose, put a marker with a reason in a real comment
+ * on that line, or in a comment alone on the line above it:
  *
  *   // check-mcp-tools: allow <reason>
  *   {/* check-mcp-tools: allow <reason> *\/}
- *   <!-- check-mcp-tools: allow <reason> -->
+ *   <!-- check-mcp-tools: allow <reason> -->   (Markdown files)
  *
- * A marker with code before it on its line covers that line; a marker alone on
- * its line covers the next one. A marker with no reason, or one that covers a
+ * In code a comment is found by parsing, so marker text in a string, a
+ * template literal or JSX text is not a comment: it allows nothing and is an
+ * error, since a reader would see it. The marker comment is not scanned; the
+ * rest of its line is. A marker with code on its line covers that line (all of
+ * its problems); a marker alone on its line covers the next one. A marker
+ * whose reason is shorter than 12 characters and 3 words, or one that covers a
  * line with nothing to allow, is itself an error.
  *
  * It runs inside `scripts/score-site-quality.mjs` (the pre-commit hook, the
@@ -52,24 +61,35 @@
  * scripts/score-site-quality.mjs, so the same three places run it.
  */
 
+import { existsSync, statSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const MCP_TOOLS_DATA_FILE = "components/mcp-2026/tools-data.ts";
 
 /**
- * MCP surfaces: every rule applies. A string is a file or a folder; an object
- * is one top-level function in a file, from its `function` line to the first
- * line after it that is a lone `}`.
+ * MCP surfaces: every rule applies to every line of these files and folders.
  */
-export const MCP_SURFACE_TARGETS = [
-  "components/mcp-2026",
-  "app/mcp",
-  { path: "lib/markdown/pages/static-pages.ts", fn: "mcpDoc" },
-];
+export const MCP_SURFACE_TARGETS = ["components/mcp-2026", "app/mcp"];
+
+/**
+ * Where /mcp.md is built: the entry for MCP_PAGE_PATH in the STATIC_AGENT_DOCS
+ * registry. Its builder (mcpDoc today) and every declaration the builder uses,
+ * in its own file or imported from another one under components/, lib/ or
+ * app/, and so on until none is new, are MCP surfaces too. The file is parsed,
+ * so a brace inside a string or template literal cannot end the builder early
+ * and a helper moved out of it is still checked. No entry, or a builder that
+ * cannot be found, fails the check.
+ */
+export const MCP_MARKDOWN_BUILDER = {
+  path: "lib/markdown/pages/static-pages.ts",
+  registry: "STATIC_AGENT_DOCS",
+  key: "MCP_PAGE_PATH",
+};
 
 /** Scanned for removed tool names and the sandbox endpoint only. */
 const SITE_WIDE_TARGETS = ["components", "lib", "app"];
@@ -111,14 +131,26 @@ const LITERAL_MODE_PAIR =
 /** The removed sandbox endpoint, as a URL path. */
 const SANDBOX_ENDPOINT = /\bmcp\/try\b/;
 
-/** `check-mcp-tools: allow <reason>`, in any comment style. */
-const ALLOW_MARKER = /check-mcp-tools:\s*allow\b(.*)$/;
+/** The allow marker, wherever its text appears. Only one in a real comment counts. */
+const ALLOW_MARKER = /check-mcp-tools:\s*allow\b/g;
 
-/** Comment openers: a marker with only these before it is alone on its line. */
-const COMMENT_OPENERS = /\/\/|\/\*|<!--|[{*\s]/g;
+/** A marker's reason needs at least this many characters or words. */
+const MIN_REASON_CHARS = 12;
+const MIN_REASON_WORDS = 3;
 
-/** Comment closers, stripped from the end of a marker's reason. */
-const COMMENT_CLOSERS = /(?:\*\/|-->|[}\s])+$/;
+const SCRIPT_KINDS = new Map([
+  [".ts", ts.ScriptKind.TS],
+  [".tsx", ts.ScriptKind.TSX],
+  [".js", ts.ScriptKind.JS],
+  [".mjs", ts.ScriptKind.JS],
+]);
+
+/** Comments in files that are not parsed as code. */
+const TEXT_COMMENTS = new Map([
+  [".md", /<!--[\s\S]*?-->/g],
+  [".mdx", /<!--[\s\S]*?-->|\{\s*\/\*[\s\S]*?\*\/\s*\}/g],
+  [".css", /\/\*[\s\S]*?\*\//g],
+]);
 
 async function listTextFiles(relPath) {
   const full = path.join(root, relPath);
@@ -224,37 +256,302 @@ function lineIssues(line, { tools, removed, everyRule }) {
   return issues;
 }
 
-/**
- * The allow markers in a file, by the index of the line each one covers.
- * A marker with no reason covers nothing and is reported.
- */
-function allowMarkers(relPath, lines) {
-  const covers = new Map();
-  const issues = [];
-  lines.forEach((line, index) => {
-    const marker = ALLOW_MARKER.exec(line);
-    if (!marker) return;
-    const where = `${relPath}:${index + 1}`;
-    const reason = marker[1].replace(COMMENT_CLOSERS, "").trim();
-    if (!/[a-z]/i.test(reason)) {
-      issues.push(`${where}: check-mcp-tools allow marker has no reason; write "check-mcp-tools: allow <reason>"`);
-      return;
+/** A file's lines (without line ends) and the offset each starts at. */
+function splitLines(text) {
+  const lines = [];
+  const starts = [];
+  let start = 0;
+  for (;;) {
+    const end = text.indexOf("\n", start);
+    const line = text.slice(start, end === -1 ? text.length : end);
+    lines.push(line.endsWith("\r") ? line.slice(0, -1) : line);
+    starts.push(start);
+    if (end === -1) break;
+    start = end + 1;
+  }
+  const lineOf = (offset) => {
+    let low = 0;
+    let high = starts.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (starts[mid] <= offset) low = mid;
+      else high = mid - 1;
     }
-    const alone = line.slice(0, marker.index).replace(COMMENT_OPENERS, "") === "";
-    covers.set(alone ? index + 1 : index, where);
-  });
-  return { covers, issues };
+    return low;
+  };
+  return { lines, starts, lineOf };
+}
+
+function parseSource(relPath, text) {
+  const kind = SCRIPT_KINDS.get(path.extname(relPath));
+  return kind === undefined ? null : ts.createSourceFile(relPath, text, ts.ScriptTarget.Latest, true, kind);
+}
+
+/** Every token of a parsed file, in order (JSX text included). */
+function tokensOf(sourceFile) {
+  const tokens = [];
+  const visit = (node) => {
+    const children = node.getChildren(sourceFile);
+    if (children.length === 0) tokens.push(node);
+    else children.forEach(visit);
+  };
+  visit(sourceFile);
+  return tokens;
+}
+
+/**
+ * The real comments of a file, as { pos, end } offsets. In code only trivia
+ * between tokens counts, so text in a string, a template literal or JSX text
+ * is never a comment.
+ */
+function commentsOf(relPath, text, sourceFile) {
+  if (sourceFile) {
+    const found = new Map();
+    const tokens = tokensOf(sourceFile);
+    tokens.forEach((token, index) => {
+      if (token.kind === ts.SyntaxKind.JsxText) return;
+      const from = index === 0 ? 0 : tokens[index - 1].end;
+      const to = token.getStart(sourceFile);
+      if (from >= to) return;
+      const ranges = [
+        ...(ts.getLeadingCommentRanges(text, from) ?? []),
+        ...(ts.getTrailingCommentRanges(text, from) ?? []),
+      ];
+      for (const range of ranges) {
+        if (range.pos >= from && range.end <= to) found.set(range.pos, { pos: range.pos, end: range.end });
+      }
+    });
+    return [...found.values()].sort((a, b) => a.pos - b.pos);
+  }
+  const pattern = TEXT_COMMENTS.get(path.extname(relPath));
+  if (!pattern) return [];
+  return [...text.matchAll(pattern)].map((match) => ({ pos: match.index, end: match.index + match[0].length }));
+}
+
+/**
+ * The allow markers in a file. Returns the line each covers, the spans of the
+ * marker comments (not scanned as copy) and the markers that are errors: one
+ * outside a real comment (a reader would see it), or one with a short reason.
+ */
+function allowMarkers(relPath, text, split, sourceFile) {
+  const covers = new Map();
+  const hidden = [];
+  const issues = [];
+  if (!text.includes("check-mcp-tools")) return { covers, hidden, issues };
+  const comments = commentsOf(relPath, text, sourceFile);
+  for (const match of text.matchAll(ALLOW_MARKER)) {
+    const markerLine = split.lineOf(match.index);
+    const where = `${relPath}:${markerLine + 1}`;
+    const comment = comments.find((range) => range.pos <= match.index && match.index < range.end);
+    if (!comment) {
+      issues.push(
+        `${where}: check-mcp-tools allow marker is not in a comment, so it allows nothing and readers would see it`,
+      );
+      continue;
+    }
+    hidden.push(comment);
+    const reason = text
+      .slice(match.index + match[0].length, comment.end)
+      .replace(/(?:\*\/|-->)\s*\}?$/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const words = reason.split(" ").filter((word) => /[a-z0-9]/i.test(word)).length;
+    if (reason.length < MIN_REASON_CHARS && words < MIN_REASON_WORDS) {
+      issues.push(
+        `${where}: check-mcp-tools allow marker has ${words === 0 ? "no reason" : "too short a reason"} ` +
+          `(at least ${MIN_REASON_CHARS} characters or ${MIN_REASON_WORDS} words); write "check-mcp-tools: allow <reason>"`,
+      );
+      continue;
+    }
+    // Alone: nothing but the comment (and the braces of a JSX comment) on its lines.
+    const first = split.lineOf(comment.pos);
+    const last = split.lineOf(comment.end - 1);
+    const before = text.slice(split.starts[first], comment.pos);
+    const after = split.lines[last].slice(comment.end - split.starts[last]);
+    const alone = `${before}${after}`.replace(/\s/g, "").replace(/^\{\}$/, "") === "";
+    covers.set(alone ? last + 1 : markerLine, where);
+  }
+  return { covers, hidden, issues };
+}
+
+/** The line's text with the given spans blanked out. */
+function withoutSpans(line, lineStart, spans) {
+  let out = line;
+  for (const span of spans) {
+    const from = Math.max(span.pos - lineStart, 0);
+    const to = Math.min(span.end - lineStart, line.length);
+    if (from < to) out = `${out.slice(0, from)}${" ".repeat(to - from)}${out.slice(to)}`;
+  }
+  return out;
+}
+
+/** What a parsed file declares at the top level and what it imports. */
+function moduleInfo(relPath, sourceFile) {
+  const declared = new Map();
+  const imports = new Map();
+  let defaultExport = null;
+  for (const statement of sourceFile.statements) {
+    if (ts.isImportDeclaration(statement)) {
+      const file = resolveImport(relPath, statement.moduleSpecifier.text);
+      const clause = statement.importClause;
+      if (!file || !clause) continue;
+      if (clause.name) imports.set(clause.name.text, { file, name: "default" });
+      const bindings = clause.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) imports.set(bindings.name.text, { file, name: "*" });
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const item of bindings.elements) {
+          imports.set(item.name.text, { file, name: (item.propertyName ?? item.name).text });
+        }
+      }
+      continue;
+    }
+    const modifiers = ts.canHaveModifiers(statement) ? (ts.getModifiers(statement) ?? []) : [];
+    if (ts.isExportAssignment(statement) || modifiers.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
+      defaultExport = statement;
+    }
+    if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name) {
+      declared.set(statement.name.text, statement);
+    } else if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name)) declared.set(declaration.name.text, statement);
+      }
+    }
+  }
+  return { declared, imports, defaultExport };
+}
+
+/** A repo file an import names ("@/..." or relative), or null for a package. */
+function resolveImport(fromFile, specifier) {
+  let base;
+  if (specifier.startsWith("@/")) base = specifier.slice(2);
+  else if (specifier.startsWith(".")) base = path.join(path.dirname(fromFile), specifier);
+  else return null;
+  for (const candidate of [
+    base,
+    ...[...SCRIPT_KINDS.keys()].map((ext) => `${base}${ext}`),
+    ...[...SCRIPT_KINDS.keys()].map((ext) => path.join(base, `index${ext}`)),
+  ]) {
+    const full = path.join(root, candidate);
+    if (existsSync(full) && statSync(full).isFile()) return path.normalize(candidate);
+  }
+  return null;
+}
+
+/** Every identifier a node mentions. */
+function namesIn(node) {
+  const names = new Set();
+  const visit = (child) => {
+    if (ts.isIdentifier(child)) names.add(child.text);
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return names;
+}
+
+/** The expression registered for `key` in the object literal `registry`, or null. */
+function registryEntry(info, registry, key) {
+  const statement = info.declared.get(registry);
+  const declaration = statement?.declarationList?.declarations.find(
+    (entry) => ts.isIdentifier(entry.name) && entry.name.text === registry,
+  );
+  let init = declaration?.initializer;
+  while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init) || ts.isParenthesizedExpression(init))) {
+    init = init.expression;
+  }
+  if (!init || !ts.isObjectLiteralExpression(init)) return null;
+  for (const property of init.properties) {
+    if (!ts.isPropertyAssignment(property)) continue;
+    const name = property.name;
+    const keyName = ts.isComputedPropertyName(name) && ts.isIdentifier(name.expression) ? name.expression.text : null;
+    if (keyName === key) return property.initializer;
+  }
+  return null;
+}
+
+/**
+ * The MCP surface lines reached from the /mcp.md builder: file -> Set of
+ * 0-based lines. `parsed(file)` returns { sourceFile, split, info } or null.
+ * The MCP page's own folders are scanned whole already, so the walk stops
+ * there: what they import is shared site data (pricing, say), held to the
+ * MCP rules only where the builder uses it directly.
+ */
+function markdownBuilderSurfaces(parsed, wholeFiles, issues) {
+  const surfaces = new Map();
+  const { path: file, registry, key } = MCP_MARKDOWN_BUILDER;
+  const home = parsed(file);
+  if (!home) {
+    issues.push(`MCP surface ${file} not found`);
+    return surfaces;
+  }
+  const entry = registryEntry(home.info, registry, key);
+  if (!entry) {
+    issues.push(
+      `MCP surface ${file}: ${registry} has no [${key}] entry, so the /mcp.md builder was not found; update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
+    );
+    return surfaces;
+  }
+
+  const seen = new Set();
+  const queue = [];
+  const add = (where, node) => {
+    const id = `${where}:${node.pos}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    queue.push({ file: where, node });
+  };
+  // A bare name in the registry is the builder: it must be found.
+  if (ts.isIdentifier(entry)) {
+    const builder = entry.text;
+    const local = home.info.declared.get(builder);
+    const imported = home.info.imports.get(builder);
+    if (!local && !imported) {
+      issues.push(
+        `MCP surface ${file}: function ${builder}() not found (${registry}[${key}] names it); update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
+      );
+      return surfaces;
+    }
+  }
+  add(file, entry);
+
+  while (queue.length > 0) {
+    const { file: where, node } = queue.shift();
+    const unit = parsed(where);
+    if (!unit) continue;
+    const lines = surfaces.get(where) ?? new Set();
+    surfaces.set(where, lines);
+    const last = unit.split.lineOf(Math.max(node.end - 1, 0));
+    for (let line = unit.split.lineOf(node.getStart(unit.sourceFile)); line <= last; line++) lines.add(line);
+
+    for (const name of namesIn(node)) {
+      const local = unit.info.declared.get(name);
+      if (local) {
+        add(where, local);
+        continue;
+      }
+      const imported = unit.info.imports.get(name);
+      if (!imported || wholeFiles.has(imported.file)) continue;
+      const target = parsed(imported.file);
+      if (!target) continue;
+      if (imported.name === "*") {
+        add(imported.file, target.sourceFile);
+      } else if (imported.name === "default") {
+        if (target.info.defaultExport) add(imported.file, target.info.defaultExport);
+      } else {
+        const declaration = target.info.declared.get(imported.name);
+        if (declaration) add(imported.file, declaration);
+      }
+    }
+  }
+  return surfaces;
 }
 
 /** `everyRule(index)` says whether a line is on an MCP surface. */
-function scanFile(relPath, text, { tools, removed, everyRule }) {
-  const lines = text.split("\n");
-  const markers = allowMarkers(relPath, lines);
+function scanFile(relPath, text, { tools, removed, everyRule, split, sourceFile }) {
+  const markers = allowMarkers(relPath, text, split, sourceFile);
   const issues = [...markers.issues];
-  lines.forEach((line, index) => {
-    // The marker's own text (its reason) is not copy, so it is not scanned.
-    const marker = ALLOW_MARKER.exec(line);
-    const copy = marker ? line.slice(0, marker.index) : line;
+  split.lines.forEach((line, index) => {
+    // A marker comment is not copy, so it is not scanned; the rest of its line is.
+    const copy = withoutSpans(line, split.starts[index], markers.hidden);
     const found = lineIssues(copy, { tools, removed, everyRule: everyRule(index) });
     const cover = markers.covers.get(index);
     if (cover !== undefined) {
@@ -266,20 +563,6 @@ function scanFile(relPath, text, { tools, removed, everyRule }) {
     issues.push(...found.map((issue) => `${relPath}:${index + 1}: ${issue}`));
   });
   return issues;
-}
-
-/**
- * The lines (0-based, inclusive) of a top-level function: its `function` line
- * to the first lone `}` after it. Null when it is not there.
- */
-function functionLines(text, fn) {
-  const lines = text.split("\n");
-  const opener = new RegExp(`^(?:export\\s+)?(?:async\\s+)?function\\s+${fn}\\s*\\(`);
-  const start = lines.findIndex((line) => opener.test(line));
-  if (start === -1) return null;
-  const end = lines.findIndex((line, index) => index > start && line === "}");
-  if (end === -1) return null;
-  return { start, end };
 }
 
 /** Compare the data file with a checkout of the MCP package. */
@@ -338,53 +621,73 @@ export async function checkMcpTools({ sourceDir } = {}) {
   const data = parseToolsData(dataSource);
   issues.push(...data.errors.map((error) => `${MCP_TOOLS_DATA_FILE}: ${error}`));
 
-  // file -> null (every line is a surface) or the { start, end } lines that are.
-  const surfaceFiles = new Map();
+  const wholeFiles = new Set();
   for (const target of MCP_SURFACE_TARGETS) {
-    if (typeof target === "string") {
-      let files = [];
-      try {
-        files = await listTextFiles(target);
-      } catch {
-        issues.push(`MCP surface ${target} not found`);
-      }
-      if (files.length === 0) issues.push(`MCP surface ${target} has no text files to scan`);
-      for (const file of files) surfaceFiles.set(file, null);
-      continue;
-    }
-    let text;
+    let files = [];
     try {
-      text = await readFile(path.join(root, target.path), "utf8");
+      files = await listTextFiles(target);
     } catch {
-      issues.push(`MCP surface ${target.path} not found`);
-      continue;
+      issues.push(`MCP surface ${target} not found`);
     }
-    const range = functionLines(text, target.fn);
-    if (range === null) {
-      issues.push(
-        `MCP surface ${target.path}: function ${target.fn}() not found; if the /mcp.md builder moved, update MCP_SURFACE_TARGETS in scripts/check-mcp-tools.mjs`,
-      );
-      continue;
-    }
-    surfaceFiles.set(target.path, range);
+    if (files.length === 0) issues.push(`MCP surface ${target} has no text files to scan`);
+    for (const file of files) wholeFiles.add(file);
   }
 
-  const allFiles = new Set(surfaceFiles.keys());
+  const allFiles = new Set(wholeFiles);
   for (const target of SITE_WIDE_TARGETS) {
     for (const file of await listTextFiles(target)) allFiles.add(file);
   }
   allFiles.delete(MCP_TOOLS_DATA_FILE);
 
+  // Files are read and parsed once, on first use.
+  const cache = new Map();
+  const load = async (file) => {
+    if (!cache.has(file)) {
+      let text = null;
+      try {
+        text = await readFile(path.join(root, file), "utf8");
+      } catch {
+        // Reported by the caller that needed it.
+      }
+      cache.set(file, text === null ? null : { text, split: splitLines(text) });
+    }
+    return cache.get(file);
+  };
+  const parsedUnits = new Map();
+  const parsed = (file) => {
+    if (!parsedUnits.has(file)) {
+      const unit = cache.get(file);
+      const sourceFile = unit ? parseSource(file, unit.text) : null;
+      parsedUnits.set(
+        file,
+        sourceFile ? { sourceFile, split: unit.split, info: moduleInfo(file, sourceFile) } : null,
+      );
+    }
+    return parsedUnits.get(file);
+  };
+  for (const file of allFiles) await load(file);
+  await load(MCP_MARKDOWN_BUILDER.path);
+
+  const builderSurfaces = markdownBuilderSurfaces(parsed, wholeFiles, issues);
+  const surfaceFiles = new Set([...wholeFiles, ...builderSurfaces.keys()]);
+  for (const file of builderSurfaces.keys()) allFiles.add(file);
+  allFiles.delete(MCP_TOOLS_DATA_FILE);
+
   for (const file of [...allFiles].sort()) {
-    const text = await readFile(path.join(root, file), "utf8");
-    const range = surfaceFiles.get(file);
-    const everyRule =
-      range === undefined
-        ? () => false
-        : range === null
-          ? () => true
-          : (index) => index >= range.start && index <= range.end;
-    issues.push(...scanFile(file, text, { tools: data.tools, removed: data.removed, everyRule }));
+    const unit = await load(file);
+    if (!unit) continue;
+    const lines = builderSurfaces.get(file);
+    const everyRule = wholeFiles.has(file) ? () => true : lines ? (index) => lines.has(index) : () => false;
+    const sourceFile = unit.text.includes("check-mcp-tools") ? (parsed(file)?.sourceFile ?? null) : null;
+    issues.push(
+      ...scanFile(file, unit.text, {
+        tools: data.tools,
+        removed: data.removed,
+        everyRule,
+        split: unit.split,
+        sourceFile,
+      }),
+    );
   }
 
   if (sourceDir) {
