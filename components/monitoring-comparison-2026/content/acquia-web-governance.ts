@@ -40,7 +40,7 @@ export const ACQUIA_WEB_GOVERNANCE_PAGE: MonitoringComparisonPage = {
     },
     setup_install: {
       state: "partial",
-      note: "A script is needed for Statistics, Heatmaps, PageAssist, Consent Manager and PageCorrect. Acquia's docs disagree on whether the main scan needs it.",
+      note: "Some features, such as Statistics and Heatmaps, need a script on the site. Acquia's docs disagree on whether the main scan needs it.",
       sources: [2, 3, 4, 5, 6],
     },
 
@@ -219,7 +219,7 @@ export const ACQUIA_WEB_GOVERNANCE_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: false,
     summary:
-      "Standard, Professional and Enterprise are listed with features only, and each plan button leads to a demo request. Acquia says pricing depends on the number of pages and the complexity of the site. No price or currency is shown on any page read.",
+      "Three plans, by quote after a demo. Acquia says the price depends on how many pages the site has and how complex it is.",
     plans: [
       {
         name: "Standard",

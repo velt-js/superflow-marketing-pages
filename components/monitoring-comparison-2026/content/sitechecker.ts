@@ -40,7 +40,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
     },
     setup_install: {
       state: "yes",
-      note: "Nothing is installed on the site to start: you enter the domain. The optional ownership check can use a Google account, an HTML tag or an HTML file.",
+      note: "Nothing to install.",
       sources: [5, 12],
     },
 
@@ -226,13 +226,13 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      "Two public plans in US dollars: Basic at $99 a month and Standard at $149 a month on monthly billing, or $83 and $125 a month on annual billing. A Custom plan is priced through sales. Every plan includes unlimited users.",
+      "Basic is $99 and Standard $149 a month, or $83 and $125 a month billed annually. Custom is priced through sales. Every plan has unlimited users. Prices are in US dollars.",
     startingPrice: "From $99 a month for Basic, billed monthly ($83 a month on annual billing).",
     plans: [
       {
         name: "Basic",
         price: "$99",
-        period: "a month on monthly billing. $83 a month on annual billing.",
+        period: "a month, or $83 a month billed annually",
         includes: [
           "10 websites, 10,000 crawl pages across the account and unlimited users.",
           "Weekly rescans, content changes on 100 pages, 500 keywords and 50 AI prompts.",
@@ -242,7 +242,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
       {
         name: "Standard",
         price: "$149",
-        period: "a month on monthly billing. $125 a month on annual billing.",
+        period: "a month, or $125 a month billed annually",
         includes: [
           "20 websites, 50,000 crawl pages across the account and unlimited users.",
           "Rescans every 12 hours, content changes on 200 pages, 1,500 keywords and 150 AI prompts.",
@@ -252,7 +252,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
       {
         name: "Custom",
         price: "Custom",
-        period: "Talk to sales",
+        period: "price, through sales",
         includes: [
           "Custom numbers of websites, keywords, AI prompts and Google Business Profile locations.",
           "Unlimited crawl pages and rescans every 12 hours.",
@@ -262,7 +262,7 @@ export const SITECHECKER_PAGE: MonitoringComparisonPage = {
     meteredOn:
       "Websites, crawl pages, tracked keywords, AI prompts and Google Business Profile locations per account. Users are not metered.",
     freeTier:
-      "A 14-day free trial with no credit card, with trial limits not stated. No ongoing free plan is on the pricing page, and a 48 hour money back guarantee follows the first payment.",
+      "A 14-day free trial with no credit card. No free plan. A 48-hour money-back guarantee follows the first payment.",
     contract:
       "Basic and Standard are self-serve with monthly or annual billing and can be canceled at any time. Custom goes through sales.",
     sources: [1, 2, 8],

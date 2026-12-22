@@ -24,6 +24,23 @@ const TOOL_LOGO_FILES: Record<string, string> = {
   projecthuddle: "surefeedback.png",
   atarim: "atarim.png",
   spur: "spur.png",
+  // Monitoring comparison pages (components/monitoring-comparison-2026).
+  // Each vendor's own site icon, read 21 Dec 2026. Acquia's site offers only
+  // a 48 px icon, so its file is 48 px.
+  siteimprove: "siteimprove.png",
+  silktide: "silktide.png",
+  "acquia web governance": "acquia.png",
+  "acquia-web-governance": "acquia.png",
+  "oh dear": "oh-dear.png",
+  "oh-dear": "oh-dear.png",
+  uptimerobot: "uptimerobot.png",
+  visualping: "visualping.png",
+  "little warden": "little-warden.png",
+  "little-warden": "little-warden.png",
+  managewp: "managewp.png",
+  sitechecker: "sitechecker.png",
+  "conductor monitoring": "conductor.png",
+  "conductor-monitoring": "conductor.png",
 };
 
 /**

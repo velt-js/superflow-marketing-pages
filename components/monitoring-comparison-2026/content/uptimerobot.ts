@@ -61,27 +61,22 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
 
     broken_links: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     spelling: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     accessibility: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     seo: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     ai_visibility: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     performance: {
@@ -91,17 +86,14 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
     },
     mobile_layout: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     images: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     consistency: {
       state: "no",
-      note: "Not among its nine monitor types or its plan feature list.",
       sources: [4, 2],
     },
     custom_rules: {
@@ -258,7 +250,7 @@ export const UPTIMEROBOT_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      "Free plan with 50 monitors. Solo from $12 a month billed annually ($13 billed monthly), Team $39 ($46), Scale from $79 ($98). Enterprise is by quote. These are the US dollar prices read on uptimerobot.com/pricing on 21 Dec 2026. Prices vary by region.",
+      "A free plan with 50 monitors, then Solo, Team and Scale from $12 a month billed annually. Enterprise is by quote. Prices are in US dollars and vary by region.",
     startingPrice:
       "Free plan with 50 monitors. Solo from $12 a month billed annually ($13 billed monthly).",
     plans: [

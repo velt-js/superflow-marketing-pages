@@ -219,9 +219,9 @@ export const VISUALPING_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      "Free plan at $0/mo. Personal plans from $14/mo to $70/mo and Business plans from $140/mo to $350/mo, billed monthly. Annual billing costs less per month. Solutions is a custom quote. Plans differ by monthly checks, pages, fastest check and users. Prices are in US dollars.",
+      "A free plan, then Personal plans from $14/mo to $70/mo and Business plans from $140/mo to $350/mo, billed monthly. Annual billing costs less. Plans differ by checks a month, pages, fastest check and users. Prices are in US dollars.",
     startingPrice:
-      "Free plan at $0/mo. Paid plans from $14/mo for Personal 1K, billed monthly.",
+      "A free plan. Paid plans from $14/mo for Personal 1K, billed monthly.",
     plans: [
       {
         name: "Free",

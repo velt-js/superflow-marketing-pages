@@ -71,7 +71,6 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     },
     accessibility: {
       state: "no",
-      note: "Not in its list of all checks.",
       sources: [5],
     },
     seo: {
@@ -81,7 +80,6 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     },
     ai_visibility: {
       state: "no",
-      note: "Not in its list of all checks.",
       sources: [5],
     },
     performance: {
@@ -96,7 +94,6 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     },
     images: {
       state: "no",
-      note: "Not in its list of all checks.",
       sources: [5],
     },
     consistency: {
@@ -116,7 +113,6 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
     },
     privacy_compliance: {
       state: "no",
-      note: "Not in its list of all checks.",
       sources: [5],
     },
 
@@ -243,33 +239,33 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: true,
     summary:
-      "Four public plans priced by pages watched: Freelancer (25), Small Team (150), Agency (1,000) and Large Agency (5,000). Every plan has every check, paying yearly gives two months free, and more than 5,000 pages is a custom plan by contact. The plan cards also offer prices in pounds and euros, and the page does not say prices depend on region. Prices exclude VAT.",
+      "Four plans priced by pages watched, from 25 to 5,000, with every check on every plan. Paying yearly gives two months free. Prices exclude VAT.",
     startingPrice: "From $46.99 a month for Freelancer, billed monthly.",
     plans: [
       {
         name: "Freelancer",
         price: "$46.99",
-        period: "per month, or $469.99 a year",
+        period: "a month, or $469.99 a year",
         includes: [
-          "25 watched pages, spread across any of your sites, with every check.",
+          "25 watched pages across any of your sites.",
           "1 team member, deploy checks and the MCP server.",
         ],
       },
       {
         name: "Small Team",
         price: "$66.99",
-        period: "per month, or $669.99 a year",
+        period: "a month, or $669.99 a year",
         includes: [
-          "150 watched pages, spread across any of your sites, with every check.",
+          "150 watched pages across any of your sites.",
           "Unlimited team members, deploy checks, the API and the MCP server.",
         ],
       },
       {
         name: "Agency",
         price: "$113.99",
-        period: "per month, or $1,139.99 a year",
+        period: "a month, or $1,139.99 a year",
         includes: [
-          "1,000 watched pages, spread across any of your sites, with every check.",
+          "1,000 watched pages across any of your sites.",
           "Unlimited team members, deploy checks, the API and the MCP server.",
           "Monthly client reports.",
         ],
@@ -277,9 +273,9 @@ export const LITTLE_WARDEN_PAGE: MonitoringComparisonPage = {
       {
         name: "Large Agency",
         price: "$241.99",
-        period: "per month, or $2,419.99 a year",
+        period: "a month, or $2,419.99 a year",
         includes: [
-          "5,000 watched pages, spread across any of your sites, with every check.",
+          "5,000 watched pages across any of your sites.",
           "Unlimited team members, deploy checks, the API and the MCP server.",
           "Monthly client reports.",
         ],

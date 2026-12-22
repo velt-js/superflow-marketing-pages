@@ -223,7 +223,7 @@ export const CONDUCTOR_MONITORING_PAGE: MonitoringComparisonPage = {
   pricing: {
     publicPricing: false,
     summary:
-      "No price or currency is shown on the pricing page. It lists three plans, Essentials, Growth and Enterprise, with page and site limits. The plans cover the whole Conductor platform, not Conductor Monitoring alone.",
+      "Three plans, set by pages and sites. They cover the whole Conductor platform, not Monitoring alone.",
     plans: [
       {
         name: "Essentials",
