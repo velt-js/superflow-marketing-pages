@@ -72,7 +72,11 @@ HTML page's own URL when the request sends `Accept: text/markdown`.
   `mcp/try` sandbox endpoint. To allow one line on purpose, put
   `check-mcp-tools: allow <reason>` in a comment on that line, or alone on the
   line above it (`//`, `{/* */}` or `<!-- -->`); a marker with no reason, or
-  one that allows nothing, fails. Its self-test is `npm run test:check-mcp`.
+  one that allows nothing, fails. Its self-test,
+  `scripts/check-mcp-tools.test.mjs` (`npm run test:check-mcp`), also runs as
+  the `mcp-claims-check-self-test` invariant of `npm run score:site`, so the
+  pre-commit hook, `prebuild` and the site quality gate in CI run it too
+  (about 3 s).
 - Discovery lives in `app/.well-known/` (agent card, MCP server card, RFC 9727
   api-catalog), the `Link` headers in `next.config.ts`, and `app/robots.txt`.
 - `tests/seo/agent-surface.spec.ts` covers all of it. Run it after touching

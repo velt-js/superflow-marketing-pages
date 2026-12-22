@@ -33,9 +33,6 @@ jobs:
       - name: Copy rules check
         run: npm run check:copy
 
-      - name: MCP claims check self-test
-        run: npm run test:check-mcp
-
       - name: Layer 1 deterministic invariants (Design & A11y + CRO + Copy Hygiene)
         run: |
           node scripts/score-site-quality.mjs --markdown > invariants.md || SCORE_FAILED=1

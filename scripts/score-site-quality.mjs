@@ -20,9 +20,11 @@
  *   node scripts/score-site-quality.mjs --json
  */
 
+import { execFile } from "node:child_process";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { MCP_TOOLS_DATA_FILE, checkMcpTools } from "./check-mcp-tools.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -787,7 +789,48 @@ async function checkCroAndTrust() {
       : mcpClaims.issues.join("; "),
   );
 
+  // The check above is only as good as its rules, so its self-test runs here
+  // too: this is how the pre-commit hook, prebuild and CI run it.
+  const selfTest = await runMcpClaimsSelfTest();
+  cat.check(
+    "mcp-claims-check-self-test",
+    "MCP claims check self-test (scripts/check-mcp-tools.test.mjs)",
+    selfTest.pass,
+    selfTest.detail,
+  );
+
   return cat.finish();
+}
+
+/** Run scripts/check-mcp-tools.test.mjs with node --test and summarise it. */
+async function runMcpClaimsSelfTest() {
+  const testFile = "scripts/check-mcp-tools.test.mjs";
+  let output;
+  let pass;
+  try {
+    const { stdout, stderr } = await promisify(execFile)(process.execPath, ["--test", testFile], {
+      cwd: root,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    output = `${stdout}${stderr}`;
+    pass = true;
+  } catch (error) {
+    output = `${error.stdout ?? ""}${error.stderr ?? ""}` || error.message;
+    pass = false;
+  }
+  const count = (label) => output.match(new RegExp(`^# ${label} (\\d+)$`, "m"))?.[1] ?? "?";
+  const failed = output
+    .split("\n")
+    .filter((line) => /^\s*not ok \d+ - /.test(line) && !/ - scripts\/check-mcp-tools\.mjs$/.test(line))
+    .map((line) => line.replace(/^\s*not ok \d+ - /, ""));
+  if (pass) return { pass, detail: `${testFile}: ${count("pass")} of ${count("tests")} cases pass` };
+  return {
+    pass,
+    detail:
+      failed.length > 0
+        ? `${testFile}: ${count("fail")} of ${count("tests")} cases fail: ${failed.join("; ")}`
+        : `${testFile} did not run: ${output.trim().split("\n").slice(-3).join(" ")}`,
+  };
 }
 
 async function checkCopyHygiene() {

@@ -47,8 +47,9 @@
  * (docs/tools.md and REMOVED_TOOLS in src/tools/index.ts). Use it when
  * resyncing the copy.
  *
- * Its self-test is scripts/check-mcp-tools.test.mjs (`npm run test:check-mcp`,
- * run in CI by .github/workflows/site-quality-gate.yml).
+ * Its self-test is scripts/check-mcp-tools.test.mjs (`npm run test:check-mcp`).
+ * It also runs as the "mcp-claims-check-self-test" invariant of
+ * scripts/score-site-quality.mjs, so the same three places run it.
  */
 
 import { readdir, readFile, stat } from "node:fs/promises";
