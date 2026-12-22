@@ -14,9 +14,10 @@ import {
   competitorCell,
   knownSources,
   listSources,
-  rowLabelList,
-  rowsOnlyOneLists,
+  checkLabelList,
+  checksIncluded,
   superflowCell,
+  superflowChecksIncluded,
 } from "@/components/monitoring-comparison-2026/normalize";
 import {
   CADENCE_SLOTS,
@@ -252,12 +253,12 @@ export function monitoringComparisonToAgentDoc(page: MonitoringComparisonPage): 
         value: `${SUPERFLOW_NAME}. What it says about ${name} comes from ${name}'s own public pages, listed under Sources.`,
       },
       {
-        label: `Checks only ${SUPERFLOW_NAME} lists`,
-        value: rowLabelList(rowsOnlyOneLists(COVERAGE_ROWS, readers.superflow, readers.competitor)),
+        label: `What ${SUPERFLOW_NAME} includes`,
+        value: checkLabelList(superflowChecksIncluded(COVERAGE_ROWS, readers.superflow)),
       },
       {
-        label: `Checks only ${name} lists`,
-        value: rowLabelList(rowsOnlyOneLists(COVERAGE_ROWS, readers.competitor, readers.superflow)),
+        label: `What ${name} includes`,
+        value: checkLabelList(checksIncluded(COVERAGE_ROWS, readers.competitor)),
       },
     ],
     sections,

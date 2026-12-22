@@ -185,6 +185,16 @@
   color: rgba(30, 30, 31, 0.78);
 }
 
+.checkList li + li {
+  margin-top: 4px;
+}
+
+.checkPart {
+  margin-left: 6px;
+  font-size: 12px;
+  color: rgba(30, 30, 31, 0.5);
+}
+
 .factHint {
   margin: 0;
   font-family: var(--cmp-font-body);

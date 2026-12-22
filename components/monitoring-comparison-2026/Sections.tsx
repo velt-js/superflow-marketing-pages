@@ -13,7 +13,7 @@ import { getToolLogoSrc } from "@/components/comparison-2026/toolLogos";
 import { SUPERFLOW_VS_DISCLOSURE } from "@/lib/comparison-disclosure";
 
 import s from "./MonitoringComparison.module.css";
-import { COVERAGE_ROWS, knownSources, rowsOnlyOneLists } from "./normalize";
+import { checksIncluded, COVERAGE_ROWS, type IncludedCheck, knownSources, superflowChecksIncluded } from "./normalize";
 import {
   CADENCE_SLOTS,
   COVERAGE_GROUPS,
@@ -415,15 +415,18 @@ export function HeroSection({ ctx }: { ctx: SectionContext }) {
 /* ------------------------------------------------------------- at a glance */
 
 /** Check names, one to a line, or "None." */
-function CheckList({ rows }: { rows: RowDef[] }) {
+function CheckList({ checks }: { checks: IncludedCheck[] }) {
   try {
-    if (rows.length === 0) {
-      return <p className={s.factNote}>None.</p>;
+    if (checks.length === 0) {
+      return <p className={s.factNote}>None stated.</p>;
     }
     return (
       <ul className={s.checkList}>
-        {rows.map((row) => (
-          <li key={row.id}>{row.label}</li>
+        {checks.map((check) => (
+          <li key={check.key}>
+            {check.label}
+            {check.partial ? <span className={s.checkPart}>in part</span> : null}
+          </li>
         ))}
       </ul>
     );
@@ -459,8 +462,6 @@ function competitorStartingPrice(page: MonitoringComparisonPage): string | undef
 export function GlanceSection({ ctx }: { ctx: SectionContext }) {
   try {
     const { page, competitorName } = ctx;
-    const onlySuperflow = rowsOnlyOneLists(COVERAGE_ROWS, ctx.superflow, ctx.competitor);
-    const onlyCompetitor = rowsOnlyOneLists(COVERAGE_ROWS, ctx.competitor, ctx.superflow);
     const setupLeft = [ctx.superflow("setup_how").note, ctx.superflow("setup_install").note].filter(Boolean).join(" ");
     const setupHow = ctx.competitor("setup_how");
     const setupInstall = ctx.competitor("setup_install");
@@ -474,16 +475,12 @@ export function GlanceSection({ ctx }: { ctx: SectionContext }) {
         left: <TextOrUnknown text={setupLeft} />,
         right: <TextOrUnknown text={setupRight} sources={setupSources} />,
       },
-      ...(onlySuperflow.length > 0 || onlyCompetitor.length > 0
-        ? [
-            {
-              key: "checks",
-              label: "What only one includes",
-              left: <CheckList rows={onlySuperflow} />,
-              right: <CheckList rows={onlyCompetitor} />,
-            },
-          ]
-        : []),
+      {
+        key: "checks",
+        label: "What's included",
+        left: <CheckList checks={superflowChecksIncluded(COVERAGE_ROWS, ctx.superflow)} />,
+        right: <CheckList checks={checksIncluded(COVERAGE_ROWS, ctx.competitor)} />,
+      },
       {
         key: "cadence",
         label: "How often",

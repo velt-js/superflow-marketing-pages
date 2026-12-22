@@ -77,48 +77,82 @@ export function tallyRows(rows: RowDef[], cellFor: (id: RowId) => Cell): Tally {
 /** Every row of the coverage matrix, flattened. */
 export const COVERAGE_ROWS: RowDef[] = COVERAGE_GROUPS.flatMap((group) => group.rows);
 
+/** One check a side includes, and whether it is only "in part". */
+export interface IncludedCheck {
+  key: string;
+  label: string;
+  partial: boolean;
+}
+
 /**
- * The checks one side says yes to and the other side does not list at all
- * (no, or not stated). Rows where either side is "in part" are left out, so
- * neither list claims more than the matrix shows.
+ * The checks one side includes: rows marked yes or in part, in matrix order.
+ * Rows that are no or not stated are left out.
  *
- * @param rows - The rows to compare, usually COVERAGE_ROWS.
- * @param mine - The side the list is for.
- * @param theirs - The other side.
- * @returns The rows only `mine` covers, in matrix order.
+ * @param rows - The rows to read, usually COVERAGE_ROWS.
+ * @param cellFor - The side the list is for.
+ * @param skip - Row ids to leave out, such as one the caller names itself.
+ * @returns The checks, in matrix order.
  */
-export function rowsOnlyOneLists(
+export function checksIncluded(
   rows: RowDef[],
-  mine: (id: RowId) => Cell,
-  theirs: (id: RowId) => Cell,
-): RowDef[] {
+  cellFor: (id: RowId) => Cell,
+  skip: RowId[] = [],
+): IncludedCheck[] {
   try {
-    return rows.filter((row) => {
-      const other = theirs(row.id)?.state ?? "unknown";
-      return mine(row.id)?.state === "yes" && (other === "no" || other === "unknown");
+    return rows.flatMap((row) => {
+      const state = cellFor(row.id)?.state;
+      if (skip.includes(row.id) || (state !== "yes" && state !== "partial")) {
+        return [];
+      }
+      return [{ key: row.id, label: row.label, partial: state === "partial" }];
     });
   } catch {
     return [];
   }
 }
 
+/** Superflow's own name for "Checks you write", shown last in its list. */
+export const BUILD_YOUR_OWN_CHECK = "Build your own check";
+
 /**
- * Row labels as one line for the Markdown copy: "Spelling and copy errors,
- * mobile layout, SSL certificate expiry." A label keeps its capitals when it
+ * Superflow's checks for the At a glance list, ending with "Build your own
+ * check" in place of the matrix's "Checks you write" row.
+ *
+ * @param rows - The rows to read, usually COVERAGE_ROWS.
+ * @param cellFor - Superflow's cells.
+ * @returns The checks, with the custom check last when Superflow has it.
+ */
+export function superflowChecksIncluded(rows: RowDef[], cellFor: (id: RowId) => Cell): IncludedCheck[] {
+  try {
+    const custom = cellFor("custom_rules")?.state;
+    const list = checksIncluded(rows, cellFor, ["custom_rules"]);
+    if (custom === "yes" || custom === "partial") {
+      list.push({ key: "custom_rules", label: BUILD_YOUR_OWN_CHECK, partial: custom === "partial" });
+    }
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Check labels as one line for the Markdown copy: "Broken links, spelling and
+ * copy errors, uptime check (in part)." A label keeps its capitals when it
  * starts with an acronym.
  *
- * @param rows - The rows to name.
+ * @param checks - The checks to name.
  * @returns The line, or "None." for an empty list.
  */
-export function rowLabelList(rows: RowDef[]): string {
+export function checkLabelList(checks: IncludedCheck[]): string {
   try {
-    if (rows.length === 0) {
+    if (checks.length === 0) {
       return "None.";
     }
-    const labels = rows.map((row, index) => {
-      const label = row.label;
+    const labels = checks.map((check, index) => {
+      const label = check.label;
       const startsWithAcronym = /^[A-Z]{2}/.test(label);
-      return index === 0 || startsWithAcronym ? label : label.charAt(0).toLowerCase() + label.slice(1);
+      const shown = index === 0 || startsWithAcronym ? label : label.charAt(0).toLowerCase() + label.slice(1);
+      return check.partial ? `${shown} (in part)` : shown;
     });
     return `${labels.join(", ")}.`;
   } catch {
