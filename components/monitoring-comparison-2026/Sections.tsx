@@ -478,7 +478,7 @@ export function GlanceSection({ ctx }: { ctx: SectionContext }) {
         ? [
             {
               key: "checks",
-              label: "Checks only one side lists",
+              label: "Checks the other doesn't list",
               left: <CheckList rows={onlySuperflow} />,
               right: <CheckList rows={onlyCompetitor} />,
             },
