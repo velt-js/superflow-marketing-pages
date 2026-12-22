@@ -3,21 +3,32 @@
 //
 // Pricing numbers and credit allowances are read from the pricing data modules
 // so /mcp, /mcp.md, and /pricing can never drift.
+//
+// Tool names, read or write modes, and every tool count come from
+// ./tools-data.ts, the copy of what the MCP server registers. Name only tools
+// listed there (scripts/check-mcp-tools.mjs fails the gate otherwise), and
+// never write a tool count as a number.
 
 import { APP_URL, TIERS } from "@/components/pricing/pricing-data";
 import {
   AI_CREDITS_INCLUDED,
   SITE_AGENTS_PRICE_LABEL,
 } from "@/components/pricing-2026/site-agents-data";
+import {
+  MCP_READ_TOOL_COUNT,
+  MCP_TOOL_COUNT,
+  MCP_WRITE_TOOL_COUNT,
+  mcpToolMode,
+  type McpToolMode,
+  type McpToolName,
+} from "./tools-data";
 
 export const MCP_PAGE_PATH = "/mcp";
 export const MCP_PAGE_TITLE = "MCP Server for Claude, Cursor & Coding Agents";
-export const MCP_PAGE_DESCRIPTION =
-  "Connect Claude, Cursor, ChatGPT, or Gemini CLI to Superflow over MCP. Pull comments, pin agent reviews, run QA scans, and manage sites with 104 tools.";
+export const MCP_PAGE_DESCRIPTION = `Connect Claude, Cursor, ChatGPT, or Gemini CLI to Superflow over MCP. Pull comments, pin agent reviews, run QA scans, and manage sites with ${MCP_TOOL_COUNT} tools.`;
 
 export const HOSTED_MCP_URL = "https://api.usesuperflow.ai/mcp";
 export const HOSTED_MCP_ALIAS_URL = "https://mcp.usesuperflow.ai/mcp";
-export const TRY_MCP_URL = "https://api.usesuperflow.ai/mcp/try";
 export const LOCAL_MCP_PACKAGE = "@usesuperflow/mcp";
 export const LOCAL_MCP_CMD = "npx -y @usesuperflow/mcp";
 export const LOCAL_MCP_LOGIN_CMD = "npx -y @usesuperflow/mcp login";
@@ -32,13 +43,12 @@ export const GROWTH_ANNUAL_PRICE = GROWTH_TIER?.annualPrice ?? "24";
 export const GROWTH_MONTHLY_PRICE = GROWTH_TIER?.monthlyPrice ?? "29";
 
 export const HERO_COPY = {
-  eyebrow: "SUPERFLOW MCP · 104 TOOLS",
+  eyebrow: `SUPERFLOW MCP · ${MCP_TOOL_COUNT} TOOLS`,
   headline: "Review and fix live sites from your coding agent.",
   subhead:
     "Connect Claude, Cursor, ChatGPT, or Gemini CLI to pull comments, push agent reviews, run QA scans, and manage sites.",
   primaryCta: { label: "Start free", href: START_FREE_HREF },
   secondaryCta: { label: "Read docs", href: MCP_DOCS_HREF },
-  tertiaryCta: { label: "Try without an account", href: "#try-mcp" },
   clientsLabel: "Works with",
   clients: [
     "Claude",
@@ -129,7 +139,7 @@ export const HERO_SESSION_TABS: readonly HeroSessionTab[] = [
     id: "run-agents",
     label: "Run agents",
     clientLabel: "cursor · superflow mcp",
-    prompt: "Estimate credits, run QA agents on staging.acme.com, post to Slack",
+    prompt: "Estimate credits, run QA agents on staging.acme.com, list findings",
     lines: [
       {
         kind: "tool",
@@ -148,8 +158,8 @@ export const HERO_SESSION_TABS: readonly HeroSessionTab[] = [
       },
       {
         kind: "ok",
-        label: "superflow_post_to_slack",
-        detail: "Posted digest to #web-releases with direct pin links",
+        label: "superflow_list_findings",
+        detail: "3 findings listed with severity and confidence",
       },
     ],
     footerNote: "Unchanged pages use 0 credits. Spend calls require confirm: true.",
@@ -162,8 +172,7 @@ export type ClientSetupTabId =
   | "claude-ai"
   | "chatgpt"
   | "claude-desktop"
-  | "gemini-cli"
-  | "try-no-account";
+  | "gemini-cli";
 
 export type ClientSetupOption = {
   id: ClientSetupTabId;
@@ -235,22 +244,13 @@ export const CLIENT_SETUP_OPTIONS: readonly ClientSetupOption[] = [
     transportBadge: "Local stdio · Node 20+",
     fileOrContext: "Terminal",
     code: `gemini mcp add -s user superflow ${LOCAL_MCP_CMD}`,
-    note: `Sign in once with ${LOCAL_MCP_LOGIN_CMD} to unlock all 104 tools and playbooks.`,
-  },
-  {
-    id: "try-no-account",
-    label: "No-account",
-    transportBadge: "No auth · Read-only sandbox",
-    fileOrContext: "Public URL preview endpoint",
-    code: `claude mcp add --transport http superflow-try ${TRY_MCP_URL}`,
-    note: `Zero signup. Exposes run_site_preview and get_site_preview on any public URL.`,
+    note: `Sign in once with ${LOCAL_MCP_LOGIN_CMD} to unlock all ${MCP_TOOL_COUNT} tools and playbooks.`,
   },
 ] as const;
 
 export const TRANSPORT_META = [
   { label: "Hosted", value: HOSTED_MCP_URL },
   { label: "Local", value: LOCAL_MCP_CMD },
-  { label: "Sandbox", value: TRY_MCP_URL },
 ] as const;
 
 export type McpUseCase = {
@@ -319,14 +319,14 @@ export const FLAGSHIP_USE_CASES: readonly McpUseCase[] = [
     tag: "estimate · run",
     title: "Trigger and schedule QA runs",
     description:
-      "Estimate credit cost first, trigger built-in or custom plain-English agents on demand, and set cron or webhook runs.",
+      "Estimate credit cost first, trigger built-in or custom plain-English agents on demand, and set cron schedules.",
     tools: [
       "superflow_estimate_run",
       "superflow_run_agents",
       "superflow_run_site_care",
       "superflow_create_agent",
       "superflow_set_schedule",
-      "superflow_set_site_webhook",
+      "superflow_list_schedules",
     ],
     prompt: "Estimate credits, run QA agents on staging.acme.com, set Monday cron",
   },
@@ -336,32 +336,31 @@ export const FLAGSHIP_USE_CASES: readonly McpUseCase[] = [
     tag: "/onboard_agency",
     title: "Manage accounts and client sites",
     description:
-      "Create projects, check install snippets, invite free guests, and manage statuses, tags, API keys, credits, and invoices.",
+      "Create projects, check install snippets, manage statuses and tags, and read credits and invoices. Invites and API keys stay in the Superflow portal.",
     tools: [
       "/onboard_agency",
       "superflow_create_project",
       "superflow_get_install_snippet",
       "superflow_verify_install",
-      "superflow_invite_guest",
       "superflow_get_credit_usage",
+      "superflow_get_invoices",
     ],
     prompt: "Run /onboard_agency for brightdental.com and check monthly credits",
   },
   {
     id: "bulk-triage-sync",
     number: "06",
-    tag: "bulk · sync",
-    title: "Bulk triage and sync your stack",
+    tag: "bulk · care",
+    title: "Bulk triage and Care mode",
     description:
-      "Bulk-update up to 200 comments with dry-run previews, push tasks to Asana, ClickUp, or Monday, post to Slack, and toggle Care mode.",
+      "Bulk-update up to 200 comments with dry-run previews, merge tags, and toggle Care mode. Slack posts and tracker pushes stay in the Superflow portal.",
     tools: [
       "superflow_bulk_update_comments",
-      "superflow_push_comment",
-      "superflow_post_to_slack",
+      "superflow_merge_tags",
       "superflow_set_site_mode",
       "superflow_set_form_testing",
     ],
-    prompt: "Dry-run resolve approved-copy comments, push bugs to Asana & Slack",
+    prompt: "Dry-run resolve approved-copy comments, then put acme.com in Care mode",
   },
 ] as const;
 
@@ -406,7 +405,7 @@ export const PLAYBOOKS: readonly PlaybookItem[] = [
   {
     command: "/onboard_agency",
     badge: "Setup",
-    description: "Create project, check snippet, enable Care mode, and invite guests.",
+    description: "Create project, check snippet, enable Care mode, and read first results.",
     tools: [
       "superflow_create_project",
       "superflow_get_install_snippet",
@@ -419,13 +418,18 @@ export const PLAYBOOKS: readonly PlaybookItem[] = [
 export const PLAYBOOKS_EXTRAS_NOTE =
   "Plus 11 workflow prompts (including client_update) and 6 readable MCP resources such as superflow://projects.";
 
-export type ToolMode = "read" | "write";
+export type ToolMode = McpToolMode;
 
 export type McpToolEntry = {
-  name: string;
+  name: McpToolName;
   mode: ToolMode;
   summary: string;
 };
+
+/** A tool card. The name must be a registered tool, and its mode is read from tools-data.ts. */
+function tool(name: McpToolName, summary: string): McpToolEntry {
+  return { name, mode: mcpToolMode(name), summary };
+}
 
 export type McpToolCategory = {
   id:
@@ -446,36 +450,12 @@ export const TOOL_CATEGORIES: readonly McpToolCategory[] = [
     label: "Checks & Site Score",
     shortLabel: "Checks & Score",
     tools: [
-      {
-        name: "superflow_get_site_score",
-        mode: "read",
-        summary: "Overall health score and lowest-scoring pages.",
-      },
-      {
-        name: "superflow_list_failing_checks",
-        mode: "read",
-        summary: "Filter failing checks by severity or QA agent.",
-      },
-      {
-        name: "superflow_get_finding_source",
-        mode: "read",
-        summary: "Exact HTML line, CSS selector, and viewport crop.",
-      },
-      {
-        name: "superflow_mark_check_fixed",
-        mode: "write",
-        summary: "Resolve a check and queue a live rescan.",
-      },
-      {
-        name: "superflow_assign_check_owner",
-        mode: "write",
-        summary: "Assign a failing check to a teammate.",
-      },
-      {
-        name: "superflow_exclude_check",
-        mode: "write",
-        summary: "Ignore intentional patterns in future runs.",
-      },
+      tool("superflow_get_site_score", "Overall health score and lowest-scoring pages."),
+      tool("superflow_list_failing_checks", "Filter failing checks by severity or QA agent."),
+      tool("superflow_get_finding_source", "Exact HTML line, CSS selector, and viewport crop."),
+      tool("superflow_mark_check_fixed", "Resolve a check and queue a live rescan."),
+      tool("superflow_assign_check_owner", "Assign a failing check to a teammate."),
+      tool("superflow_exclude_check", "Ignore intentional patterns in future runs."),
     ],
   },
   {
@@ -483,36 +463,12 @@ export const TOOL_CATEGORIES: readonly McpToolCategory[] = [
     label: "AI Agents & Runs",
     shortLabel: "Agents & Runs",
     tools: [
-      {
-        name: "superflow_estimate_run",
-        mode: "read",
-        summary: "Preview credit cost and changed pages before running.",
-      },
-      {
-        name: "superflow_run_agents",
-        mode: "write",
-        summary: "Run built-in or custom agents (confirm required).",
-      },
-      {
-        name: "superflow_get_run",
-        mode: "read",
-        summary: "Check run status and finding counts.",
-      },
-      {
-        name: "superflow_list_findings",
-        mode: "read",
-        summary: "Fetch structured findings from an agent run.",
-      },
-      {
-        name: "superflow_create_agent",
-        mode: "write",
-        summary: "Author a custom plain-English QA rule.",
-      },
-      {
-        name: "superflow_set_schedule",
-        mode: "write",
-        summary: "Set recurring cron schedules for site checks.",
-      },
+      tool("superflow_estimate_run", "Preview credit cost and changed pages before running."),
+      tool("superflow_run_agents", "Run built-in or custom agents (confirm required)."),
+      tool("superflow_get_run", "Check run status and finding counts."),
+      tool("superflow_list_findings", "Fetch structured findings from an agent run."),
+      tool("superflow_create_agent", "Author a custom plain-English QA rule."),
+      tool("superflow_set_schedule", "Set recurring cron schedules for site checks."),
     ],
   },
   {
@@ -520,36 +476,12 @@ export const TOOL_CATEGORIES: readonly McpToolCategory[] = [
     label: "Comments & Review",
     shortLabel: "Comments",
     tools: [
-      {
-        name: "superflow_list_comments",
-        mode: "read",
-        summary: "Filter pinned threads by status, URL, or tag.",
-      },
-      {
-        name: "superflow_create_comment",
-        mode: "write",
-        summary: "Pin a comment onto a live URL and element.",
-      },
-      {
-        name: "superflow_add_reply",
-        mode: "write",
-        summary: "Reply to a thread with commit notes.",
-      },
-      {
-        name: "superflow_resolve_comment",
-        mode: "write",
-        summary: "Resolve a thread once the fix is live.",
-      },
-      {
-        name: "superflow_bulk_update_comments",
-        mode: "write",
-        summary: "Bulk-update up to 200 comments (dry-run first).",
-      },
-      {
-        name: "superflow_export_comments",
-        mode: "read",
-        summary: "Export threads as CSV, JSON, or Markdown.",
-      },
+      tool("superflow_list_comments", "Filter pinned threads by status, URL, or tag."),
+      tool("superflow_create_comment", "Pin a comment onto a live URL and element."),
+      tool("superflow_add_reply", "Reply to a thread with commit notes."),
+      tool("superflow_resolve_comment", "Resolve a thread once the fix is live."),
+      tool("superflow_bulk_update_comments", "Bulk-update up to 200 comments (dry-run first)."),
+      tool("superflow_export_comments", "Export threads as CSV, JSON, or Markdown."),
     ],
   },
   {
@@ -557,36 +489,12 @@ export const TOOL_CATEGORIES: readonly McpToolCategory[] = [
     label: "Site Monitoring & Care",
     shortLabel: "Monitoring",
     tools: [
-      {
-        name: "superflow_get_site_monitoring",
-        mode: "read",
-        summary: "Tracked pages, health status, and recent diffs.",
-      },
-      {
-        name: "superflow_set_site_mode",
-        mode: "write",
-        summary: "Switch a site between Care and Watch modes.",
-      },
-      {
-        name: "superflow_run_site_care",
-        mode: "write",
-        summary: "Trigger an on-demand Site Care scan.",
-      },
-      {
-        name: "superflow_get_site_care_run",
-        mode: "read",
-        summary: "Visual diffs, broken links, and run summary.",
-      },
-      {
-        name: "superflow_set_site_webhook",
-        mode: "write",
-        summary: "Configure deploy triggers and scan webhooks.",
-      },
-      {
-        name: "superflow_set_form_testing",
-        mode: "write",
-        summary: "Configure automated checks on site forms.",
-      },
+      tool("superflow_get_site_monitoring", "Tracked pages, health status, and recent diffs."),
+      tool("superflow_set_site_mode", "Switch a site between Care and Watch modes."),
+      tool("superflow_run_site_care", "Trigger an on-demand Site Care scan."),
+      tool("superflow_get_site_care_run", "Visual diffs, broken links, and run summary."),
+      tool("superflow_list_forms", "A site's forms, test settings, and last results."),
+      tool("superflow_set_form_testing", "Configure automated checks on site forms."),
     ],
   },
   {
@@ -594,76 +502,36 @@ export const TOOL_CATEGORIES: readonly McpToolCategory[] = [
     label: "Account & Workspaces",
     shortLabel: "Account",
     tools: [
-      {
-        name: "superflow_create_project",
-        mode: "write",
-        summary: "Create a client project from any URL.",
-      },
-      {
-        name: "superflow_get_install_snippet",
-        mode: "read",
-        summary: "Get the snippet for Webflow, WordPress, or custom.",
-      },
-      {
-        name: "superflow_verify_install",
-        mode: "read",
-        summary: "Check that the review script is live on domain.",
-      },
-      {
-        name: "superflow_invite_guest",
-        mode: "write",
-        summary: "Invite unlimited free client reviewers.",
-      },
-      {
-        name: "superflow_invite_member",
-        mode: "write",
-        summary: "Add team seats with workspace roles.",
-      },
-      {
-        name: "superflow_get_credit_usage",
-        mode: "read",
-        summary: "Inspect credit balance, usage, and invoices.",
-      },
+      tool("superflow_create_project", "Create a client project from any URL."),
+      tool("superflow_get_install_snippet", "Get the snippet for Webflow, WordPress, or custom."),
+      tool("superflow_verify_install", "Check that the review script is live on domain."),
+      tool("superflow_list_members", "List your team and a project's guests."),
+      tool("superflow_get_billing", "Read the plan, its status, and when the period ends."),
+      tool("superflow_get_credit_usage", "Inspect credit balance, usage, and invoices."),
     ],
   },
   {
     id: "integrations",
-    label: "Sync, Analytics & Ingest",
-    shortLabel: "Sync & Ingest",
+    label: "Analytics & Ingest",
+    shortLabel: "Analytics",
     tools: [
-      {
-        name: "superflow_import_findings",
-        mode: "write",
-        summary: "Pin up to 500 custom agent findings onto live pages.",
-      },
-      {
-        name: "superflow_push_comment",
-        mode: "write",
-        summary: "Push pinned comments to Asana, ClickUp, or Monday.",
-      },
-      {
-        name: "superflow_post_to_slack",
-        mode: "write",
-        summary: "Post QA summaries and score changes to Slack.",
-      },
-      {
-        name: "superflow_get_team_analytics",
-        mode: "read",
-        summary: "Team resolution speed and review rounds.",
-      },
-      {
-        name: "superflow_get_people_analytics",
-        mode: "read",
-        summary: "Open workload and response times by reviewer.",
-      },
-      {
-        name: "superflow_list_integrations",
-        mode: "read",
-        summary: "List connected Slack channels and PM boards.",
-      },
+      tool("superflow_import_findings", "Pin up to 500 custom agent findings onto live pages."),
+      tool("superflow_comment_stats", "Comment counts by page, status, or assignee."),
+      tool("superflow_get_team_analytics", "Team resolution speed and review rounds."),
+      tool("superflow_get_people_analytics", "Open workload and response times by reviewer."),
+      tool("superflow_get_all_time_analytics", "All-time rollup for the workspace."),
+      tool("superflow_list_activity", "Changes made through the API, newest first."),
     ],
   },
 ] as const;
+
+/**
+ * Jobs the MCP server leaves to the portal on purpose (its removed tools, see
+ * REMOVED_MCP_TOOLS in ./tools-data.ts). Stated in /mcp.md so an agent reading
+ * the copy does not promise them.
+ */
+export const MCP_PORTAL_ONLY_NOTE =
+  "Inviting or removing members and guests, guest mode, API keys, review links, picking or paying for a plan, connecting Slack or a task tracker, posting to Slack, pushing comments to a task tracker, attaching files by URL, and a site's webhook report. No MCP tool does these.";
 
 export type GuardrailItem = {
   id: string;
@@ -683,7 +551,7 @@ export const GUARDRAILS: readonly GuardrailItem[] = [
     id: "read-only-mode",
     title: "Local read-only mode",
     badge: "SUPERFLOW_READ_ONLY",
-    description: "Set SUPERFLOW_READ_ONLY=true to hide all 56 write tools.",
+    description: `Set SUPERFLOW_READ_ONLY=true to hide all ${MCP_WRITE_TOOL_COUNT} write tools.`,
   },
   {
     id: "confirm-and-estimate",
@@ -705,13 +573,13 @@ export const PLAN_AVAILABILITY = {
     plan: "Starter",
     price: "$0 forever",
     access: "Read-only MCP",
-    detail: `45 read tools, ${AI_CREDITS_INCLUDED.starter} free AI credits, unlimited free guests.`,
+    detail: `${MCP_READ_TOOL_COUNT} read tools, ${AI_CREDITS_INCLUDED.starter} free AI credits, unlimited free guests.`,
   },
   paid: {
     plan: "Growth, Scale & Enterprise",
     price: `From $${GROWTH_ANNUAL_PRICE}/seat/mo yearly`,
     access: "Full Read & Write",
-    detail: `All 104 tools, 4 playbooks, rescans, schedules, and stack sync. ${AI_CREDITS_INCLUDED.growth} credits/mo on Growth, ${AI_CREDITS_INCLUDED.scale}/mo on Scale (${SITE_AGENTS_PRICE_LABEL} extra).`,
+    detail: `All ${MCP_TOOL_COUNT} tools, 4 playbooks, rescans, and schedules. ${AI_CREDITS_INCLUDED.growth} credits/mo on Growth, ${AI_CREDITS_INCLUDED.scale}/mo on Scale (${SITE_AGENTS_PRICE_LABEL} extra).`,
   },
 } as const;
 
@@ -726,16 +594,12 @@ export const MCP_FAQ_ITEMS: readonly McpFaqItem[] = [
     answer: `Use hosted ${HOSTED_MCP_URL} (OAuth 2.1, zero install) in Claude Code, claude.ai, ChatGPT, and Cursor. Use ${LOCAL_MCP_CMD} (Node.js 20+) for stdio-only clients like Claude Desktop or Gemini CLI, local SUPERFLOW_READ_ONLY=true, or CI with SUPERFLOW_API_KEY.`,
   },
   {
-    question: "Can I try Superflow MCP without an account?",
-    answer: `Yes. Connect any MCP client to ${TRY_MCP_URL} with no signup to run site previews on any public URL.`,
-  },
-  {
     question: "Can an agent spend credits or bulk-edit silently?",
     answer: `No. Credit-spending runs and bulk edits (up to 200 comments) preview their cost or impact first and require confirm: true. Local sessions can also lock to read-only mode.`,
   },
   {
     question: "Which plans include MCP access?",
-    answer: `Starter ($0 forever, ${AI_CREDITS_INCLUDED.starter} free AI credits) includes Read-only MCP. Growth (from $${GROWTH_ANNUAL_PRICE}/seat/mo yearly), Scale, and Enterprise include full Read & Write across all 104 tools.`,
+    answer: `Starter ($0 forever, ${AI_CREDITS_INCLUDED.starter} free AI credits) includes Read-only MCP. Growth (from $${GROWTH_ANNUAL_PRICE}/seat/mo yearly), Scale, and Enterprise include full Read & Write across all ${MCP_TOOL_COUNT} tools.`,
   },
   {
     question: "How is /mcp different from /tools/mcp?",
