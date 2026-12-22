@@ -66,15 +66,18 @@ HTML page's own URL when the request sends `Accept: text/markdown`.
   every tool count from it. `scripts/check-mcp-tools.mjs` (`npm run check:mcp`,
   also one of the `npm run score:site` invariants) fails otherwise. It holds
   the MCP surfaces to every rule: all of `components/mcp-2026/` and
-  `app/mcp/`, and the /mcp.md builder, which is whatever `STATIC_AGENT_DOCS`
+  `app/mcp/`, the /mcp.md builder, which is whatever `STATIC_AGENT_DOCS`
   registers for `MCP_PAGE_PATH` in `lib/markdown/pages/static-pages.ts`
-  (`mcpDoc()` today) plus every declaration it uses, in that file or imported
-  from another one. The other builders are not checked by the count and name
-  rules. Across `components/`, `lib/` and `app/` it only refuses removed tool
+  (`mcpDoc()` today), and every declaration those reach: whatever the
+  builder uses, and whatever the two folders import or re-export from `lib/`,
+  followed through imports, re-exports, enums, destructured consts and JSON
+  files. A name it cannot follow puts its whole file on the surface, and an
+  import of a missing local file fails. The other builders are not checked by
+  the count and name rules. Across `components/`, `lib/` and `app/` it only refuses removed tool
   names and the `mcp/try` sandbox endpoint. To allow one line on purpose, put
   `check-mcp-tools: allow <reason>` in a real comment on that line, or in a
-  comment alone on the line above it (`//`, `{/* */}`, or `<!-- -->` in
-  Markdown). Marker text in a string, template literal or JSX text is an
+  comment alone on the line above it (`//`, `{/* */}`, `/* */` in CSS, or
+  `<!-- -->` in Markdown). Marker text in a string, template literal or JSX text is an
   error, and so is a reason under 12 characters and 3 words or a marker that
   allows nothing. Its self-test,
   `scripts/check-mcp-tools.test.mjs` (`npm run test:check-mcp`), also runs as

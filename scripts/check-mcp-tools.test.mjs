@@ -16,6 +16,7 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
 import {
   copyFileSync,
   existsSync,
@@ -38,9 +39,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, "check-mcp-tools.mjs");
 const checker = await import(pathToFileURL(SCRIPT).href);
 const IN_PROCESS = checker.CHECK_MCP_TOOLS_TAKES_ROOT === true;
-const NODE_MODULES = [path.join(HERE, "..", "node_modules"), path.join(process.cwd(), "node_modules")].find(
-  (candidate) => existsSync(candidate),
-);
+// The node_modules the script under test loads typescript from, linked into
+// each temp site so the copied script finds the same one.
+const NODE_MODULES = (() => {
+  try {
+    return path.dirname(path.dirname(createRequire(SCRIPT).resolve("typescript/package.json")));
+  } catch {
+    return undefined;
+  }
+})();
 
 const TOOLS_DATA = `export const MCP_TOOLS = [
   { name: "superflow_list_comments", mode: "read" },
@@ -181,6 +188,22 @@ describe("scripts/check-mcp-tools.mjs", { concurrency: availableParallelism() },
       { "components/mcp-2026/content.ts": `export const HEAD = "86 tools";` },
       "MCP claims check FAILED",
       'components/mcp-2026/content.ts:2: states a tool count as a literal ("86 tools")',
+    ));
+
+  test("the CLI exits 1 on a removed tool name", () =>
+    failsWith(
+      { cli: true },
+      { "components/home/Hero.tsx": `export const SLACK = "Call superflow_post_to_slack";` },
+      "MCP claims check FAILED",
+      "components/home/Hero.tsx:2: names superflow_post_to_slack, a tool the MCP server removed",
+    ));
+
+  test("the CLI exits 1 on an unregistered tool name", () =>
+    failsWith(
+      { cli: true },
+      { "components/mcp-2026/content.ts": `export const ALL = "Use superflow_get_everything";` },
+      "MCP claims check FAILED",
+      "components/mcp-2026/content.ts:2: names superflow_get_everything, which is not a registered MCP tool",
     ));
 
   // Pages that are not about the MCP server are not held to its count rules.
@@ -473,4 +496,156 @@ describe("scripts/check-mcp-tools.mjs", { concurrency: availableParallelism() },
 
   test("a clean CRLF builder passes", () =>
     passes({ "lib/markdown/pages/static-pages.ts": (text) => text.replace(/\n/g, "\r\n") }));
+
+  // The walk follows every way a name can reach the /mcp.md builder.
+  const importInto = (line) => (text) =>
+    text.replace('import { MCP_PAGE_PATH }', `${line}\nimport { MCP_PAGE_PATH }`);
+  const useInBuilder = (expr) => (text) => text.replace("    // SLOT", `    extra: ${expr},`);
+  const both = (...edits) => (text) => edits.reduce((out, edit) => edit(out), text);
+  const FACTS = 'export function mcpExtraFacts() {\n  return [{ value: "86 tools" }];\n}\n';
+
+  test("R7: a name re-exported with export { x } from is followed", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcpx/facts.ts": FACTS,
+        "lib/markdown/pages/mcpx/index.ts": 'export { mcpExtraFacts } from "./facts";\n',
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import { mcpExtraFacts } from "./mcpx";'),
+          useInBuilder("mcpExtraFacts()"),
+        ),
+      },
+      "lib/markdown/pages/mcpx/facts.ts:2:",
+      '("86 tools")',
+    ));
+
+  test("R7b: a name re-exported with export * from is followed", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcpx/facts.ts": FACTS,
+        "lib/markdown/pages/mcpx/index.ts": 'export * from "./facts";\n',
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import { mcpExtraFacts } from "./mcpx";'),
+          useInBuilder("mcpExtraFacts()"),
+        ),
+      },
+      "lib/markdown/pages/mcpx/facts.ts:2:",
+      '("86 tools")',
+    ));
+
+  test("R7c: a local export { a as b } is followed", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcp-extra.ts":
+          'function a() {\n  return [{ value: "86 tools" }];\n}\nexport { a as mcpExtraFacts };\n',
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import { mcpExtraFacts } from "./mcp-extra";'),
+          useInBuilder("mcpExtraFacts()"),
+        ),
+      },
+      "lib/markdown/pages/mcp-extra.ts:2:",
+      '("86 tools")',
+    ));
+
+  test("R8: a destructured const the builder uses is followed", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts": both(
+          (text) =>
+            text.replace("/** /mcp */", 'const { extra: MCP_EXTRA } = { extra: [{ value: "86 tools" }] };\n\n/** /mcp */'),
+          useInBuilder("MCP_EXTRA"),
+        ),
+      },
+      '("86 tools")',
+    ));
+
+  test("R9: a JSON file the builder imports is scanned whole", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcp-extra.json": '[{ "value": "86 tools" }]\n',
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import MCP_EXTRA from "./mcp-extra.json";'),
+          useInBuilder("MCP_EXTRA"),
+        ),
+      },
+      "lib/markdown/pages/mcp-extra.json:1:",
+      '("86 tools")',
+    ));
+
+  test("R11: an enum the builder uses is followed", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts": both(
+          (text) => text.replace("/** /mcp */", 'enum McpCopy { Head = "86 tools" }\n\n/** /mcp */'),
+          useInBuilder("McpCopy.Head"),
+        ),
+      },
+      '("86 tools")',
+    ));
+
+  test("R17: a lib/ file the MCP page re-exports from is followed", () =>
+    fails(
+      {
+        "lib/markdown/mcp-copy.ts": 'export const MCP_HEAD = "86 tools";\n',
+        "components/mcp-2026/content.ts": 'export { MCP_HEAD } from "@/lib/markdown/mcp-copy";',
+      },
+      "lib/markdown/mcp-copy.ts:1:",
+      '("86 tools")',
+    ));
+
+  test("a lib/ file the MCP page imports from is followed", () =>
+    fails(
+      {
+        "lib/markdown/mcp-copy.ts": 'export const MCP_HEAD = "86 tools";\n',
+        "components/mcp-2026/content.ts": 'import { MCP_HEAD } from "@/lib/markdown/mcp-copy";',
+      },
+      "lib/markdown/mcp-copy.ts:1:",
+      '("86 tools")',
+    ));
+
+  test("only what is reached in a followed lib/ file is held to the count rules", () =>
+    passes({
+      "lib/markdown/mcp-copy.ts": 'export const MCP_HEAD = "Comments";\nexport const OTHER = "We compared 12 tools side by side";\n',
+      "components/mcp-2026/content.ts": 'import { MCP_HEAD } from "@/lib/markdown/mcp-copy";',
+    }));
+
+  test("a name the walk cannot find in its file fails closed: the whole file is scanned", () =>
+    fails(
+      {
+        "lib/markdown/pages/mcp-extra.ts": 'const made = () => [{ value: "86 tools" }];\nexport default made;\n',
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import { mcpMissing } from "./mcp-extra";'),
+          useInBuilder("mcpMissing"),
+        ),
+      },
+      "lib/markdown/pages/mcp-extra.ts:1:",
+      '("86 tools")',
+    ));
+
+  test("an import of a local file that does not exist fails closed", () =>
+    fails(
+      {
+        "lib/markdown/pages/static-pages.ts": both(
+          importInto('import { mcpExtraFacts } from "./not-there";'),
+          useInBuilder("mcpExtraFacts()"),
+        ),
+      },
+      "mcpExtraFacts comes from ./not-there, which the MCP surface walk cannot find",
+    ));
+
+  // CSS: a comment inside a string is not a comment.
+  test("a marker inside a CSS content: string allows nothing", () =>
+    fails(
+      {
+        "components/mcp-2026/McpPage.module.css":
+          '.zz::after { content: "/* check-mcp-tools: allow quoting the old page */ 86 tools"; }\n',
+      },
+      "check-mcp-tools allow marker is not in a comment",
+      '("86 tools")',
+    ));
+
+  test("a marker in a real CSS comment allows the next line", () =>
+    passes({
+      "components/mcp-2026/McpPage.module.css":
+        '/* check-mcp-tools: allow quoting the old launch page */\n.zz::after { content: "104 tools"; }\n',
+    }));
 });

@@ -7,15 +7,21 @@
  * into components/mcp-2026/tools-data.ts (this repo cannot import the MCP
  * package).
  *
- * The MCP surfaces are components/mcp-2026/ and app/mcp/ (every line), and
- * the /mcp.md builder: the entry for MCP_PAGE_PATH in STATIC_AGENT_DOCS
- * (lib/markdown/pages/static-pages.ts, mcpDoc() today), found by parsing the
- * file with TypeScript, plus every declaration the builder uses, in its own
- * file or imported from another file under components/, lib/ or app/, and so
- * on until none is new (the walk stops at the two folders above, which are
- * scanned whole). The other builders are not MCP surfaces. A registry with no
- * /mcp entry, or a builder that cannot be found, fails the check. On the MCP
- * surfaces the check fails when a line:
+ * The MCP surfaces are components/mcp-2026/ and app/mcp/ (every line), the
+ * /mcp.md builder (the entry for MCP_PAGE_PATH in STATIC_AGENT_DOCS in
+ * lib/markdown/pages/static-pages.ts, mcpDoc() today), and what those use. The
+ * files are parsed with TypeScript, and the walk follows each name the builder
+ * uses, and each import or re-export of the two folders into lib/, to its
+ * declaration: in the same file (functions, consts including destructured
+ * ones, enums, classes, types) or in another file in the repo through imports,
+ * `export ... from`, `export *` and `export { a as b }`, until none is new. It
+ * fails closed: a name it cannot find in the file it points to puts that whole
+ * file on the surface, a file it cannot parse (JSON, Markdown, CSS) is scanned
+ * whole, and an import of a local path that does not exist is an error. What
+ * the two folders import from other components/ folders (the site nav, pricing
+ * data) is shared with every page and is not followed. The other builders are
+ * not MCP surfaces. A registry with no /mcp entry, or a builder that cannot be
+ * found, fails the check. On the MCP surfaces the check fails when a line:
  *
  *   1. names a `superflow_<verb>_<noun>` tool that is not in the data file
  *      (a name with one part after the prefix, like superflow_mcp or
@@ -38,8 +44,8 @@
  *   {/* check-mcp-tools: allow <reason> *\/}
  *   <!-- check-mcp-tools: allow <reason> -->   (Markdown files)
  *
- * In code a comment is found by parsing, so marker text in a string, a
- * template literal or JSX text is not a comment: it allows nothing and is an
+ * In code a comment is found by parsing (in CSS, strings are skipped), so
+ * marker text in a string, a template literal or JSX text is not a comment: it allows nothing and is an
  * error, since a reader would see it. The marker comment is not scanned; the
  * rest of its line is. A marker with code on its line covers that line (all of
  * its problems); a marker alone on its line covers the next one. A marker
@@ -61,7 +67,7 @@
  * scripts/score-site-quality.mjs, so the same three places run it.
  */
 
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -156,7 +162,8 @@ const SCRIPT_KINDS = new Map([
 const TEXT_COMMENTS = new Map([
   [".md", /<!--[\s\S]*?-->/g],
   [".mdx", /<!--[\s\S]*?-->|\{\s*\/\*[\s\S]*?\*\/\s*\}/g],
-  [".css", /\/\*[\s\S]*?\*\//g],
+  // Strings are matched too, so a comment inside one (a `content:` value) is skipped.
+  [".css", /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\*[\s\S]*?\*\//g],
 ]);
 
 async function listTextFiles(root, relPath) {
@@ -332,7 +339,9 @@ function commentsOf(relPath, text, sourceFile) {
   }
   const pattern = TEXT_COMMENTS.get(path.extname(relPath));
   if (!pattern) return [];
-  return [...text.matchAll(pattern)].map((match) => ({ pos: match.index, end: match.index + match[0].length }));
+  return [...text.matchAll(pattern)]
+    .filter((match) => !/^["']/.test(match[0]))
+    .map((match) => ({ pos: match.index, end: match.index + match[0].length }));
 }
 
 /**
@@ -392,22 +401,67 @@ function withoutSpans(line, lineStart, spans) {
   return out;
 }
 
-/** What a parsed file declares at the top level and what it imports. */
+/** Every name a binding pattern (or a plain name) declares. */
+function boundNames(name, out = []) {
+  if (ts.isIdentifier(name)) out.push(name.text);
+  else if (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) {
+    for (const element of name.elements) if (!ts.isOmittedExpression(element)) boundNames(element.name, out);
+  }
+  return out;
+}
+
+/**
+ * What a parsed file declares at the top level, imports and re-exports.
+ * A binding is { file, spec, name }: `file` is null when the specifier names
+ * no file in the repo (a package, or a local path that does not exist), and
+ * `name` is the exported name, "default" or "*".
+ */
 function moduleInfo(root, relPath, sourceFile) {
   const declared = new Map();
   const imports = new Map();
+  const localExports = new Map();
+  const reexports = new Map();
+  const stars = [];
   let defaultExport = null;
+  const binding = (spec, name) => ({ file: resolveImport(root, relPath, spec), spec, name });
   for (const statement of sourceFile.statements) {
     if (ts.isImportDeclaration(statement)) {
-      const file = resolveImport(root, relPath, statement.moduleSpecifier.text);
+      const spec = statement.moduleSpecifier.text;
       const clause = statement.importClause;
-      if (!file || !clause) continue;
-      if (clause.name) imports.set(clause.name.text, { file, name: "default" });
+      if (!clause) continue;
+      if (clause.name) imports.set(clause.name.text, binding(spec, "default"));
       const bindings = clause.namedBindings;
-      if (bindings && ts.isNamespaceImport(bindings)) imports.set(bindings.name.text, { file, name: "*" });
+      if (bindings && ts.isNamespaceImport(bindings)) imports.set(bindings.name.text, binding(spec, "*"));
       if (bindings && ts.isNamedImports(bindings)) {
         for (const item of bindings.elements) {
-          imports.set(item.name.text, { file, name: (item.propertyName ?? item.name).text });
+          imports.set(item.name.text, binding(spec, (item.propertyName ?? item.name).text));
+        }
+      }
+      continue;
+    }
+    if (ts.isImportEqualsDeclaration(statement)) {
+      const reference = statement.moduleReference;
+      if (ts.isExternalModuleReference(reference) && ts.isStringLiteral(reference.expression)) {
+        imports.set(statement.name.text, binding(reference.expression.text, "*"));
+      } else {
+        declared.set(statement.name.text, statement);
+      }
+      continue;
+    }
+    if (ts.isExportDeclaration(statement)) {
+      const spec = statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)
+        ? statement.moduleSpecifier.text
+        : null;
+      const clause = statement.exportClause;
+      if (!clause) {
+        if (spec !== null) stars.push(binding(spec, "*"));
+      } else if (ts.isNamespaceExport(clause)) {
+        if (spec !== null) reexports.set(clause.name.text, binding(spec, "*"));
+      } else {
+        for (const item of clause.elements) {
+          const from = (item.propertyName ?? item.name).text;
+          if (spec !== null) reexports.set(item.name.text, binding(spec, from));
+          else localExports.set(item.name.text, from);
         }
       }
       continue;
@@ -416,15 +470,16 @@ function moduleInfo(root, relPath, sourceFile) {
     if (ts.isExportAssignment(statement) || modifiers.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
       defaultExport = statement;
     }
-    if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name) {
-      declared.set(statement.name.text, statement);
-    } else if (ts.isVariableStatement(statement)) {
+    if (ts.isVariableStatement(statement)) {
       for (const declaration of statement.declarationList.declarations) {
-        if (ts.isIdentifier(declaration.name)) declared.set(declaration.name.text, statement);
+        for (const name of boundNames(declaration.name)) declared.set(name, statement);
       }
+    } else if (statement.name && ts.isIdentifier(statement.name)) {
+      // Functions, classes, enums, namespaces, interfaces and type aliases.
+      declared.set(statement.name.text, statement);
     }
   }
-  return { declared, imports, defaultExport };
+  return { declared, imports, localExports, reexports, stars, defaultExport };
 }
 
 /** A repo file an import names ("@/..." or relative), or null for a package. */
@@ -475,81 +530,159 @@ function registryEntry(info, registry, key) {
   return null;
 }
 
-/**
- * The MCP surface lines reached from the /mcp.md builder: file -> Set of
- * 0-based lines. `parsed(file)` returns { sourceFile, split, info } or null.
- * The MCP page's own folders are scanned whole already, so the walk stops
- * there: what they import is shared site data (pricing, say), held to the
- * MCP rules only where the builder uses it directly.
- */
-function markdownBuilderSurfaces(parsed, wholeFiles, issues) {
-  const surfaces = new Map();
-  const { path: file, registry, key } = MCP_MARKDOWN_BUILDER;
-  const home = parsed(file);
-  if (!home) {
-    issues.push(`MCP surface ${file} not found`);
-    return surfaces;
-  }
-  const entry = registryEntry(home.info, registry, key);
-  if (!entry) {
-    issues.push(
-      `MCP surface ${file}: ${registry} has no [${key}] entry, so the /mcp.md builder was not found; update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
-    );
-    return surfaces;
-  }
+/** Imports that carry no copy: images, fonts and media. */
+const ASSET_EXTENSIONS = new Set([
+  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".svg",
+  ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".webm", ".mp3",
+]);
 
+/**
+ * Walk what the MCP surfaces use. From the /mcp.md builder (the registry
+ * entry) and from every import and re-export into lib/ of the files scanned
+ * whole (components/mcp-2026, app/mcp), follow each name to its declaration, in the
+ * same file or through imports, re-exports (`export ... from`, `export *`,
+ * `export { a as b }`), destructured consts, enums and the rest, until none is
+ * new. It fails closed: a name it cannot follow puts the WHOLE file it was
+ * looked up in on the surface, a file it cannot parse (JSON, Markdown, CSS) is
+ * scanned whole, and an import of a local path that does not exist is an
+ * error. Returns { lines: file -> Set of 0-based lines, whole: Set of files }.
+ * `ctx` is { parsed(file), isText(file), wholeFiles, issues }.
+ */
+function surfaceWalk(ctx) {
+  const { parsed, wholeFiles, issues } = ctx;
+  const lines = new Map();
+  const whole = new Set();
   const seen = new Set();
   const queue = [];
-  const add = (where, node) => {
-    const id = `${where}:${node.pos}`;
+
+  const addNode = (file, node) => {
+    const id = `${file}:${node.pos}:${node.end}`;
     if (seen.has(id)) return;
     seen.add(id);
-    queue.push({ file: where, node });
+    queue.push({ file, node });
   };
-  // A bare name in the registry is the builder: it must be found.
-  if (ts.isIdentifier(entry)) {
-    const builder = entry.text;
-    const local = home.info.declared.get(builder);
-    const imported = home.info.imports.get(builder);
-    if (!local && !imported) {
+
+  // A file the walk cannot see into, or one it must take whole.
+  const addWhole = (file, from) => {
+    if (wholeFiles.has(file) || whole.has(file)) return;
+    const unit = parsed(file);
+    if (unit) {
+      whole.add(file);
+      addNode(file, unit.sourceFile);
+      return;
+    }
+    const ext = path.extname(file);
+    if (ASSET_EXTENSIONS.has(ext)) return;
+    if (ctx.isText(file)) {
+      whole.add(file);
+      return;
+    }
+    issues.push(`${from}: the MCP surface walk cannot read ${file}; scripts/check-mcp-tools.mjs needs to learn this file type`);
+  };
+
+  // Follow an imported or re-exported binding. Returns true when it found it.
+  const follow = (fromFile, binding, usedAs) => {
+    if (binding.file === null) {
+      if (binding.spec.startsWith(".") || binding.spec.startsWith("@/")) {
+        issues.push(`${fromFile}: ${usedAs} comes from ${binding.spec}, which the MCP surface walk cannot find`);
+      }
+      return true;
+    }
+    return resolveExport(binding.file, binding.name, fromFile, new Set());
+  };
+
+  // Put the declaration `name` exports from `file` on the surface.
+  const resolveExport = (file, name, fromFile, visiting) => {
+    const key = `${file}#${name}`;
+    if (visiting.has(key)) return false;
+    visiting.add(key);
+    if (wholeFiles.has(file)) return true;
+    const unit = parsed(file);
+    if (!unit || name === "*") {
+      addWhole(file, fromFile);
+      return true;
+    }
+    const { info } = unit;
+    if (name === "default") {
+      if (info.defaultExport) addNode(file, info.defaultExport);
+      else addWhole(file, fromFile);
+      return true;
+    }
+    const local = info.localExports.get(name) ?? name;
+    if (info.declared.has(local)) {
+      addNode(file, info.declared.get(local));
+      return true;
+    }
+    if (info.imports.has(local)) return follow(file, info.imports.get(local), local);
+    if (info.reexports.has(name)) return follow(file, info.reexports.get(name), name);
+    for (const star of info.stars) {
+      if (star.file && resolveExport(star.file, name, file, visiting)) return true;
+    }
+    // Not found: fail closed, the whole file (and what it re-exports) is on the surface.
+    addWhole(file, fromFile);
+    for (const star of info.stars) if (star.file) addWhole(star.file, file);
+    return true;
+  };
+
+  // The imports and re-exports of a file that is on the surface whole. From
+  // the MCP page's own folders only those into lib/ are followed: the page's
+  // Markdown copy and helpers live there, while what it imports from other
+  // components/ folders (the site nav, pricing data) is shared with every page.
+  const followAllOf = (file, under = "") => {
+    const unit = parsed(file);
+    if (!unit) return;
+    const wanted = (binding) => binding.file === null || binding.file.startsWith(under);
+    for (const [name, binding] of unit.info.imports) if (wanted(binding)) follow(file, binding, name);
+    for (const [name, binding] of unit.info.reexports) if (wanted(binding)) follow(file, binding, name);
+    for (const star of unit.info.stars) {
+      if (!wanted(star)) continue;
+      if (star.file) addWhole(star.file, file);
+      else follow(file, star, star.spec);
+    }
+  };
+
+  // Seeds: the /mcp.md builder, then the files scanned whole.
+  const { path: home, registry, key } = MCP_MARKDOWN_BUILDER;
+  const homeUnit = parsed(home);
+  if (!homeUnit) {
+    issues.push(`MCP surface ${home} not found`);
+  } else {
+    const entry = registryEntry(homeUnit.info, registry, key);
+    if (!entry) {
       issues.push(
-        `MCP surface ${file}: function ${builder}() not found (${registry}[${key}] names it); update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
+        `MCP surface ${home}: ${registry} has no [${key}] entry, so the /mcp.md builder was not found; update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
       );
-      return surfaces;
+    } else if (
+      ts.isIdentifier(entry) &&
+      !homeUnit.info.declared.has(entry.text) &&
+      !homeUnit.info.imports.has(entry.text)
+    ) {
+      issues.push(
+        `MCP surface ${home}: function ${entry.text}() not found (${registry}[${key}] names it); update MCP_MARKDOWN_BUILDER in scripts/check-mcp-tools.mjs`,
+      );
+    } else {
+      addNode(home, entry);
     }
   }
-  add(file, entry);
+  for (const file of [...wholeFiles].sort()) followAllOf(file, "lib/");
 
   while (queue.length > 0) {
-    const { file: where, node } = queue.shift();
-    const unit = parsed(where);
-    if (!unit) continue;
-    const lines = surfaces.get(where) ?? new Set();
-    surfaces.set(where, lines);
-    const last = unit.split.lineOf(Math.max(node.end - 1, 0));
-    for (let line = unit.split.lineOf(node.getStart(unit.sourceFile)); line <= last; line++) lines.add(line);
+    const { file, node } = queue.shift();
+    const unit = parsed(file);
+    const fileLines = lines.get(file) ?? new Set();
+    lines.set(file, fileLines);
+    const isFile = ts.isSourceFile(node);
+    const first = isFile ? 0 : unit.split.lineOf(node.getStart(unit.sourceFile));
+    const last = isFile ? unit.split.lines.length - 1 : unit.split.lineOf(Math.max(node.end - 1, 0));
+    for (let line = first; line <= last; line++) fileLines.add(line);
+    if (isFile) followAllOf(file);
 
     for (const name of namesIn(node)) {
-      const local = unit.info.declared.get(name);
-      if (local) {
-        add(where, local);
-        continue;
-      }
-      const imported = unit.info.imports.get(name);
-      if (!imported || wholeFiles.has(imported.file)) continue;
-      const target = parsed(imported.file);
-      if (!target) continue;
-      if (imported.name === "*") {
-        add(imported.file, target.sourceFile);
-      } else if (imported.name === "default") {
-        if (target.info.defaultExport) add(imported.file, target.info.defaultExport);
-      } else {
-        const declaration = target.info.declared.get(imported.name);
-        if (declaration) add(imported.file, declaration);
-      }
+      if (unit.info.declared.has(name)) addNode(file, unit.info.declared.get(name));
+      else if (unit.info.imports.has(name)) follow(file, unit.info.imports.get(name), name);
     }
   }
-  return surfaces;
+  return { lines, whole };
 }
 
 /** `everyRule(index)` says whether a line is on an MCP surface. */
@@ -646,13 +779,15 @@ export async function checkMcpTools({ sourceDir, root = repoRoot } = {}) {
   }
   allFiles.delete(MCP_TOOLS_DATA_FILE);
 
-  // Files are read and parsed once, on first use.
+  // Files are read and parsed once, on first use (the walk may reach a file
+  // outside components/, lib/ and app/).
   const cache = new Map();
-  const load = async (file) => {
+  const load = (file) => {
     if (!cache.has(file)) {
       let text = null;
       try {
-        text = await readFile(path.join(root, file), "utf8");
+        const full = path.join(root, file);
+        if (statSync(full).isFile()) text = readFileSync(full, "utf8");
       } catch {
         // Reported by the caller that needed it.
       }
@@ -663,7 +798,7 @@ export async function checkMcpTools({ sourceDir, root = repoRoot } = {}) {
   const parsedUnits = new Map();
   const parsed = (file) => {
     if (!parsedUnits.has(file)) {
-      const unit = cache.get(file);
+      const unit = load(file);
       const sourceFile = unit ? parseSource(file, unit.text) : null;
       parsedUnits.set(
         file,
@@ -672,19 +807,19 @@ export async function checkMcpTools({ sourceDir, root = repoRoot } = {}) {
     }
     return parsedUnits.get(file);
   };
-  for (const file of allFiles) await load(file);
-  await load(MCP_MARKDOWN_BUILDER.path);
+  const isText = (file) => TEXT_EXTENSIONS.has(path.extname(file)) && load(file) !== null;
 
-  const builderSurfaces = markdownBuilderSurfaces(parsed, wholeFiles, issues);
-  const surfaceFiles = new Set([...wholeFiles, ...builderSurfaces.keys()]);
-  for (const file of builderSurfaces.keys()) allFiles.add(file);
+  const walk = surfaceWalk({ parsed, isText, wholeFiles, issues });
+  const surfaceFiles = new Set([...wholeFiles, ...walk.lines.keys(), ...walk.whole]);
+  for (const file of surfaceFiles) allFiles.add(file);
   allFiles.delete(MCP_TOOLS_DATA_FILE);
 
   for (const file of [...allFiles].sort()) {
-    const unit = await load(file);
+    const unit = load(file);
     if (!unit) continue;
-    const lines = builderSurfaces.get(file);
-    const everyRule = wholeFiles.has(file) ? () => true : lines ? (index) => lines.has(index) : () => false;
+    const lines = walk.lines.get(file);
+    const everyRule =
+      wholeFiles.has(file) || walk.whole.has(file) ? () => true : lines ? (index) => lines.has(index) : () => false;
     const sourceFile = unit.text.includes("check-mcp-tools") ? (parsed(file)?.sourceFile ?? null) : null;
     issues.push(
       ...scanFile(file, unit.text, {
